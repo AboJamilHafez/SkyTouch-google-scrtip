@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖨️ جاري التجهيز...</title>
+<style>
+  body { margin: 0; background: #f1f5f9; display: grid; place-items: center; min-height: 100vh; font-family: 'Tajawal', sans-serif; }
+  .loader { text-align: center; padding: 40px; }
+  .spin { width: 60px; height: 60px; border: 5px solid #e2e8f0; border-top-color: #0A6E8A; border-radius: 50%; animation: s 1s linear infinite; margin: 0 auto 16px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .err { color: #EF4444; font-size: 16px; font-weight: 700; text-align: center; padding: 40px; direction: rtl; }
+</style>
+</head>
+<body>
+<div class="loader" id="skLoader">
+  <div class="spin"></div>
+  <div style="color:#0A6E8A; font-weight: 700; font-size: 15px;">⏳ جاري تجهيز البطاقة...</div>
+</div>
+<!-- ✅ زر مشاركة PDF عائم -->
+<button id="skSharePdfBtn" onclick="shareStandalonePdf()" style="display:none;position:fixed;bottom:24px;left:24px;z-index:99999;padding:12px 22px;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:white;border:none;border-radius:12px;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:900;box-shadow:0 8px 24px rgba(139,92,246,0.4);">
+  📤 مشاركة PDF
+</button>
+
+<script>
+var _skLastResult = null;
+
+function shareStandalonePdf() {
+  if (!_skLastResult) {
+    alert('⚠️ البطاقة لم تُحمَّل بعد');
+    return;
+  }
+  
+  var btn = document.getElementById('skSharePdfBtn');
+  var orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '⏳ جاري التجهيز...';
+  
+  var p = new URLSearchParams(window.location.search);
+  
+  // ✅ اطلب PDF من الخادم
+  google.script.run
+    .withSuccessHandler(function(result) {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      
+      if (!result || result.status !== 'ok' || !result.base64) {
+        alert('❌ فشل تجهيز PDF: ' + ((result && result.message) || 'خطأ غير معروف'));
+        return;
+      }
+      
+      // ✅ تحويل base64 → Blob
+      var byteChars = atob(result.base64);
+      var byteArray = new Uint8Array(byteChars.length);
+      for (var i = 0; i < byteChars.length; i++) byteArray[i] = byteChars.charCodeAt(i);
+      var blob = new Blob([byteArray], { type: 'application/pdf' });
+      var fileName = (result.fileName || 'بطاقة.pdf');
+      
+      // ✅ مشاركة عبر Web Share API (جوال)
+      var file = new File([blob], fileName, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: fileName }).catch(function() {});
+      } else {
+        // ✅ كمبيوتر: نزّل الملف
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        a.click();
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+        alert('✅ تم تنزيل PDF: ' + fileName);
+      }
+    })
+    .withFailureHandler(function(err) {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      alert('❌ خطأ: ' + err);
+    })
+    .printStandaloneGeneratePDF(
+      p.get('type') || '',
+      p.get('date') || '',
+      p.get('transport') || '',
+      p.get('umrah') || '',
+      p.get('lang') || 'AR',
+      p.get('selector') || ''
+    );
+}
+</script>
+
+<script>
+(function() {
+  var type      = <?!= _skJson(cardType || '') ?>;
+  var date      = <?!= _skJson(cardDate || '') ?>;
+  var transport = <?!= _skJson(cardTransport || '') ?>;
+  var umrah     = <?!= _skJson(cardUmrah || '') ?>;
+  var lang      = <?!= _skJson(cardLang || 'AR') ?>;
+  var selector  = <?!= _skJson(cardSelector || '') ?>;
+  var initTitle = <?!= _skJson(cardTitle || '') ?>;
+
+  if (!type || !date) {
+    document.getElementById('skLoader').outerHTML = '<div class="err">⚠️ بيانات ناقصة</div>';
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      // ✅ استقبل الكائن { html, title }
+      var html  = (result && result.html)  ? result.html  : (typeof result === 'string' ? result : '');
+      var title = (result && result.title) ? result.title : initTitle;
+
+      if (!html) {
+        document.getElementById('skLoader').outerHTML = '<div class="err">⚠️ لم يتم توليد البطاقة</div>';
+        return;
+      }
+
+      // ✅ حدّث التسمية بأكثر السبل موثوقية
+      function setTitle(t) {
+        try { document.title = t; } catch(e) {}
+        try { if (window.top && window.top !== window) window.top.document.title = t; } catch(e) {}
+        try { if (window.parent && window.parent !== window) window.parent.document.title = t; } catch(e) {}
+      }
+      setTitle(title);
+
+      _skLastResult = result;
+      // ✅ استبدل الصفحة بالكامل
+      document.open();
+      document.write(html);
+      document.close();
+
+      // ✅ محاولة ثانية بعد الكتابة (بعض المتصفحات تُعيد التسمية)
+      setTimeout(function() { setTitle(title); }, 50);
+      setTimeout(function() { setTitle(title); }, 300);
+            // ✅ أظهر زر مشاركة PDF
+      setTimeout(function() {
+        var b = document.getElementById('skSharePdfBtn');
+        if (!b && document.body) {
+          b = document.createElement('button');
+          b.id = 'skSharePdfBtn';
+          b.textContent = '📤 مشاركة PDF';
+          b.style.cssText = 'position:fixed;bottom:24px;left:24px;z-index:99999;padding:12px 22px;background:#6D28D9;color:#fff;border:none;border-radius:12px;cursor:pointer;font:900 14px Tahoma,Arial,sans-serif;box-shadow:0 8px 24px rgba(139,92,246,.4);';
+          b.onclick = shareStandalonePdf;
+          document.body.appendChild(b);
+        }
+        if (b) b.style.display = 'block';
+      }, 400);
+    })
+    .withFailureHandler(function(err) {
+      document.getElementById('skLoader').outerHTML = '<div class="err">❌ خطأ: ' + err + '</div>';
+    })
+    .printStandaloneGenerateCard(type, date, transport, umrah, lang, selector);
+})();
+</script>
+</body>
+</html>

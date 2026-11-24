@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <base target="_top">
+  <?!= HtmlService.createHtmlOutputFromFile('styles').getContent(); ?>
+  <title>SkyTouch Home</title>
+
+  <style>
+    body {
+      font-family: "Tajawal", sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 15px;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    .header-logo-img {
+      width: 140px;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 10px 0 5px;
+    }
+
+    .muted {
+      color: #777;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      background: #1988e6;
+      color: #fff;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: #0f6fbe;
+    }
+
+    .btn-report {
+      background: #28a745;
+    }
+
+    .btn-report:hover {
+      background: #1e7f34;
+    }
+
+    .ghost {
+      background: #555;
+    }
+
+    .ghost:hover {
+      background: #333;
+    }
+
+    .footer {
+      margin-top: 25px;
+      color: #888;
+      font-size: 13px;
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="container">
+
+    <img class="header-logo-img"
+         src="https://drive.google.com/uc?id=1-IHBaKNfQLEeCBss6nmnK0Rtqp4HS4-M"
+         alt="شعار الشركة">
+
+    <h1 class="title">نظام إدارة تشغيلات سكاي تاتش Sky Touch</h1>
+    <p class="muted">UmrahOps System | Powered by AboJamil Tech</p>
+
+    <div class="grid">
+      <button class="btn" onclick="google.script.run.openForm()">➕ إدخال جديد</button>
+
+      <button class="btn btn-report" onclick="google.script.run.showReports()">📊 التقارير المتقدمة</button>
+
+      <button class="btn" onclick="google.script.run.openImportDialog()">📥 استيراد PDF</button>
+
+      <button class="btn" onclick="google.script.run.exportSelectedPDF()">📄 تصدير PDF</button>
+
+      <button class="btn" onclick="google.script.run.showDriverMerge()">🧠 تعيين السائقين الذكي</button>
+
+      <button class="btn" onclick="google.script.run.refreshDropdownLinks()">🔗 تحديث القوائم</button>
+
+      <button class="btn ghost" onclick="google.script.run.insertLogoAllSheets()">🔃 إعادة إدراج الشعار</button>
+    </div>
+
+    <p class="footer">© أبوجميل – جميع الحقوق محفوظة</p>
+  </div>
+</body>
+
+</html>

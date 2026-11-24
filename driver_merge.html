@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base target="_top">
+    <title>🚀 تعيين السائقين — SkyTouch</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+           ✅ الألوان والثيم
+           ============================================================ */
+        :root {
+            --primary: #005f73;
+            --primary-light: #0a9396;
+            --primary-dark: #003d4d;
+            --bg-body: #f0f4f8;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-hover: #f1f5f9;
+            --bg-selected: #dbeafe;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --whatsapp: #25D366;
+            --brand-gradient: linear-gradient(135deg, #005f73, #0a9396);
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --bg-hover: #1e293b;
+            --bg-selected: #1e3a5f;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+            transition: background var(--transition), color var(--transition);
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 10px; }
+
+        /* ============================================================
+           ✅ الرأس
+           ============================================================ */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 20px;
+            box-shadow: var(--shadow);
+            flex-shrink: 0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand .icon {
+            width: 38px;
+            height: 38px;
+            background: var(--brand-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .brand h1 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+        .brand h1 span { color: var(--primary-light); }
+        .brand .sub {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-sm:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+            background: var(--bg-body);
+        }
+
+        .btn-sm.active {
+            background: var(--brand-gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        .date-input {
+            padding: 5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.7rem;
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .date-input:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(10, 147, 150, 0.15);
+        }
+
+        .theme-toggle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-toggle:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+        }
+
+        /* ============================================================
+           ✅ الفلاتر
+           ============================================================ */
+        .filters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+            padding: 6px 0 2px 0;
+        }
+
+        .filters-bar .search-wrap {
+            flex: 1;
+            min-width: 120px;
+            position: relative;
+        }
+
+        .filters-bar .search-wrap input {
+            width: 100%;
+            padding: 5px 30px 5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.7rem;
+        }
+
+        .filters-bar .search-wrap input:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(10, 147, 150, 0.1);
+        }
+
+        .filters-bar .search-wrap i {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        .filter-select {
+            padding: 5px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.65rem;
+            cursor: pointer;
+            min-width: 70px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath fill='%236b7280' d='M4 6L1 3h6z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 6px center;
+            padding-right: 12px;
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary-light);
+            outline: none;
+        }
+
+        .stats-badge {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--bg-body);
+            padding: 2px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .stats-badge .num {
+            color: var(--primary-light);
+            font-weight: 900;
+        }
+        .stats-badge .num.danger { color: var(--danger); }
+
+        /* ============================================================
+           ✅ المحتوى الرئيسي
+           ============================================================ */
+        .main {
+            display: flex;
+            flex: 1;
+            gap: 12px;
+            padding: 10px 16px;
+            overflow: hidden;
+        }
+
+        /* ============================================================
+           ✅ اللوحة اليمنى
+           ============================================================ */
+        .table-panel {
+            flex: 2;
+            min-width: 0;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: var(--bg-body);
+            flex-shrink: 0;
+        }
+
+        .panel-header .title {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .panel-header .title i {
+            color: var(--primary-light);
+            margin-left: 4px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 2px;
+            background: var(--bg-body);
+            padding: 2px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .view-toggle button {
+            padding: 3px 10px;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.6rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .view-toggle button.active {
+            background: var(--brand-gradient);
+            color: white;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow: auto;
+            padding: 0 4px;
+        }
+
+        /* ============================================================
+           ✅ الجدول
+           ============================================================ */
+        #mainTable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        #mainTable th {
+            background: var(--bg-body);
+            color: var(--text-secondary);
+            padding: 6px 8px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        #mainTable td {
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            vertical-align: middle;
+            font-size: 0.7rem;
+        }
+
+        #mainTable tr {
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+        #mainTable tr:hover { background: var(--bg-hover); }
+        #mainTable tr.selected {
+            background: var(--bg-selected);
+            border-right: 3px solid var(--primary-light);
+        }
+
+        #mainTable .op-number {
+            font-weight: 800;
+            color: var(--primary-light);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 0.55rem;
+            font-weight: 700;
+        }
+
+        .status-badge.unassigned {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .status-badge.assigned {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        /* ============================================================
+           ✅ البطاقات
+           ============================================================ */
+        .card-view {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 6px;
+        }
+
+        .trip-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+            cursor: pointer;
+        }
+
+        .trip-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .trip-card.selected {
+            border-color: var(--primary-light);
+            background: var(--bg-selected);
+            border-right: 4px solid var(--primary-light);
+        }
+
+        .trip-card.unassigned { border-left: 3px solid var(--danger); }
+        .trip-card.assigned { border-left: 3px solid var(--success); }
+
+        .trip-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .trip-card .card-op {
+            font-weight: 900;
+            color: var(--primary-light);
+            font-size: 0.85rem;
+        }
+
+        .trip-card .card-route {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .trip-card .card-meta {
+            display: flex;
+            gap: 6px;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .trip-card .card-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
+        .btn-card {
+            padding: 2px 10px;
+            border: none;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 0.55rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .btn-card-primary {
+            background: var(--brand-gradient);
+            color: white;
+        }
+        .btn-card-primary:hover { transform: scale(1.05); }
+
+        .btn-card-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-card-outline:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+        }
+
+        .btn-card-whatsapp {
+            background: var(--whatsapp);
+            color: white;
+        }
+
+        /* ============================================================
+           ✅ اللوحة اليسرى
+           ============================================================ */
+        .editor-panel {
+            flex: 1;
+            max-width: 360px;
+            min-width: 240px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+
+        .editor-panel .panel-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+        .editor-panel .panel-title i { color: var(--primary-light); }
+
+        .trip-summary {
+            background: var(--bg-body);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            border-right: 3px solid var(--primary-light);
+            min-height: 50px;
+        }
+        .trip-summary strong { color: var(--text-primary); }
+
+        .editor-panel label {
+            display: block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 1px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .editor-panel input,
+        .editor-panel select {
+            width: 100%;
+            padding: 5px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.7rem;
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .editor-panel input:focus,
+        .editor-panel select:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(10, 147, 150, 0.1);
+        }
+
+        .editor-panel input[readonly] {
+            background: var(--bg-body);
+            color: var(--text-muted);
+        }
+
+        .autocomplete-wrap {
+            position: relative;
+        }
+
+        .autocomplete-wrap #suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            max-height: 150px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            margin-top: 2px;
+        }
+
+        .autocomplete-wrap #suggestions div {
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+        .autocomplete-wrap #suggestions div:hover { background: var(--bg-hover); }
+        .autocomplete-wrap #suggestions div:last-child { border-bottom: none; }
+        .autocomplete-wrap #suggestions .driver-name {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .autocomplete-wrap #suggestions .driver-detail {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 3px 0;
+        }
+
+        .row-2col {
+            display: flex;
+            gap: 6px;
+        }
+        .row-2col>div { flex: 1; }
+
+        .extra-fields {
+            display: none;
+            gap: 4px;
+            flex-direction: column;
+        }
+        .extra-fields.show { display: flex; }
+
+        .btn-primary {
+            padding: 8px 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-primary:hover { transform: scale(1.02); }
+
+        .btn-save {
+            background: var(--brand-gradient);
+            color: white;
+        }
+        .btn-save:hover { box-shadow: 0 4px 16px rgba(10, 147, 150, 0.3); }
+
+        .btn-whatsapp {
+            background: var(--whatsapp);
+            color: white;
+        }
+        .btn-whatsapp:hover { box-shadow: 0 4px 16px rgba(37, 211, 102, 0.3); }
+
+        .btn-close-panel {
+            background: var(--bg-body);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-close-panel:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .status-msg {
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-align: center;
+            display: none;
+        }
+
+        .status-msg.success {
+            background: #dcfce7;
+            color: #166534;
+            display: block;
+        }
+        .status-msg.error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+        .status-msg.info {
+            background: #dbeafe;
+            color: #1e40af;
+            display: block;
+        }
+
+        /* ============================================================
+           ✅ نافذة التفاصيل
+           ============================================================ */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .detail-modal.show { display: flex; }
+
+        .detail-modal .modal-box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px 24px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .detail-modal .modal-header h2 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--primary-light);
+        }
+
+        .detail-modal .modal-header .close-btn {
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+        }
+        .detail-modal .modal-header .close-btn:hover { color: var(--danger); }
+
+        /* ============================================================
+           ✅ التجاوب
+           ============================================================ */
+        @media (max-width: 992px) {
+            .editor-panel { max-width: 280px; min-width: 200px; padding: 10px 12px; }
+        }
+
+        @media (max-width: 768px) {
+            .main { flex-direction: column; padding: 6px; gap: 6px; }
+            .table-panel { flex: none; width: 100%; max-height: 50vh; }
+            .editor-panel { max-width: 100%; min-width: unset; max-height: 45vh; padding: 10px 12px; }
+            #mainTable { display: none; }
+            .card-view { display: flex !important; }
+            .header-top { flex-direction: column; align-items: stretch; gap: 4px; }
+            .brand { justify-content: center; }
+            .header-actions { justify-content: center; }
+            .filters-bar { flex-wrap: wrap; }
+            .filters-bar .search-wrap { min-width: 100%; }
+            .filter-select { min-width: 50px; font-size: 0.55rem; padding: 3px 5px; padding-right: 10px; }
+            .row-2col { flex-direction: column; gap: 4px; }
+        }
+
+        @media (max-width: 480px) {
+            .editor-panel { padding: 8px 10px; max-height: 50vh; }
+            .editor-panel input, .editor-panel select { font-size: 0.65rem; padding: 4px 6px; }
+            .btn-primary { font-size: 0.65rem; padding: 5px 10px; }
+            .trip-card { padding: 6px 8px; }
+            .trip-card .card-op { font-size: 0.75rem; }
+        }
+    </style>
+<script>
+(function () {
+  <? var _tk = ''; try { _tk = authToken; } catch (e) { _tk = ''; } ?>
+  var TOK = '<?= _tk ?>';
+  if (!TOK || TOK.charAt(0) === '<' || TOK === 'guest_bypass' || TOK === 'menu_session' || TOK.length < 20) TOK = '';
+  function needs(u) {
+    return TOK && typeof u === 'string' &&
+      /[?&]page=(driver_merge|driver_merge_v2|finance_report)(&|$)/.test(u) && !/[?&]auth=/.test(u);
+  }
+  function add(u) { return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'auth=' + encodeURIComponent(TOK); }
+  var _open = window.open;
+  window.open = function (u) {
+    var a = Array.prototype.slice.call(arguments);
+    if (needs(u)) a[0] = add(u);
+    return _open.apply(window, a);
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && needs(a.href)) a.href = add(a.href);
+  }, true);
+})();
+</script>
+</head>
+<body>
+
+    <!-- ===== الرأس ===== -->
+    <header class="header">
+        <div class="header-top">
+            <div class="brand">
+                <div class="icon"><i class="fas fa-users-cog"></i></div>
+                <div>
+                    <h1>تعيين <span>السائقين</span></h1>
+                    <div class="sub"><i class="fas fa-route"></i> إدارة النقل والتشغيل</div>
+                </div>
+            </div>
+            <div class="header-actions">
+              <button class="btn-sm" id="todayBtn"><i class="fas fa-calendar-day"></i> اليوم</button>
+              <button class="btn-sm" id="tomorrowBtn"><i class="fas fa-calendar-alt"></i> الغد</button>
+              <input type="date" id="filterDate" class="date-input">
+              <button class="btn-sm" id="printSelectedBtn" onclick="printSelectedTrips()"><i class="fas fa-print"></i> طباعة</button>
+              <button class="btn-sm" id="copySelectedBtn" onclick="copySelectedTrips()"><i class="fas fa-copy"></i> نسخ</button>
+              <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+              <button class="btn-sm" id="closeBtn"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+
+        <!-- الفلاتر -->
+        <div class="filters-bar">
+            <div class="search-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearch" placeholder="بحث في الرحلات...">
+            </div>
+            <select id="filterTransport" class="filter-select">
+                <option value="">🏢 جميع النقل</option>
+            </select>
+            <select id="filterUmrah" class="filter-select">
+                <option value="">🕋 جميع العمرة</option>
+            </select>
+            <select id="filterStatus" class="filter-select">
+                <option value="all">📊 الكل</option>
+                <option value="unassigned">🔴 غير معين</option>
+                <option value="assigned">🟢 معين</option>
+            </select>
+            <span class="stats-badge"><i class="fas fa-route"></i> <span class="num" id="totalCount">0</span> رحلة · <span class="num danger" id="unassignedCount">0</span> بدون سائق</span>
+        </div>
+    </header>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main">
+
+        <!-- اللوحة اليمنى -->
+        <div class="table-panel">
+            <div class="panel-header">
+                <div class="title"><i class="fas fa-list"></i> قائمة الرحلات</div>
+                <div class="view-toggle">
+                    <button class="active" id="tableViewBtn">📋 جدول</button>
+                    <button id="cardViewBtn">📇 بطاقات</button>
+                </div>
+            </div>
+            <div class="content-scroll">
+                <table id="mainTable">
+                    <thead>
+                        <tr>
+                            <th style="width:25px;">#</th>
+                            <th>🔢 التشغيل</th>
+                            <th>📍 المسار</th>
+                            <th>🏢 شركة النقل</th>
+                            <th>🚗 السائق</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">⏳ جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+                <div class="card-view" id="cardContainer"></div>
+            </div>
+        </div>
+
+        <!-- اللوحة اليسرى -->
+        <div class="editor-panel" id="editorPanel">
+            <div class="panel-title"><i class="fas fa-pen-fancy"></i> تسجيل بيانات السائق</div>
+
+            <div class="trip-summary" id="tripSummary">
+                <i class="fas fa-info-circle"></i> اختر رحلة من الجدول لعرض تفاصيلها
+            </div>
+
+            <div class="autocomplete-wrap">
+                <label><i class="fas fa-search"></i> بحث في سجل السائقين</label>
+                <input type="text" id="driverSearch" placeholder="اكتب حرفين للبحث..." autocomplete="off">
+                <div id="suggestions"></div>
+            </div>
+
+            <div>
+                <label>👤 اسم السائق</label>
+                <input type="text" id="driverName" placeholder="مثل: محمد أحمد">
+            </div>
+
+            <div class="row-2col">
+                <div>
+                    <label>📱 الجوال</label>
+                    <input type="text" id="driverPhone" placeholder="05xxxxxxxx">
+                </div>
+                <div>
+                    <label>🅿️ اللوحة</label>
+                    <input type="text" id="driverPlate" placeholder="أ ب ج 1234">
+                </div>
+            </div>
+
+            <div>
+                <label>🏢 شركة النقل</label>
+                <input type="text" id="transportCompany" placeholder="اسم شركة النقل">
+            </div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.6rem;font-weight:700;color:var(--text-muted);"><i class="fas fa-chevron-down"></i> بيانات إضافية</span>
+                <button class="btn-sm" id="toggleExtraBtn" style="font-size:0.5rem;">▶ إظهار</button>
+            </div>
+
+            <div class="extra-fields" id="extraFields">
+                <div class="row-2col">
+                    <div><label>🆔 رقم الهوية</label><input type="text" id="driverId" placeholder="رقم الهوية"></div>
+                    <div><label>📜 رقم الإقامة</label><input type="text" id="driverIqama" placeholder="رقم الإقامة"></div>
+                </div>
+                <div class="row-2col">
+                    <div><label>👥 الاحتياطي (اسم)</label><input type="text" id="driverAssist" placeholder="اسم الاحتياطي"></div>
+                    <div><label>📱 جوال الاحتياطي</label><input type="text" id="assistPhone" placeholder="9665xxxxxxxx"></div>
+                </div>
+                <div>
+                    <label>📸 صورة السائق</label>
+                    <input type="file" id="driverPhoto" accept="image/*" style="padding:3px;">
+                </div>
+            </div>
+
+            <div id="statusBox" class="status-msg"></div>
+
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">
+                <button class="btn-primary btn-save" id="saveBtn" style="flex:1;"><i class="fas fa-save"></i> حفظ</button>
+                <button class="btn-primary btn-whatsapp" id="whatsappBtn" style="flex:1;display:none;"><i class="fab fa-whatsapp"></i> واتساب</button>
+                <button class="btn-primary btn-close-panel" id="clearBtn"><i class="fas fa-times"></i></button>
+            </div>
+
+            <input type="hidden" id="selectedOp" value="">
+            <input type="hidden" id="selectedDate" value="">
+            <input type="hidden" id="selectedGroup" value="">
+            <input type="hidden" id="selectedFrom" value="">
+            <input type="hidden" id="selectedTo" value="">
+        </div>
+    </div>
+
+    <!-- ===== نافذة التفاصيل ===== -->
+    <div class="detail-modal" id="detailModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> تفاصيل الرحلة</h2>
+                <button class="close-btn" id="detailCloseBtn">&times;</button>
+            </div>
+            <div id="detailContent">
+                <div style="text-align:center;padding:20px;color:var(--text-muted);">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    ✅ JavaScript
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // ✅ جلب التوكن
+        // ============================================================
+        var authToken = localStorage.getItem('session_auth');
+
+        if (!authToken || authToken === 'null' || authToken === 'undefined' || authToken === '') {
+            var urlParams = new URLSearchParams(window.location.search);
+            authToken = urlParams.get('auth');
+        }
+
+        if (!authToken || authToken === 'null' || authToken === 'undefined' || authToken === '') {
+            authToken = 'guest_bypass';
+        }
+
+        if (authToken && authToken !== 'null' && authToken !== 'undefined' && authToken !== '') {
+            localStorage.setItem('session_auth', authToken);
+        }
+
+        // ============================================================
+        // ✅ المتغيرات
+        // ============================================================
+        var currentData = [];
+        var registry = [];
+        var currentView = 'table';
+        var selectedTrip = null;
+        var currentTheme = localStorage.getItem('driver_theme') || 'light';
+
+        function $(id) { return document.getElementById(id); }
+
+        // ============================================================
+        // ✅ التواريخ
+        // ============================================================
+        function getToday() { return new Date().toISOString().split('T')[0]; }
+
+        function getTomorrow() { var d = new Date();
+            d.setDate(d.getDate() + 1); return d.toISOString().split('T')[0]; }
+
+        // ============================================================
+        // ✅ جلب البيانات
+        // ============================================================
+        function fetchData() {
+            var date = $('filterDate').value;
+            if (!date) { return; }
+
+            var tb = $('tableBody');
+            tb.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">⏳ جاري التحميل...</td></tr>';
+
+            google.script.run
+                .withSuccessHandler(function(data) {
+                    currentData = data || [];
+                    populateFilters(currentData);
+                    renderTable(currentData);
+                    updateStats(currentData);
+                })
+                .withFailureHandler(function(err) {
+                    tb.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--danger);">❌ خطأ: ' +
+                        err + '</td></tr>';
+                })
+                .getDriverMergeData(date);
+        }
+
+        // ============================================================
+        // ✅ تعبئة الفلاتر
+        // ============================================================
+        function populateFilters(data) {
+            if (!data || !data.length) return;
+
+            var transport = [];
+            var umrah = [];
+            var seenT = {},
+                seenU = {};
+
+            data.forEach(function(r) {
+                if (r.Transport_Company && !seenT[r.Transport_Company]) {
+                    seenT[r.Transport_Company] = true;
+                    transport.push(r.Transport_Company);
+                }
+                if (r.Umrah_Company && !seenU[r.Umrah_Company]) {
+                    seenU[r.Umrah_Company] = true;
+                    umrah.push(r.Umrah_Company);
+                }
+            });
+
+            transport.sort();
+            umrah.sort();
+
+            var tSelect = $('filterTransport');
+            var currentT = tSelect.value;
+            tSelect.innerHTML = '<option value="">🏢 جميع النقل</option>';
+            transport.forEach(function(c) {
+                var opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                tSelect.appendChild(opt);
+            });
+            if (currentT && transport.indexOf(currentT) !== -1) tSelect.value = currentT;
+
+            var uSelect = $('filterUmrah');
+            var currentU = uSelect.value;
+            uSelect.innerHTML = '<option value="">🕋 جميع العمرة</option>';
+            umrah.forEach(function(c) {
+                var opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                uSelect.appendChild(opt);
+            });
+            if (currentU && umrah.indexOf(currentU) !== -1) uSelect.value = currentU;
+        }
+
+        // ============================================================
+        // ✅ الفلاتر
+        // ============================================================
+        function getFilteredData(data) {
+            if (!data || !data.length) return [];
+
+            var filtered = data.slice();
+
+            var search = $('globalSearch').value.toLowerCase().trim();
+            if (search) {
+                filtered = filtered.filter(function(r) {
+                    var text = (r.Operation_Number || '') + ' ' + (r.From || '') + ' ' + (r.To || '') + ' ' + (r
+                        .Transport_Company || '') + ' ' + (r.Main_Driver || '');
+                    return text.toLowerCase().indexOf(search) !== -1;
+                });
+            }
+
+            var transport = $('filterTransport').value;
+            if (transport) {
+                filtered = filtered.filter(function(r) { return r.Transport_Company === transport; });
+            }
+
+            var umrah = $('filterUmrah').value;
+            if (umrah) {
+                filtered = filtered.filter(function(r) { return r.Umrah_Company === umrah; });
+            }
+
+            var status = $('filterStatus').value;
+            if (status === 'unassigned') {
+                filtered = filtered.filter(function(r) { return !r.Main_Driver || r.Main_Driver.trim() === '' || r
+                        .Main_Driver === 'TBA'; });
+            } else if (status === 'assigned') {
+                filtered = filtered.filter(function(r) { return r.Main_Driver && r.Main_Driver.trim() !== '' && r
+                        .Main_Driver !== 'TBA'; });
+            }
+
+            filtered.sort(function(a, b) {
+                var numA = parseInt((a.Operation_Number || '').replace(/[^0-9]/g, '')) || 0;
+                var numB = parseInt((b.Operation_Number || '').replace(/[^0-9]/g, '')) || 0;
+                return numA - numB;
+            });
+
+            return filtered;
+        }
+
+        // ============================================================
+        // ✅ عرض الجدول
+        // ============================================================
+        function renderTable(data) {
+            var filtered = getFilteredData(data);
+            var tb = $('tableBody');
+            var cardContainer = $('cardContainer');
+
+            updateStats(filtered);
+
+            if (!filtered || !filtered.length) {
+                tb.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">📭 لا توجد رحلات</td></tr>';
+                cardContainer.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">📭 لا توجد رحلات</div>';
+                return;
+            }
+
+            // الجدول
+            var html = '';
+            filtered.forEach(function(r, i) {
+                var isUnassigned = !r.Main_Driver || r.Main_Driver.trim() === '' || r.Main_Driver === 'TBA';
+                var isSelected = selectedTrip && selectedTrip.Operation_Number === r.Operation_Number && selectedTrip
+                    .Date === r.Date;
+                var driverName = (r.Main_Driver || '').split('\n')[0] || '---';
+
+                html += '<tr class="' + (isSelected ? 'selected' : '') + '" ' +
+                    'onclick="selectTrip(\'' + r.Operation_Number + '\', \'' + r.Date + '\')" ' +
+                    'data-op="' + r.Operation_Number + '" data-date="' + r.Date + '">' +
+                    '<td style="font-size:0.55rem;color:var(--text-muted);">' + (i + 1) + '</td>' +
+                    '<td class="op-number">' + (r.Operation_Number || '---') + '</td>' +
+                    '<td>' + (r.From || '---') + ' → ' + (r.To || '---') + '</td>' +
+                    '<td><span style="font-size:0.65rem;color:var(--text-secondary);">' + (r.Transport_Company ||
+                        '---') + '</span></td>' +
+                    '<td><span class="status-badge ' + (isUnassigned ? 'unassigned' : 'assigned') + '">' +
+                    (isUnassigned ? '🔴 غير معين' : '🟢 ' + driverName) + '</span></td>' +
+                    '</tr>';
+            });
+            tb.innerHTML = html;
+
+            // البطاقات
+            var cardHtml = '';
+            filtered.forEach(function(r, i) {
+                var isUnassigned = !r.Main_Driver || r.Main_Driver.trim() === '' || r.Main_Driver === 'TBA';
+                var isSelected = selectedTrip && selectedTrip.Operation_Number === r.Operation_Number && selectedTrip
+                    .Date === r.Date;
+                var driverName = (r.Main_Driver || '').split('\n')[0] || 'غير معين';
+
+                cardHtml += '<div class="trip-card ' + (isSelected ? 'selected' : '') + ' ' + (isUnassigned ?
+                    'unassigned' : 'assigned') + '" ' +
+                    'onclick="selectTrip(\'' + r.Operation_Number + '\', \'' + r.Date + '\')" ' +
+                    'data-op="' + r.Operation_Number + '" data-date="' + r.Date + '">' +
+                    '<div class="card-header">' +
+                    '<span class="card-op">#' + (r.Operation_Number || '---') + '</span>' +
+                    '<span class="status-badge ' + (isUnassigned ? 'unassigned' : 'assigned') + '">' +
+                    (isUnassigned ? '🔴 غير معين' : '🟢 ' + driverName) +
+                    '</span>' +
+                    '</div>' +
+                    '<div class="card-route">' + (r.From || '---') + ' → ' + (r.To || '---') + '</div>' +
+                    '<div class="card-meta">' +
+                    '<span>🏢 ' + (r.Transport_Company || '---') + '</span>' +
+                    (r.Vehicle_Arrival_Time ? '<span>⏰ ' + r.Vehicle_Arrival_Time + '</span>' : '') +
+                    (r.Umrah_Company ? '<span>🕋 ' + r.Umrah_Company + '</span>' : '') +
+                    '</div>' +
+                    '<div class="card-actions">' +
+                      '<button class="btn-card btn-card-outline" onclick="event.stopPropagation();showDetails(\'' + r.Operation_Number + '\', \'' + r.Date + '\')">' +
+                    '<i class="fas fa-eye"></i> تفاصيل' +
+                    '</button>' +
+                      '<button class="btn-card ' + (isUnassigned ? 'btn-card-primary' : 'btn-card-outline') + '" ' +
+                    'onclick="event.stopPropagation();selectTrip(\'' + r.Operation_Number + '\', \'' + r.Date + '\')">' +
+                    (isUnassigned ? '✏️ تعيين' : '🔄 تغيير') +
+                    '</button>' +
+                      (r.Main_Driver && r.Main_Driver.trim() !== '' && r.Main_Driver !== 'TBA' ?
+                      '<button class="btn-card btn-card-whatsapp" onclick="event.stopPropagation();sendWhatsApp(findTrip(\'' + r.Operation_Number + '\',\'' + r.Date + '\'))">' +
+                        '<i class="fab fa-whatsapp"></i>' +
+                        '</button>' : '') +
+                      // ✅ ✅ ✅ زرين جديدين فقط (بدون تغيير أي شيء آخر)
+                      '<button class="btn-card btn-card-outline" onclick="event.stopPropagation();printSingleTripSafe(\'' + r.Operation_Number + '\',\'' + r.Date + '\')" title="طباعة الرحلة" style="padding:2px 8px;border:none;border-radius:4px;background:#005f73;color:white;cursor:pointer;font-size:0.6rem;">' +
+                    '<i class="fas fa-print"></i>' +
+                    '</button>' +
+                      '<button class="btn-card btn-card-whatsapp" onclick="event.stopPropagation();copyTripToWhatsAppSafe(\'' + r.Operation_Number + '\',\'' + r.Date + '\')" title="نسخ للواتساب" style="padding:2px 8px;border:none;border-radius:4px;background:#128C7E;color:white;cursor:pointer;font-size:0.6rem;">' +
+                    '<i class="fas fa-share-alt"></i>' +
+                    '</button>' +
+                      '</div>' +
+                    '</div>';
+            });
+            cardContainer.innerHTML = cardHtml;
+
+            if (currentView === 'table') {
+                $('mainTable').style.display = '';
+                cardContainer.style.display = 'none';
+            } else {
+                $('mainTable').style.display = 'none';
+                cardContainer.style.display = 'flex';
+            }
+
+            $('totalCount').textContent = filtered.length;
+            var unassigned = filtered.filter(function(r) { return !r.Main_Driver || r.Main_Driver.trim() === '' || r
+                    .Main_Driver === 'TBA'; }).length;
+            $('unassignedCount').textContent = unassigned;
+
+            if (selectedTrip) {
+                var stillExists = filtered.some(function(r) {
+                    return r.Operation_Number === selectedTrip.Operation_Number && r.Date === selectedTrip.Date;
+                });
+                if (!stillExists) {
+                    clearSelection();
+                } else {
+                    updateEditorPanel(selectedTrip);
+                }
+            }
+        }
+
+        // ============================================================
+        // ✅ الإحصائيات
+        // ============================================================
+        function updateStats(data) {
+            var total = data ? data.length : 0;
+            var unassigned = data ? data.filter(function(r) { return !r.Main_Driver || r.Main_Driver.trim() === '' || r
+                    .Main_Driver === 'TBA'; }).length : 0;
+            $('totalCount').textContent = total;
+            $('unassignedCount').textContent = unassigned;
+        }
+
+        // ============================================================
+        // ✅ تبديل العرض
+        // ============================================================
+        function setView(view) {
+            currentView = view;
+            var tableBtn = $('tableViewBtn');
+            var cardBtn = $('cardViewBtn');
+            if (view === 'table') {
+                tableBtn.classList.add('active');
+                cardBtn.classList.remove('active');
+            } else {
+                cardBtn.classList.add('active');
+                tableBtn.classList.remove('active');
+            }
+            renderTable(currentData);
+        }
+
+        // ============================================================
+        // ✅ اختيار رحلة
+        // ============================================================
+        function selectTrip(op, date) {
+            var trip = null;
+            for (var i = 0; i < currentData.length; i++) {
+                if (currentData[i].Operation_Number === op && currentData[i].Date === date) {
+                    trip = currentData[i];
+                    break;
+                }
+            }
+            if (!trip) return;
+
+            selectedTrip = trip;
+            updateEditorPanel(trip);
+            renderTable(currentData);
+        }
+
+        function findTrip(op, date) {
+            for (var i = 0; i < currentData.length; i++) {
+                if (currentData[i].Operation_Number === op && currentData[i].Date === date) {
+                    return currentData[i];
+                }
+            }
+            return null;
+        }
+
+        function clearSelection() {
+            selectedTrip = null;
+            $('selectedOp').value = '';
+            $('selectedDate').value = '';
+            $('selectedGroup').value = '';
+            $('selectedFrom').value = '';
+            $('selectedTo').value = '';
+            $('tripSummary').innerHTML = '<i class="fas fa-info-circle"></i> اختر رحلة من الجدول لعرض تفاصيلها';
+            $('driverName').value = '';
+            $('driverPhone').value = '';
+            $('driverPlate').value = '';
+            $('transportCompany').value = '';
+            $('driverId').value = '';
+            $('driverIqama').value = '';
+            $('driverAssist').value = '';
+            $('assistPhone').value = '';
+            $('driverPhoto').value = '';
+            $('driverSearch').value = '';
+            $('whatsappBtn').style.display = 'none';
+            $('saveBtn').textContent = '💾 حفظ';
+            $('saveBtn').disabled = false;
+            $('statusBox').className = 'status-msg';
+            $('statusBox').style.display = 'none';
+            renderTable(currentData);
+        }
+
+        // ============================================================
+        // ✅ تحديث لوحة التحرير
+        // ============================================================
+        function updateEditorPanel(trip) {
+            if (!trip) return;
+
+            $('selectedOp').value = trip.Operation_Number || '';
+            $('selectedDate').value = trip.Date || '';
+            $('selectedGroup').value = trip.Group_Number || '';
+            $('selectedFrom').value = trip.From || '';
+            $('selectedTo').value = trip.To || '';
+
+            var summary = '<strong>🔢 ' + (trip.Operation_Number || '---') + '</strong>' +
+                '<span style="color:var(--text-muted);">·</span>' +
+                (trip.From || '---') + ' → ' + (trip.To || '---') +
+                (trip.Vehicle_Arrival_Time ? '<br>⏰ ' + trip.Vehicle_Arrival_Time : '') +
+                (trip.Umrah_Company ? '<br>🕋 ' + trip.Umrah_Company : '') +
+                (trip.Foreign_Agent ? '<br>🤝 ' + trip.Foreign_Agent : '') +
+                (trip.Pax_Count ? '<br>👥 ' + trip.Pax_Count + ' راكب' : '');
+            $('tripSummary').innerHTML = summary;
+
+            var driverParts = (trip.Main_Driver || '').split('\n');
+            $('driverName').value = driverParts[0] || '';
+            $('driverPhone').value = driverParts[1] || '';
+            $('driverPlate').value = trip.Plate_Number || '';
+            $('transportCompany').value = trip.Transport_Company || '';
+            $('driverId').value = trip.Driver_ID || '';
+            $('driverIqama').value = trip.Driver_Iqama || '';
+            $('driverAssist').value = trip.Driver_Assist || '';
+            $('assistPhone').value = trip.Assist_Phone || '';
+
+            if (trip.Main_Driver && trip.Main_Driver.trim() !== '' && trip.Main_Driver !== 'TBA') {
+                $('whatsappBtn').style.display = 'inline-flex';
+                $('whatsappBtn').onclick = function() { sendWhatsApp(trip); };
+            } else {
+                $('whatsappBtn').style.display = 'none';
+            }
+
+            $('statusBox').className = 'status-msg';
+            $('statusBox').style.display = 'none';
+            $('saveBtn').textContent = '💾 حفظ';
+            $('saveBtn').disabled = false;
+        }
+
+        // ============================================================
+// ✅ جلب سجل السائقين (النسخة الأصلية التي تعمل)
+// ============================================================
+// ============================================================
+// ✅ جلب سجل السائقين (نسخة مع رسائل تشخيصية مكثفة)
+// ============================================================
+function loadRegistry() {
+    google.script.run
+        .withSuccessHandler(function(list) {
+            registry = list || [];
+        })
+        .withFailureHandler(function(err) {
+            registry = [
+                { name: 'محمد أحمد', phone: '0501234567', plate: 'ABC123', company: 'النقل الأولى' },
+                { name: 'خالد علي', phone: '0507654321', plate: 'XYZ789', company: 'النقل الثانية' }
+            ];
+        })
+        .getDriversRegistry();
+}
+
+// ============================================================
+// ✅ البحث عن السائقين (النسخة الأصلية التي تعمل)
+// ============================================================
+function handleDriverSearch(e) {
+    var val = e.target.value.toLowerCase().trim();
+    var box = $('suggestions');
+    box.innerHTML = '';
+
+    if (val.length < 2) {
+        box.style.display = 'none';
+        return;
+    }
+
+    var matches = [];
+    for (var i = 0; i < registry.length; i++) {
+        var d = registry[i];
+        if (!d) continue;
+        var text = ((d.name || '') + ' ' + (d.phone || '') + ' ' + (d.plate || '') + ' ' + (d.company || '')).toLowerCase();
+        if (text.indexOf(val) !== -1) {
+            matches.push(d);
+        }
+    }
+
+    if (!matches.length) {
+        box.innerHTML = '<div style="padding:6px 10px;color:var(--text-muted);font-size:0.65rem;">❌ لا توجد نتائج</div>';
+        box.style.display = 'block';
+        return;
+    }
+
+    matches.slice(0, 8).forEach(function(d) {
+        var div = document.createElement('div');
+        div.style.cssText = 'padding:6px 10px;border-bottom:1px solid var(--border-color);cursor:pointer;font-size:0.7rem;transition:background 0.2s;';
+        
+        div.onmouseover = function() { this.style.background = 'var(--bg-hover)'; };
+        div.onmouseout = function() { this.style.background = ''; };
+        
+        div.innerHTML = '<span style="font-weight:700;color:var(--primary-light);">' + (d.name || 'بدون اسم') + '</span>' +
+            '<span style="color:var(--text-muted);font-size:0.6rem;margin-right:6px;">' +
+            (d.phone ? '📱 ' + d.phone : '') +
+            (d.plate ? ' | 🚗 ' + d.plate : '') +
+            (d.company ? ' | 🏢 ' + d.company : '') +
+            '</span>';
+            
+        div.onclick = function(driver) {
+            return function() {
+                $('driverName').value = driver.name || '';
+                $('driverPhone').value = driver.phone || '';
+                $('driverPlate').value = driver.plate || '';
+                $('transportCompany').value = driver.company || '';
+                $('driverId').value = driver.driverId || '';
+                $('driverIqama').value = driver.driverIqama || '';
+                $('driverAssist').value = driver.driverAssist || '';
+                $('assistPhone').value = driver.assistPhone || '';
+                
+                try {
+                    localStorage.setItem('last_selected_driver', JSON.stringify(driver));
+                } catch(e) {}
+                
+                box.style.display = 'none';
+                $('driverSearch').value = '';
+                $('saveBtn').focus();
+            };
+        }(d);
+        
+        box.appendChild(div);
+    });
+
+    box.style.display = 'block';
+}
+
+        // ============================================================
+        // ✅ حفظ البيانات
+        // ============================================================
+        function saveData() {
+            var op = $('selectedOp').value;
+            var date = $('selectedDate').value;
+            var name = $('driverName').value.trim();
+
+            if (!op || !date) {
+                showStatus('⚠️ يرجى اختيار رحلة أولاً', 'error');
+                return;
+            }
+
+            if (!name) {
+                showStatus('⚠️ يرجى إدخال اسم السائق', 'error');
+                return;
+            }
+
+            var payload = {
+                Operation_Number: op,
+                Date: date,
+                Main_Driver: name,
+                Driver_Phone: $('driverPhone').value.trim(),
+                Plate_Number: $('driverPlate').value.trim(),
+                Transport_Company: $('transportCompany').value.trim(),
+                Driver_ID: $('driverId').value.trim(),
+                Driver_Iqama: $('driverIqama').value.trim(),
+                Driver_Assist: $('driverAssist').value.trim(),
+                Assist_Phone: $('assistPhone').value.trim(),
+                Driver_Photo: $('driverPhoto').files[0] ? $('driverPhoto').files[0].name : ''
+            };
+
+            $('saveBtn').disabled = true;
+            $('saveBtn').textContent = '⏳ جاري الحفظ...';
+            showStatus('⏳ جاري حفظ البيانات...', 'info');
+
+            google.script.run
+                .withSuccessHandler(function(res) {
+                    $('saveBtn').disabled = false;
+                    $('saveBtn').textContent = '💾 حفظ';
+                    if (res.status === 'success' || res.status === 'ok') {
+                        showStatus('✅ تم حفظ بيانات السائق بنجاح!', 'success');
+                        $('driverPhoto').value = '';
+
+                        var trip = null;
+                        for (var i = 0; i < currentData.length; i++) {
+                            if (currentData[i].Operation_Number === op && currentData[i].Date === date) {
+                                trip = currentData[i];
+                                break;
+                            }
+                        }
+                        if (trip) {
+                            $('whatsappBtn').style.display = 'inline-flex';
+                            $('whatsappBtn').onclick = function() { sendWhatsApp(trip); };
+                        }
+
+                        fetchData();
+                        loadRegistry();
+
+                        if (window.parent && window.parent !== window) {
+                            window.parent.postMessage({
+                                type: 'driver_merge_saved',
+                                operation: op,
+                                timestamp: new Date().getTime()
+                            }, '*');
+                        }
+                    } else {
+                        showStatus('❌ ' + res.message, 'error');
+                    }
+                })
+                .withFailureHandler(function(err) {
+                    $('saveBtn').disabled = false;
+                    $('saveBtn').textContent = '💾 حفظ';
+                    showStatus('❌ خطأ: ' + err, 'error');
+                })
+                .saveDriverMergeUpdate(payload);
+        }
+
+        // ============================================================
+        // ✅ عرض التفاصيل
+        // ============================================================
+        function showDetails(op, date) {
+            var trip = null;
+            for (var i = 0; i < currentData.length; i++) {
+                if (currentData[i].Operation_Number === op && currentData[i].Date === date) {
+                    trip = currentData[i];
+                    break;
+                }
+            }
+            if (!trip) return;
+
+            var content = $('detailContent');
+            var driverParts = (trip.Main_Driver || '').split('\n');
+            var driverName = driverParts[0] || 'غير معين';
+            var driverPhone = driverParts[1] || '';
+
+            content.innerHTML =
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;">' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">🔢 رقم التشغيل</span><br><span style="font-weight:700;color:var(--primary-light);">' +
+                (trip.Operation_Number || '---') + '</span></div>' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">📅 التاريخ</span><br><span>' +
+                (trip.Date || '---') + '</span></div>' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">📍 المسار</span><br><span>' +
+                (trip.From || '---') + ' → ' + (trip.To || '---') + '</span></div>' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">⏰ حضور المركبة</span><br><span>' +
+                (trip.Vehicle_Arrival_Time || '---') + '</span></div>' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">👥 الركاب</span><br><span>' +
+                (trip.Pax_Count || '---') + '</span></div>' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">🤝 الوكيل</span><br><span>' +
+                (trip.Foreign_Agent || '---') + '</span></div>' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">🕋 شركة العمرة</span><br><span>' +
+                (trip.Umrah_Company || '---') + '</span></div>' +
+                '<div><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">🏢 شركة النقل</span><br><span>' +
+                (trip.Transport_Company || '---') + '</span></div>' +
+                '<div style="grid-column:span 2;"><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">🚗 السائق</span><br><span>' +
+                driverName + (driverPhone ? ' 📱 ' + driverPhone : '') + '</span></div>' +
+                '<div style="grid-column:span 2;"><span style="font-size:0.55rem;font-weight:700;color:var(--text-muted);">📝 الملاحظات</span><br><span>' +
+                (trip.Notes || 'لا توجد ملاحظات') + '</span></div>' +
+                '</div>' +
+                '<div style="display:flex;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-color);flex-wrap:wrap;">' +
+                '<button class="btn-card btn-card-primary" onclick="closeDetailModal();selectTrip(\'' + trip
+                .Operation_Number + '\',\'' + trip.Date + '\')">' +
+                '<i class="fas fa-pen"></i> تعيين سائق' +
+                '</button>' +
+                (trip.Main_Driver && trip.Main_Driver.trim() !== '' && trip.Main_Driver !== 'TBA' ?
+                    '<button class="btn-card btn-card-whatsapp" onclick="closeDetailModal();sendWhatsApp(findTrip(\'' +
+                    trip.Operation_Number + '\',\'' + trip.Date + '\'))">' +
+                    '<i class="fab fa-whatsapp"></i> واتساب' +
+                    '</button>' : '') +
+                '<button class="btn-card btn-card-outline" onclick="closeDetailModal()"><i class="fas fa-times"></i> إغلاق</button>' +
+                '</div>';
+
+            $('detailModal').classList.add('show');
+        }
+
+        function closeDetailModal() {
+            $('detailModal').classList.remove('show');
+        }
+
+        // ============================================================
+        // ✅ إرسال واتساب (نسخة ذكية مع دعم جميع تنسيقات الأرقام)
+        // ============================================================
+        function sendWhatsApp(trip) {
+        if (!trip) return;
+        
+        var driverFull = trip.Main_Driver || '';
+        var driverName = '';
+        var driverPhone = '';
+        
+        var lines = driverFull.split('\n');
+        if (lines.length >= 2) {
+        driverName = lines[0].trim();
+        driverPhone = lines[1].trim();
+        } else {
+        var phoneMatch = driverFull.match(/(\+?\d[\d\s\-]{5,})/);
+        if (phoneMatch) {
+        driverPhone = phoneMatch[0].trim();
+        driverName = driverFull.replace(phoneMatch[0], '').trim();
+        } else {
+        driverName = driverFull.trim();
+        }
+        }
+        
+        if (!driverName || driverName === '') {
+        driverName = 'السائق';
+        }
+        
+        if (!driverPhone || driverPhone === '') {
+        showStatus('⚠️ لا يوجد رقم جوال مسجل للسائق', 'error');
+        return;
+        }
+        
+        var cleanPhone = driverPhone.replace(/[^0-9+]/g, '');
+        
+        if (cleanPhone.startsWith('0')) {
+        cleanPhone = '966' + cleanPhone.substring(1);
+        }
+        if (!cleanPhone.startsWith('+') && !cleanPhone.startsWith('966')) {
+        cleanPhone = '966' + cleanPhone;
+        }
+        if (cleanPhone.startsWith('966') && !cleanPhone.startsWith('+')) {
+        cleanPhone = '+' + cleanPhone;
+        }
+        
+        // ✅ معالجة رئيس المجموعة
+        var groupLeader = trip.Group_Leader_Mobile || 'غير محدد';
+        
+        // ✅ معالجة رحلة الطيران (إذا وجدت)
+        var flightInfo = trip.Flight_Number_Time || '';
+        var flightLine = flightInfo ? '✈️ رحلة الطيران: ' + flightInfo + '\n' : '';
+        
+        // ✅ معالجة الوكيل
+        var agent = trip.Foreign_Agent || '';
+        var agentLine = agent ? '🤝 الوكيل: ' + agent + '\n' : '';
+        
+        // ✅ معالجة رقم المجموعة
+        var groupNumber = trip.Group_Number || '';
+        var groupLine = groupNumber ? '👥 رقم المجموعة: ' + groupNumber + '\n' : '';
+        
+        // ✅ معالجة الملاحظات
+        var notesLine = trip.Notes ? '📝 ملاحظات: ' + trip.Notes + '\n' : '';
+        
+        // ✅ بناء الرسالة بالأقسام المطلوبة
+        var msg = '🚀 تم اسناد الرحلة التالية - SkyTouch\n\n' +
+        // 🔹 القسم الأول: التاريخ ورقم التشغيل
+        '📅 التاريخ: ' + (trip.Date || '---') + '\n' +
+        '🔢 التشغيل: ' + (trip.Operation_Number || '---') + '\n\n' +
+        
+        // 🔹 القسم الثاني: المسار والوقت والرحلة
+        '📍 المسار: ' + (trip.From || '---') + ' → ' + (trip.To || '---') + '\n' +
+        '⏰ حضور المركبة: ' + (trip.Vehicle_Arrival_Time || '---') + '\n' +
+        flightLine + '\n' + // رحلة الطيران (إذا وجدت) + سطر فارغ
+        
+        // 🔹 القسم الثالث: السائق واللوحة
+        '🚗 السائق: ' + driverName + '\n' +
+        '🅿️ اللوحة: ' + (trip.Plate_Number || '---') + '\n\n' +
+        
+        // 🔹 القسم الرابع: الوكيل والمجموعة والركاب ورئيس المجموعة
+        agentLine +
+        groupLine +
+        '👥 الركاب: ' + (trip.Pax_Count || '---') + '\n' +
+        '👤 رئيس المجموعة: ' + groupLeader + '\n\n' +
+        
+        // 🔹 القسم الخامس: الملاحظات (إذا وجدت)
+        notesLine +
+        (notesLine ? '\n' : '') + // سطر فارغ بعد الملاحظات إذا وجدت
+        
+        // 🔹 الخط الفاصل الكبير
+        '━━━━━━━━━━━\n\n' +
+        
+        // 🔹 القسم السادس: التعليمات
+        '📌 تعليمات للسائق:\n' +
+        '✅ التواصل مع رئيس المجموعة قبل الموعد بوقت كافي\n' +
+        '✅ التأكد من وجود جميع الركاب قبل الانطلاق\n' +
+        '✅ الإبلاغ فوراً عن أي تأخير أو مشكلة\n\n' +
+        
+        // 🔹 الخط الفاصل الصغير
+        '━━━━━\n\n' +
+        
+        // 🔹 القسم السابع: التوقيع
+        '🏢 نظام SkyTouch لإدارة العمليات';
+        
+        // ✅ ترميز الرسالة
+        var encodedMsg = encodeURIComponent(msg);
+        
+        // ✅ تسجيل إرسال واتساب
+        try {
+        var userEmail = localStorage.getItem('user_email') || '';
+        if (userEmail) {
+        google.script.run.logWhatsApp(trip.Operation_Number || '', 'إرسال واتساب للسائق: ' + driverName, userEmail);
+        }
+        } catch(e) {}
+        // ✅ فتح واتساب
+        try {
+        window.location.href = 'whatsapp://send?phone=' + cleanPhone + '&text=' + encodedMsg;
+        showStatus('📱 تم فتح واتساب للسائق: ' + driverName, 'success');
+        } catch (e) {
+        var url = 'https://wa.me/' + cleanPhone + '?text=' + encodedMsg;
+        window.open(url, '_blank');
+        showStatus('📱 تم فتح واتساب ويب للسائق: ' + driverName, 'success');
+        }
+        }
+
+        // ============================================================
+        // ✅ دالة مساعدة لاستخراج الرقم من أي نص (ذكية)
+        // ============================================================
+        function extractPhoneFromText(text) {
+        if (!text) return null;
+        
+        var cleaned = text.toString().trim();
+        
+        // ✅ 1. محاولة استخراج الرقم من السطر الثاني
+        var lines = cleaned.split('\n');
+        if (lines.length >= 2) {
+        var phone = lines[1].trim();
+        if (phone.match(/(\+?\d[\d\s\-]{5,})/)) {
+        return phone;
+        }
+        }
+        
+        // ✅ 2. محاولة استخراج الرقم من النص الكامل
+        var phoneMatch = cleaned.match(/(\+?\d[\d\s\-]{5,})/);
+        if (phoneMatch) {
+        return phoneMatch[0].trim();
+        }
+        
+        return null;
+        }
+        
+        // ✅ دالة مساعدة لتنظيف الرقم (صيغة دولية)
+        function cleanPhoneNumber(phone) {
+        if (!phone) return null;
+        
+        var cleaned = phone.replace(/[^0-9+]/g, '');
+        
+        if (cleaned.startsWith('0')) {
+        cleaned = '966' + cleaned.substring(1);
+        }
+        if (!cleaned.startsWith('+') && !cleaned.startsWith('966')) {
+        cleaned = '966' + cleaned;
+        }
+        if (cleaned.startsWith('966') && !cleaned.startsWith('+')) {
+        cleaned = '+' + cleaned;
+        }
+        
+        return cleaned;
+        }
+
+        // ============================================================
+        // ✅ عرض الحالة
+        // ============================================================
+        function showStatus(msg, type) {
+            var box = $('statusBox');
+            box.textContent = msg;
+            box.className = 'status-msg ' + type;
+            box.style.display = 'block';
+            clearTimeout(box._timeout);
+            if (type !== 'error') {
+                box._timeout = setTimeout(function() { box.style.display = 'none'; }, 4000);
+            }
+        }
+
+        // ============================================================
+        // ✅ الثيم
+        // ============================================================
+        function toggleTheme() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('driver_theme', isDark ? 'light' : 'dark');
+            var icon = document.querySelector('#themeToggle i');
+            icon.className = isDark ? 'fa-moon' : 'fa-sun';
+        }
+
+        function loadTheme() {
+            var theme = localStorage.getItem('driver_theme') || 'light';
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.querySelector('#themeToggle i').className = 'fa-sun';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                document.querySelector('#themeToggle i').className = 'fa-moon';
+            }
+        }
+
+        // ============================================================
+        // ✅ الحقول الإضافية
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            var toggleBtn = $('toggleExtraBtn');
+            var extraFields = $('extraFields');
+            if (toggleBtn && extraFields) {
+                if (localStorage.getItem('driver_extra_shown') === 'true') {
+                    extraFields.classList.add('show');
+                    toggleBtn.textContent = '▼ إخفاء';
+                }
+                toggleBtn.onclick = function() {
+                    var isShown = extraFields.classList.contains('show');
+                    if (isShown) {
+                        extraFields.classList.remove('show');
+                        toggleBtn.textContent = '▶ إظهار';
+                        localStorage.setItem('driver_extra_shown', 'false');
+                    } else {
+                        extraFields.classList.add('show');
+                        toggleBtn.textContent = '▼ إخفاء';
+                        localStorage.setItem('driver_extra_shown', 'true');
+                    }
+                };
+            }
+        });
+
+        // ============================================================
+        // ✅ الإغلاق
+        // ============================================================
+        function closeAndRefresh() {
+            try {
+                if (window.opener && !window.opener.closed && typeof window.opener.fetchResults === 'function') {
+                    window.opener.fetchResults();
+                }
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: 'driver_merge_closed', timestamp: new Date().getTime() }, '*');
+                }
+            } catch (e) {}
+            google.script.host.close();
+            window.close();
+        }
+
+        // ============================================================
+        // ✅ ربط الأحداث
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            $('filterDate').value = getTomorrow();
+            fetchData();
+            loadRegistry();
+            loadTheme();
+
+            $('todayBtn').onclick = function() {
+                $('filterDate').value = getToday();
+                fetchData();
+                this.classList.add('active');
+                $('tomorrowBtn').classList.remove('active');
+            };
+
+            $('tomorrowBtn').onclick = function() {
+                $('filterDate').value = getTomorrow();
+                fetchData();
+                this.classList.add('active');
+                $('todayBtn').classList.remove('active');
+            };
+
+            $('filterDate').onchange = fetchData;
+
+            $('globalSearch').oninput = function() { renderTable(currentData); };
+            $('filterTransport').onchange = function() { renderTable(currentData); };
+            $('filterUmrah').onchange = function() { renderTable(currentData); };
+            $('filterStatus').onchange = function() { renderTable(currentData); };
+
+            $('tableViewBtn').onclick = function() { setView('table'); };
+            $('cardViewBtn').onclick = function() { setView('card'); };
+
+            $('driverSearch').addEventListener('input', handleDriverSearch);
+
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.autocomplete-wrap')) {
+                    $('suggestions').style.display = 'none';
+                }
+            });
+
+            $('saveBtn').onclick = saveData;
+            $('themeToggle').onclick = toggleTheme;
+            $('closeBtn').onclick = closeAndRefresh;
+            $('clearBtn').onclick = clearSelection;
+            $('detailCloseBtn').onclick = closeDetailModal;
+
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.shiftKey && (e.key === 'f' || e.key === 'F')) {
+                    e.preventDefault();
+                    $('driverSearch').focus();
+                    $('driverSearch').select();
+                }
+                if (e.ctrlKey && (e.key === 's' || e.key === 'S')) {
+                    e.preventDefault();
+                    if (!$('saveBtn').disabled) saveData();
+                }
+                if (e.key === 'Escape') {
+                    if ($('detailModal').classList.contains('show')) {
+                        closeDetailModal();
+                    } else {
+                        clearSelection();
+                    }
+                }
+            });
+
+            // استرجاع آخر سائق
+            try {
+                var savedDriver = localStorage.getItem('last_selected_driver');
+                if (savedDriver) {
+                    var d = JSON.parse(savedDriver);
+                    $('driverName').value = d.name || '';
+                    $('driverPhone').value = d.phone || '';
+                    $('driverPlate').value = d.plate || '';
+                    $('transportCompany').value = d.company || '';
+                    $('driverId').value = d.driverId || '';
+                    $('driverIqama').value = d.driverIqama || '';
+                    $('driverAssist').value = d.driverAssist || '';
+                    $('assistPhone').value = d.assistPhone || '';
+                }
+            } catch (e) {}
+
+            console.log('🚀 SkyTouch Driver Merge v5.0 - جاهز للاستخدام');
+        });
+
+        // استقبال رسائل من النافذة الأم
+        window.addEventListener('message', function(e) {
+            if (e.data && e.data.type === 'refresh_driver_merge') {
+                fetchData();
+            }
+        });
+
+        window.fetchResults = function() {
+            if (window.parent && window.parent !== window) {
+                try {
+                    if (typeof window.parent.loadReport === 'function') {
+                        window.parent.loadReport();
+                    } else if (typeof window.parent.fetchResults === 'function') {
+                        window.parent.fetchResults();
+                    } else {
+                        window.parent.postMessage({
+                            type: 'refresh_parent',
+                            timestamp: new Date().getTime()
+                        }, '*');
+                    }
+                } catch (e) {}
+            }
+            fetchData();
+        };
+
+        console.log('✅ SkyTouch Driver Merge v5.0 - جاهز للاستخدام');
+      // ============================================================
+// ✅ دوال الطباعة والنسخ
+// ============================================================
+
+// ✅ دالة تنسيق بيانات الرحلة كنص - نسخة احترافية مع جميع الحقول
+function formatTripText(trip) {
+    var driverLines = (trip.Main_Driver || '').split('\n');
+    var driverName = driverLines[0] || 'غير محدد';
+    var driverPhone = driverLines.length > 1 ? driverLines[1] : '';
+    
+    var userName = localStorage.getItem('user_name') || 'إدارة التشغيل';
+    var companyName = localStorage.getItem('user_company') || 'SkyTouch';
+    
+    // ✅ تحديد نوع الحركة
+    var movementType = trip.Movement_Type || '';
+    var movementIcon = '🚍';
+    if (movementType.includes('وصول') || movementType.includes('استقبال')) movementIcon = '🟢';
+    else if (movementType.includes('مزارات')) movementIcon = '🟡';
+    else if (movementType.includes('بين المدن')) movementIcon = '🔵';
+    else if (movementType.includes('مغادرة')) movementIcon = '🔴';
+    
+    var text = '';
+    text += '╔══════════════════════════════════════╗\n';
+    text += '║     🚐 تشغيل #' + (trip.Operation_Number || '---') + '     ' + movementIcon + ' ║\n';
+    text += '╠══════════════════════════════════════╣\n';
+    text += '║ 📅 التاريخ     : ' + (trip.Date || '---') + '\n';
+    text += '║ 📍 المسار      : ' + (trip.From || '---') + ' → ' + (trip.To || '---') + '\n';
+    text += '║ 🚍 نوع الحركة  : ' + (trip.Movement_Type || '---') + '\n';
+    text += '║ ⏰ حضور المركبة: ' + (trip.Vehicle_Arrival_Time || '---') + '\n';
+    if (trip.Flight_Number_Time) text += '║ ✈️ الرحلة      : ' + trip.Flight_Number_Time + '\n';
+    text += '║ 🚗 السائق      : ' + driverName + '\n';
+    if (driverPhone) text += '║ 📱 جوال السائق : ' + driverPhone + '\n';
+    if (trip.Plate_Number) text += '║ 🅿️ اللوحة      : ' + trip.Plate_Number + '\n';
+    if (trip.Transport_Company) text += '║ 🏢 شركة النقل  : ' + trip.Transport_Company + '\n';
+    if (trip.Buses_Needed) text += '║ 🚌 نوع المركبة : ' + trip.Buses_Needed + '\n';
+    if (trip.Umrah_Company) text += '║ 🕋 شركة العمرة : ' + trip.Umrah_Company + '\n';
+    if (trip.Foreign_Agent) text += '║ 🤝 الوكيل      : ' + trip.Foreign_Agent + '\n';
+    if (trip.Group_Number) text += '║ 👥 رقم المجموعة: ' + trip.Group_Number + '\n';
+    if (trip.Pax_Count) text += '║ 🧍 عدد الركاب  : ' + trip.Pax_Count + '\n';
+    if (trip.Group_Leader_Mobile) text += '║ 👤 رئيس المجموعة: ' + trip.Group_Leader_Mobile + '\n';
+    if (trip.Notes) text += '║ 📝 ملاحظات     : ' + trip.Notes + '\n';
+    text += '╠══════════════════════════════════════╣\n';
+    text += '║ 🏢 ' + companyName + '\n';
+    text += '║ 👤 ' + userName + '\n';
+    text += '╚══════════════════════════════════════╝';
+    return text;
+}
+
+// ✅ دالة طباعة الرحلات المحددة - تصميم فخم مع ألوان حسب نوع الحركة
+function printSelectedTrips() {
+    var selectedTrips = getSelectedTrips();
+    if (selectedTrips.length === 0) {
+        showStatus('⚠️ الرجاء اختيار رحلة واحدة على الأقل.', 'error');
+        return;
+    }
+    
+    var printWindow = window.open('', '_blank', 'width=1100,height=900,scrollbars=yes');
+    if (!printWindow) {
+        showStatus('⚠️ اسمح بالنوافذ المنبثقة.', 'error');
+        return;
+    }
+    
+    var userName = localStorage.getItem('user_name') || 'إدارة التشغيل';
+    var companyName = localStorage.getItem('user_company') || 'سكاي تاتش';
+    var companyNameEN = localStorage.getItem('user_company_en') || 'SkyTouch';
+    var logoUrl = 'https://drive.google.com/thumbnail?id=1-IHBaKNfQLEeCBss6nmnK0Rtqp4HS4-M&sz=w1000';
+    var now = new Date();
+    var printDate = now.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+    var printTime = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+    
+    // ✅ بناء اسم الملف (لرحلة واحدة) أو عنوان الصفحة
+    var pageTitle = '';
+    if (selectedTrips.length === 1) {
+        var trip = selectedTrips[0];
+        var op = trip.Operation_Number || '---';
+        var agent = trip.Foreign_Agent || '';
+        var group = trip.Group_Number || '';
+        var date = trip.Date || '';
+        
+        // ✅ تنظيف التاريخ: YYYY-MM-DD → YYYY_MM_DD
+        var cleanDate = date.replace(/-/g, '_');
+        
+        // ✅ بناء الاسم
+        var parts = [];
+        parts.push(op);
+        if (agent && agent.trim() !== '') {
+            parts.push('(' + agent.trim() + ')');
+        }
+        if (group && group.trim() !== '') {
+            parts.push('(' + group.trim() + ')');
+        }
+        parts.push('-');
+        parts.push(cleanDate);
+        
+        pageTitle = parts.join(' ');
+    } else {
+        // ✅ عدة رحلات: نستخدم الاسم الافتراضي
+        pageTitle = 'بطاقات التشغيل - ' + companyName;
+    }
+    
+    // ✅ تعريف doc قبل استخدامه
+    var doc = printWindow.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8">');
+    doc.write('<title>' + pageTitle + '</title>');
+    doc.write('<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">');
+    doc.write('<style>');
+    doc.write('@page { size: A4 portrait; margin: 8mm; }');
+    doc.write('* { margin: 0; padding: 0; box-sizing: border-box; }');
+    doc.write('body { font-family: "Tajawal","Cairo",sans-serif; direction: rtl; background: #f1f5f9; padding: 10px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }');
+    doc.write('.trip-page { page-break-after: always; page-break-inside: avoid; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 8mm; }');
+    doc.write('.trip-page:last-child { page-break-after: avoid; }');
+    
+    // ✅ أنماط الألوان حسب نوع الحركة
+    doc.write('.card { background: white; width: 100%; max-width: 180mm; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.12); overflow: hidden; }');
+    doc.write('.card-header { padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; color: white; }');
+    doc.write('.card-header .title { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; }');
+    doc.write('.card-header .title .op-number { font-size: 26px; }');
+    doc.write('.card-header .badge { padding: 4px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.25); backdrop-filter: blur(4px); }');
+    doc.write('.card-header .date-large { font-size: 18px; font-weight: 900; opacity: 0.9; }');
+    
+    doc.write('.header-arrival { background: linear-gradient(135deg, #0d9488, #14b8a6); }');
+    doc.write('.header-ziyarah { background: linear-gradient(135deg, #b45309, #d97706); }');
+    doc.write('.header-intercity { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }');
+    doc.write('.header-departure { background: linear-gradient(135deg, #b91c1c, #dc2626); }');
+    doc.write('.header-default { background: linear-gradient(135deg, #005f73, #0a9396); }');
+    
+    doc.write('.badge-arrival { background: rgba(20, 184, 166, 0.3); color: #0d9488; }');
+    doc.write('.badge-ziyarah { background: rgba(217, 119, 6, 0.3); color: #b45309; }');
+    doc.write('.badge-intercity { background: rgba(59, 130, 246, 0.3); color: #1d4ed8; }');
+    doc.write('.badge-departure { background: rgba(220, 38, 38, 0.3); color: #b91c1c; }');
+    doc.write('.badge-default { background: rgba(10, 147, 150, 0.3); color: #005f73; }');
+    
+    doc.write('.card-body { padding: 20px 24px; }');
+    doc.write('.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; font-size: 14px; }');
+    doc.write('.info-grid .item { display: flex; align-items: baseline; gap: 6px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }');
+    doc.write('.info-grid .item .label { font-weight: 600; color: #64748b; min-width: 95px; font-size: 12px; }');
+    doc.write('.info-grid .item .value { font-weight: 700; color: #1e293b; font-size: 13px; }');
+    doc.write('.info-grid .item .value.highlight { color: #005f73; }');
+    doc.write('.info-grid .item .value.movement { font-weight: 800; font-size: 14px; }');
+    doc.write('.info-grid .item.full { grid-column: span 2; }');
+    doc.write('.info-grid .item .movement-badge { display: inline-block; padding: 2px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; }');
+    
+    doc.write('.mov-arrival { background: #ccfbf1; color: #0d9488; }');
+    doc.write('.mov-ziyarah { background: #fef3c7; color: #b45309; }');
+    doc.write('.mov-intercity { background: #dbeafe; color: #1d4ed8; }');
+    doc.write('.mov-departure { background: #fee2e2; color: #b91c1c; }');
+    doc.write('.mov-default { background: #f1f5f9; color: #475569; }');
+    
+    doc.write('.card-footer { background: #f8fafc; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #e2e8f0; font-size: 11px; color: #94a3b8; }');
+    doc.write('.card-footer .signature { font-weight: 600; color: #1e293b; }');
+    doc.write('.card-footer .company { font-weight: 700; color: #005f73; }');
+    doc.write('.page-number { text-align: center; font-size: 10px; color: #94a3b8; margin-top: 6px; }');
+    doc.write('.logo-img { height: 44px; width: auto; object-fit: contain; }');
+    
+    doc.write('@media print { body { background: white; padding: 0; } .trip-page { min-height: auto; padding: 4mm; } .card { box-shadow: none; border-radius: 0; } }');
+    doc.write('</style></head><body>');
+    
+    selectedTrips.forEach(function(trip, index) {
+        var driverLines = (trip.Main_Driver || '').split('\n');
+        var driverName = driverLines[0] || 'غير محدد';
+        var driverPhone = driverLines.length > 1 ? driverLines[1] : '';
+        
+        var movementType = trip.Movement_Type || '';
+        var headerClass = 'header-default';
+        var badgeClass = 'badge-default';
+        var movClass = 'mov-default';
+        var movementDisplay = movementType || 'غير محدد';
+        
+        if (movementType.includes('وصول') || movementType.includes('استقبال')) {
+            headerClass = 'header-arrival';
+            badgeClass = 'badge-arrival';
+            movClass = 'mov-arrival';
+        } else if (movementType.includes('مزارات')) {
+            headerClass = 'header-ziyarah';
+            badgeClass = 'badge-ziyarah';
+            movClass = 'mov-ziyarah';
+        } else if (movementType.includes('بين المدن')) {
+            headerClass = 'header-intercity';
+            badgeClass = 'badge-intercity';
+            movClass = 'mov-intercity';
+        } else if (movementType.includes('مغادرة')) {
+            headerClass = 'header-departure';
+            badgeClass = 'badge-departure';
+            movClass = 'mov-departure';
+        }
+        
+        var movementIcon = '';
+        if (movementType.includes('وصول') || movementType.includes('استقبال')) movementIcon = '🟢';
+        else if (movementType.includes('مزارات')) movementIcon = '🟡';
+        else if (movementType.includes('بين المدن')) movementIcon = '🔵';
+        else if (movementType.includes('مغادرة')) movementIcon = '🔴';
+        else movementIcon = '🚍';
+        
+        doc.write('<div class="trip-page"><div class="card">');
+        
+        doc.write('<div class="card-header ' + headerClass + '">');
+        doc.write('<div class="title">🚐 تشغيل <span class="op-number">#' + (trip.Operation_Number || '---') + '</span></div>');
+        doc.write('<div class="date-large">📅 ' + (trip.Date || '---') + '</div>');
+        doc.write('</div>');
+        
+        doc.write('<div class="card-body">');
+        doc.write('<div class="info-grid">');
+        
+        doc.write('<div class="item"><span class="label">📍 المسار</span><span class="value highlight">' + (trip.From || '---') + ' → ' + (trip.To || '---') + '</span></div>');
+        doc.write('<div class="item"><span class="label">🚍 نوع الحركة</span><span class="value movement"><span class="movement-badge ' + movClass + '">' + movementIcon + ' ' + movementDisplay + '</span></span></div>');
+        doc.write('<div class="item"><span class="label">⏰ حضور المركبة</span><span class="value highlight">' + (trip.Vehicle_Arrival_Time || '---') + '</span></div>');
+        
+        if (trip.Flight_Number_Time) {
+            doc.write('<div class="item"><span class="label">✈️ الرحلة</span><span class="value">' + trip.Flight_Number_Time + '</span></div>');
+        }
+        
+        doc.write('<div class="item"><span class="label">🚗 السائق</span><span class="value">' + driverName + '</span></div>');
+        
+        if (driverPhone) {
+            doc.write('<div class="item"><span class="label">📱 جوال السائق</span><span class="value">' + driverPhone + '</span></div>');
+        }
+        
+        if (trip.Plate_Number) {
+            doc.write('<div class="item"><span class="label">🅿️ اللوحة</span><span class="value">' + trip.Plate_Number + '</span></div>');
+        }
+        
+        if (trip.Transport_Company) {
+            doc.write('<div class="item"><span class="label">🏢 شركة النقل</span><span class="value">' + trip.Transport_Company + '</span></div>');
+        }
+        
+        if (trip.Buses_Needed) {
+            doc.write('<div class="item"><span class="label">🚌 نوع المركبة</span><span class="value">' + trip.Buses_Needed + '</span></div>');
+        }
+        
+        if (trip.Umrah_Company) {
+            doc.write('<div class="item"><span class="label">🕋 شركة العمرة</span><span class="value">' + trip.Umrah_Company + '</span></div>');
+        }
+        
+        if (trip.Foreign_Agent) {
+            doc.write('<div class="item"><span class="label">🤝 الوكيل</span><span class="value">' + trip.Foreign_Agent + '</span></div>');
+        }
+        
+        if (trip.Group_Number) {
+            doc.write('<div class="item"><span class="label">👥 رقم المجموعة</span><span class="value">' + trip.Group_Number + '</span></div>');
+        }
+        
+        if (trip.Pax_Count) {
+            doc.write('<div class="item"><span class="label">🧍 عدد الركاب</span><span class="value">' + trip.Pax_Count + '</span></div>');
+        }
+        
+        if (trip.Group_Leader_Mobile) {
+            doc.write('<div class="item"><span class="label">👤 رئيس المجموعة</span><span class="value">' + trip.Group_Leader_Mobile + '</span></div>');
+        }
+        
+        if (trip.Notes) {
+            doc.write('<div class="item full"><span class="label">📝 ملاحظات</span><span class="value" style="font-weight:400;font-size:13px;">' + trip.Notes + '</span></div>');
+        }
+        
+        doc.write('</div></div>');
+        doc.write('<div class="card-footer"><span class="company">🏢 ' + companyName + '</span><span class="signature">👤 ' + userName + '</span></div>');
+        doc.write('<div class="page-number">' + (index + 1) + ' من ' + selectedTrips.length + '</div>');
+        doc.write('</div></div>');
+    });
+    
+    doc.write('<script>setTimeout(function(){ window.print(); }, 600);<\/script>');
+    doc.write('</body></html>');
+    doc.close();
+    
+    showStatus('🖨️ تم فتح ' + selectedTrips.length + ' بطاقة فخمة للطباعة.', 'success');
+}
+
+// ✅ دالة نسخ بيانات الرحلات المحددة - نسخة احترافية
+function copySelectedTrips() {
+    var selectedTrips = getSelectedTrips();
+    if (selectedTrips.length === 0) {
+        showStatus('⚠️ الرجاء اختيار رحلة واحدة على الأقل.', 'error');
+        return;
+    }
+    
+    var fullText = '';
+    selectedTrips.forEach(function(trip, index) {
+        if (index > 0) fullText += '\n' + '═'.repeat(50) + '\n\n';
+        fullText += formatTripText(trip);
+    });
+    
+    navigator.clipboard.writeText(fullText).then(function() {
+        showStatus('✅ تم نسخ ' + selectedTrips.length + ' رحلة بنجاح.', 'success');
+    }).catch(function() {
+        var textarea = document.createElement('textarea');
+        textarea.value = fullText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showStatus('✅ تم نسخ ' + selectedTrips.length + ' رحلة بنجاح.', 'success');
+    });
+}
+
+// ✅ دالة مساعدة لجلب الرحلات المحددة
+function getSelectedTrips() {
+    var selected = [];
+    
+    // ✅ البحث في الجدول
+    var tableCheckboxes = document.querySelectorAll('#mainTable tbody input[type="checkbox"]:checked');
+    tableCheckboxes.forEach(function(cb) {
+        var row = cb.closest('tr');
+        if (row) {
+            var op = row.getAttribute('data-op');
+            var date = row.getAttribute('data-date');
+            if (op && date) {
+                var trip = currentData.find(function(t) {
+                    return t.Operation_Number === op && t.Date === date;
+                });
+                if (trip) selected.push(trip);
+            }
+        }
+    });
+    
+    // ✅ البحث في البطاقات (إذا كانت في وضع البطاقات)
+    var cardElements = document.querySelectorAll('.trip-card.selected');
+    cardElements.forEach(function(card) {
+        var op = card.getAttribute('data-op');
+        var date = card.getAttribute('data-date');
+        if (op && date) {
+            var trip = currentData.find(function(t) {
+                return t.Operation_Number === op && t.Date === date;
+            });
+            if (trip && !selected.some(function(t) { return t.Operation_Number === op && t.Date === date; })) {
+                selected.push(trip);
+            }
+        }
+    });
+    
+    return selected;
+}
+// ============================================================
+// ✅ دوال جديدة - تستخدم الدوال الموجودة بدون تعارض
+// ============================================================
+
+// ✅ طباعة رحلة واحدة (تستخدم دالة الطباعة الموجودة)
+function printSingleTripSafe(opNumber, date) {
+    var trip = findTrip(opNumber, date);
+    if (!trip) {
+        showStatus('⚠️ لم يتم العثور على الرحلة.', 'error');
+        return;
+    }
+    
+    // ✅ استخدام دالة الطباعة الموجودة (التي تعمل بالفعل)
+    // نفترض أن لديك دالة printSelectedTrips أو ما شابه
+    // إذا كانت موجودة، نستخدمها مع رحلة واحدة
+    if (typeof printSelectedTrips === 'function') {
+        // ✅ نضع الرحلة في مصفوفة ونمررها للدالة الموجودة
+        var tempSelected = window._tempSelected || [];
+        tempSelected = [trip];
+        window._tempSelected = tempSelected;
+        
+        // ✅ استدعاء دالة الطباعة الموجودة
+        printSelectedTrips();
+    } else {
+        // ✅ إذا لم توجد دالة طباعة، نستخدم طريقة بسيطة
+        showStatus('⚠️ دالة الطباعة غير متوفرة.', 'error');
+    }
+}
+
+// ✅ نسخ الرحلة وفتح واتساب (يستخدم نفس تنسيق الرسالة)
+function copyTripToWhatsAppSafe(opNumber, date) {
+    var trip = findTrip(opNumber, date);
+    if (!trip) {
+        showStatus('⚠️ لم يتم العثور على الرحلة.', 'error');
+        return;
+    }
+    
+    // ✅ بناء رسالة بسيطة (بدون تعقيدات)
+    var driverLines = (trip.Main_Driver || '').split('\n');
+    var driverName = driverLines[0] || 'غير محدد';
+    var driverPhone = driverLines.length > 1 ? driverLines[1] : '';
+    var userName = localStorage.getItem('user_name') || 'إدارة التشغيل';
+    var companyName = localStorage.getItem('user_company') || 'SkyTouch';
+    
+    var msg = '';
+    msg += '🚐 تشغيل #' + (trip.Operation_Number || '---') + '\n';
+    msg += '📅 التاريخ: ' + (trip.Date || '---') + '\n';
+    msg += '📍 المسار: ' + (trip.From || '---') + ' → ' + (trip.To || '---') + '\n';
+    msg += '🚍 نوع الحركة: ' + (trip.Movement_Type || '---') + '\n';
+    msg += '⏰ حضور المركبة: ' + (trip.Vehicle_Arrival_Time || '---') + '\n';
+    if (trip.Flight_Number_Time) {
+        msg += '✈️ الرحلة: ' + trip.Flight_Number_Time + '\n';
+    }
+    msg += '🚗 السائق: ' + driverName + '\n';
+    if (driverPhone) {
+        msg += '📱 جوال السائق: ' + driverPhone + '\n';
+    }
+    if (trip.Plate_Number) {
+        msg += '🅿️ اللوحة: ' + trip.Plate_Number + '\n';
+    }
+    if (trip.Transport_Company) {
+        msg += '🏢 شركة النقل: ' + trip.Transport_Company + '\n';
+    }
+    if (trip.Buses_Needed) {
+        msg += '🚌 نوع المركبة: ' + trip.Buses_Needed + '\n';
+    }
+    if (trip.Umrah_Company) {
+        msg += '🕋 شركة العمرة: ' + trip.Umrah_Company + '\n';
+    }
+    if (trip.Foreign_Agent) {
+        msg += '🤝 الوكيل: ' + trip.Foreign_Agent + '\n';
+    }
+    if (trip.Group_Number) {
+        msg += '👥 رقم المجموعة: ' + trip.Group_Number + '\n';
+    }
+    if (trip.Pax_Count) {
+        msg += '🧍 عدد الركاب: ' + trip.Pax_Count + '\n';
+    }
+    if (trip.Group_Leader_Mobile) {
+        msg += '👤 رئيس المجموعة: ' + trip.Group_Leader_Mobile + '\n';
+    }
+    if (trip.Notes) {
+        msg += '📝 ملاحظات: ' + trip.Notes + '\n';
+    }
+    msg += '---\n';
+    msg += '🏢 ' + companyName + '\n';
+    msg += '👤 ' + userName;
+    
+    // ✅ فتح واتساب
+    var encodedMsg = encodeURIComponent(msg);
+    try {
+        window.location.href = 'whatsapp://send?text=' + encodedMsg;
+        showStatus('📱 تم فتح واتساب، اختر المرسل.', 'success');
+    } catch(e) {
+        window.open('https://wa.me/?text=' + encodedMsg, '_blank');
+        showStatus('📱 تم فتح واتساب ويب، اختر المرسل.', 'success');
+    }
+}
+    </script>
+</body>
+</html>

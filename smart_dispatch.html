@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلب تفويج — SkyTouch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #005f73;
+            --success: #0a9396;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg);
+            direction: rtl;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            font-size: 2.0rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .company-info {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+        }
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-confirm { background-color: var(--success); }
+        .btn-modify { background-color: var(--danger); }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+        }
+        th {
+            background-color: var(--primary);
+            color: #fff;
+            font-weight: 700;
+        }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .status-message {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 700;
+            display: none;
+        }
+        .status-success { background-color: #dcfce7; color: #166534; }
+        .status-error { background-color: #fee2e2; color: #b91c1c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>طلب تفويج — SkyTouch</h1>
+            <p>الرجاء مراجعة الرحلات التالية وتأكيد استلامها</p>
+        </div>
+        <div class="company-info" id="companyInfo">
+            جاري تحميل بيانات الشركة...
+        </div>
+        <div class="actions">
+            <button class="btn btn-confirm" onclick="confirmReceipt()">
+                <i class="fas fa-check"></i> تأكيد الاستلام
+            </button>
+            <button class="btn btn-modify" onclick="requestModification()">
+                <i class="fas fa-edit"></i> طلب تعديل
+            </button>
+        </div>
+        <div class="status-message" id="statusMessage"></div>
+        <div class="table-container">
+            <table id="dispatchTable">
+                <thead>
+                    <tr>
+                        <th>رقم التشغيل</th>
+                        <th>من</th>
+                        <th>إلى</th>
+                        <th>الركاب</th>
+                        <th>السائق</th>
+                        <th>اللوحة</th>
+                        <th>وقت الوصول</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="7" style="text-align:center;">جارٍ التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // ========= دالة استخراج معلمات URL (محددة مرة واحدة) =========
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                company: params.get('c') || '',
+                date: params.get('d') || ''
+            };
+        }
+
+        function showStatus(message, isSuccess = true) {
+            const el = document.getElementById('statusMessage');
+            el.textContent = message;
+            el.className = `status-message ${isSuccess ? 'status-success' : 'status-error'}`;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 4000);
+        }
+
+        function loadData() {
+            const { company, date } = getUrlParams();
+            if (!company || !date) {
+                showStatus('❌ رابط غير صالح.', false);
+                return;
+            }
+
+            document.getElementById('companyInfo').innerHTML = `
+                <strong>شركة العمرة:</strong> ${company}<br>
+                <strong>التاريخ:</strong> ${date}
+            `;
+
+            google.script.run
+                .withSuccessHandler(function(data) {
+                    if (!data || data.length === 0) {
+                        document.getElementById('tableBody').innerHTML = 
+                            '<tr><td colspan="7" style="text-align:center;">لا توجد رحلات لهذا اليوم.</td></tr>';
+                        return;
+                    }
+
+                    let html = '';
+                    data.forEach(r => {
+                        html += `
+                            <tr>
+                                <td>${r.Operation_Number || ''}</td>
+                                <td>${r.From || ''}</td>
+                                <td>${r.To || ''}</td>
+                                <td>${r.Pax_Count || ''}</td>
+                                <td>${(r.Main_Driver || '').split('\n')[0] || ''}</td>
+                                <td>${r.Plate_Number || ''}</td>
+                                <td>${r.Vehicle_Arrival_Time || ''}</td>
+                            </tr>
+                        `;
+                    });
+                    document.getElementById('tableBody').innerHTML = html;
+                })
+                .withFailureHandler(function(err) {
+                    showStatus('❌ فشل تحميل البيانات: ' + err, false);
+                })
+                .getDispatchDataForCompany(company, date);
+        }
+
+        function confirmReceipt() {
+            const { company, date } = getUrlParams();
+            google.script.run
+                .withSuccessHandler(function() {
+                    showStatus('✅ تم تأكيد الاستلام بنجاح!');
+                })
+                .withFailureHandler(function(err) {
+                    showStatus('❌ فشل التأكيد: ' + err, false);
+                })
+                .confirmDispatchReceipt(company, date);
+        }
+
+        function requestModification() {
+            const { company, date } = getUrlParams();
+            const reason = prompt('يرجى كتابة سبب التعديل:');
+            if (!reason) return;
+            google.script.run
+                .withSuccessHandler(function() {
+                    showStatus('✅ تم إرسال طلب التعديل!');
+                })
+                .withFailureHandler(function(err) {
+                    showStatus('❌ فشل الإرسال: ' + err, false);
+                })
+                .requestDispatchModification(company, date, reason);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></script>
+</body>
+</html>

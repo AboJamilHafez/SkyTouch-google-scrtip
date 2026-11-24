@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <base target="_top">
+    <title>لوحة تقارير العمليات الذكية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root{
+            --bg1: #4b0082;
+            --bg2: #2b6cff;
+            --gold: rgba(255, 215, 96, 0.95);
+            --card: rgba(255,255,255,0.05);
+            --muted: rgba(255,255,255,0.9);
+            --accent-grad: linear-gradient(90deg,#8a2be2,#4b6cff);
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0;font-family:'Cairo',sans-serif;direction:rtl;color:var(--muted);
+            background: linear-gradient(120deg,var(--bg1),var(--bg2));background-size:200% 200%;animation:bgShift 12s ease infinite;padding:20px;
+        }
+        @keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        .container{
+            max-width:1160px;margin:12px auto;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(10,10,30,0.45);border:1px solid rgba(255,255,255,0.06);backdrop-filter:blur(6px) saturate(120%);
+        }
+        .header{font-size:1.75rem;font-weight:700;color:#fff9ec;text-align:center;margin-bottom:10px;}
+        
+        .row-split{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+        .form-group{flex:1;min-width:140px;position:relative}
+        label{display:block;margin-bottom:6px;color:rgba(255,255,255,0.95);font-weight:600;font-size:0.96rem;display:flex;align-items:center;gap:8px}
+        input[type="text"], input[type="date"], select, .search-bar input{
+            width:100%;padding:10px 12px;border-radius:10px;border:none;background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96));
+            color:#1c2230;font-weight:500;box-shadow:0 6px 18px rgba(11,32,70,0.12), inset 0 1px 0 rgba(255,255,255,0.6);font-size:0.95rem;
+        }
+        input:focus, select:focus{transform:translateY(-2px);box-shadow:0 10px 30px rgba(43,108,255,0.18);outline:none}
+
+        /* شريط البحث الذكي */
+        .search-bar{margin-bottom:20px;}
+        .search-bar input{padding:12px 16px;font-size:1.1rem;background-color:#ffffff;box-shadow:0 12px 30px rgba(0,0,0,0.2)}
+        .search-bar label{font-size:1.1rem;color:#fff9ec;margin-bottom:8px}
+
+        /* الجداول */
+        .report-table-container{overflow-x:auto;margin-top:20px}
+        .report-table{width:100%;border-collapse:collapse;min-width:1000px}
+        .report-table th, .report-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:right}
+        .report-table th{background:rgba(255,255,255,0.1);color:#fff;font-weight:700;cursor:pointer}
+        .report-table tr:hover{background:rgba(255,255,255,0.05)}
+        .data-row{cursor:pointer;transition:background-color 0.2s}
+        .data-row:hover{background-color:rgba(255,255,255,0.1);}
+
+        /* الأزرار */
+        .btn-group{display:flex;gap:10px;justify-content:flex-start;margin-top:16px;flex-wrap:wrap}
+        .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700;color:white;background:var(--accent-grad);box-shadow:0 8px 22px rgba(75,108,255,0.18);transition:transform .12s ease,box-shadow .12s ease,opacity .12s;display:inline-flex;align-items:center;gap:8px}
+        .btn-reset{background:linear-gradient(90deg,#e74c3c,#c0392b)}
+        .btn-export{background:linear-gradient(90deg,#2ecc71,#27ae60)}
+        .btn:hover{transform:translateY(-2px);opacity:0.9}
+
+        .alert-box{padding:10px;margin-top:12px;border-radius:8px;display:none;text-align:right;font-size:0.95rem;opacity:0.9;color:white}
+        .alert-box.error{background:#ff6b6b;}
+        .alert-box.success{background:#2ecc71;}
+        .alert-box.info{background:#3498db;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">لوحة تقارير العمليات الذكية 🔍</div>
+        <div class="alert-box info" id="statusMessage">جاري تحميل البيانات الأساسية...</div>
+        
+        <div class="search-bar">
+            <label for="searchTerm">بحث ذكي شامل (رقم مجموعة، جوال، ملاحظات، إلخ)</label>
+            <input type="text" id="searchTerm" placeholder="أدخل كلمة البحث ثم اضغط Enter أو زر تصفية" onkeyup="if(event.key==='Enter') filterData()">
+        </div>
+
+        <div class="row-split">
+            <div class="form-group">
+                <label for="dateStart">📅 التاريخ من</label>
+                <input type="date" id="dateStart">
+            </div>
+            <div class="form-group">
+                <label for="dateEnd">📅 التاريخ إلى</label>
+                <input type="date" id="dateEnd">
+            </div>
+            <div class="form-group">
+                <label for="filterOpNum">🔢 رقم التشغيل</label>
+                <select id="filterOpNum"></select>
+            </div>
+            <div class="form-group">
+                <label for="filterAgent">🤝 الوكيل الخارجي</label>
+                <select id="filterAgent"></select>
+            </div>
+            <div class="form-group">
+                <label for="filterCompany">🏢 شركة النقل</label>
+                <select id="filterCompany"></select>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" type="button" onclick="filterData()">🔎 تصفية البيانات</button>
+            <button class="btn btn-reset" type="button" onclick="resetFilters()">🔄 إعادة ضبط الفلاتر</button>
+            <button class="btn btn-export" type="button" onclick="exportData('pdf')">📄 تصدير البيانات المفلترة (PDF)</button>
+            <button class="btn btn-export" type="button" onclick="exportData('csv')">CSV/Excel تصدير</button>
+        </div>
+
+        <div class="report-table-container">
+            <table class="report-table" id="dataTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">التاريخ</th>
+                        <th onclick="sortTable(1)">رقم التشغيل</th>
+                        <th onclick="sortTable(2)">رقم المجموعة</th>
+                        <th onclick="sortTable(3)">من - إلى</th>
+                        <th onclick="sortTable(4)">نوع الحركة</th>
+                        <th onclick="sortTable(5)">ركاب</th>
+                        <th onclick="sortTable(6)">الوكيل</th>
+                        <th>عرض</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                    </tbody>
+            </table>
+        </div>
+        <div id="paginationControls" style="text-align:center;margin-top:15px;color:white"></div>
+
+    </div>
+
+<script>
+    /* ===========================
+       ==== JavaScript للتقارير ====
+       =========================== */
+
+    let currentData = []; // لتخزين البيانات المجلوبة
+    let sortedColumn = -1;
+    let sortDirection = 1; // 1 = تصاعدي، -1 = تنازلي
+    const itemsPerPage = 20;
+    let currentPage = 1;
+
+    // إعادة استخدام showStatus من form.html
+    function showStatus(message, type='info') {
+        const box = document.getElementById('statusMessage');
+        box.textContent = message;
+        box.className = `alert-box ${type}`;
+        box.style.display = 'block';
+    }
+
+    // 1. جلب قوائم الفلاتر وملءها
+    function fetchAndPopulateFilters() {
+        showStatus('جاري تحميل قوائم الفلاتر...');
+        google.script.run.withSuccessHandler(function(lists) {
+            
+            // إضافة خيار "الكل" لجميع القوائم المنسدلة
+            const addAllOption = (selectEl, optionsArray) => {
+                selectEl.innerHTML = '<option value="">-- الكل --</option>';
+                optionsArray.forEach(opt => {
+                    selectEl.innerHTML += `<option value="${opt}">${opt}</option>`;
+                });
+            };
+            
+            // Op Numbers (نحتاج لجلبها من البيانات المخزنة وليس من ورقة Lists)
+            // سنعتمد حالياً على جلبها مع أول عملية تصفية
+            
+            // الوكيل الخارجي
+            const agents = lists.Agents || [];
+            addAllOption(document.getElementById('filterAgent'), agents);
+
+            // شركة النقل
+            const companies = lists.Transport_Companies || [];
+            addAllOption(document.getElementById('filterCompany'), companies);
+
+            showStatus('تم تحميل قوائم الفلاتر بنجاح. يمكنك الآن التصفية.', 'success');
+            // عند التحميل الأول، قم بجلب وعرض جميع البيانات
+            filterData(); 
+
+        }).withFailureHandler(function(err) {
+            showStatus('فشل تحميل القوائم الأساسية: ' + err, 'error');
+        }).getListsDataServer();
+    }
+
+    // 2. دالة التصفية الرئيسية (تستدعي دالة الخادم)
+    function filterData() {
+        showStatus('جاري تصفية وجلب البيانات...', 'info');
+        
+        const filters = {
+            dateStart: document.getElementById('dateStart').value,
+            dateEnd: document.getElementById('dateEnd').value,
+            operationNumber: document.getElementById('filterOpNum').value,
+            agent: document.getElementById('filterAgent').value,
+            transportCompany: document.getElementById('filterCompany').value,
+            searchTerm: document.getElementById('searchTerm').value.trim()
+        };
+
+        google.script.run.withSuccessHandler(function(data) {
+            currentData = data;
+            // تحديث قائمة أرقام التشغيل
+            updateOperationNumberFilter(data);
+            
+            // إعادة الفرز بعد التصفية
+            sortData(sortedColumn, sortDirection); 
+            
+            currentPage = 1;
+            renderTable();
+            showStatus(`تم جلب ${data.length} سجل مطابق لشروط التصفية.`, 'success');
+        }).withFailureHandler(function(err) {
+            showStatus('❌ فشل جلب البيانات من الخادم: ' + err, 'error');
+        }).getFilteredData(filters); // الدالة التي أضفناها في Code.gs
+    }
+
+    // تحديث قائمة أرقام التشغيل بناءً على البيانات المجلوبة
+    function updateOperationNumberFilter(data) {
+        const opNumSelect = document.getElementById('filterOpNum');
+        const uniqueOpNums = [...new Set(data.map(item => item.Operation_Number).filter(op => op))].sort((a,b) => b - a);
+        
+        const selectedValue = opNumSelect.value;
+        opNumSelect.innerHTML = '<option value="">-- الكل --</option>';
+        uniqueOpNums.forEach(op => {
+            opNumSelect.innerHTML += `<option value="${op}">${op}</option>`;
+        });
+        // محاولة استعادة القيمة المختارة
+        if (selectedValue) opNumSelect.value = selectedValue;
+    }
+
+
+    // 3. عرض الجدول والتحكم في الترقيم
+    function renderTable() {
+        const body = document.getElementById('dataTableBody');
+        body.innerHTML = '';
+        
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const pageData = currentData.slice(startIndex, endIndex);
+
+        pageData.forEach((row, index) => {
+            const tr = document.createElement('tr');
+            tr.className = 'data-row';
+            // عند النقر على الصف، يتم فتح نافذة التفاصيل
+            tr.onclick = () => openDetails(row); 
+            
+            // تنسيق التاريخ
+            const dateStr = row.Date ? new Date(row.Date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+            
+            tr.innerHTML = `
+                <td>${dateStr}</td>
+                <td>${row.Operation_Number || '-'}</td>
+                <td>${row.Group_Number || '-'}</td>
+                <td>${row.From || '-'} &larr; ${row.To || '-'}</td>
+                <td>${row.Movement_Type || '-'}</td>
+                <td>${row.Pax_Count || '-'}</td>
+                <td>${row.Foreign_Agent || '-'}</td>
+                <td><button class="btn btn-mini" style="background-color:#3498db;padding:4px 8px;font-size:0.85rem">عرض</button></td>
+            `;
+            body.appendChild(tr);
+        });
+
+        renderPaginationControls();
+    }
+
+    // 4. دالة الفرز (Sorting)
+    function sortTable(columnIndex) {
+        const headers = document.querySelectorAll('#dataTable th');
+        const headerName = headers[columnIndex].textContent.trim();
+
+        // تحديد ما إذا كنا نفرز نفس العمود
+        if (columnIndex === sortedColumn) {
+            sortDirection *= -1; // عكس الترتيب
+        } else {
+            sortedColumn = columnIndex;
+            sortDirection = 1; // ابدأ تصاعدياً
+        }
+        
+        // إعادة الفرز
+        sortData(columnIndex, sortDirection);
+        currentPage = 1; // العودة للصفحة الأولى بعد الفرز
+        renderTable();
+    }
+
+    // منطق الفرز الفعلي
+    function sortData(columnIndex, direction) {
+        if (currentData.length === 0) return;
+        
+        const headersKeys = ['Date', 'Operation_Number', 'Group_Number', 'From', 'Movement_Type', 'Pax_Count', 'Foreign_Agent'];
+        const key = headersKeys[columnIndex];
+        
+        currentData.sort((a, b) => {
+            let valA = a[key] || '';
+            let valB = b[key] || '';
+            
+            // تحويل الأرقام والتواريخ للمقارنة
+            if (key === 'Date') {
+                valA = a.Date ? new Date(a.Date).getTime() : 0;
+                valB = b.Date ? new Date(b.Date).getTime() : 0;
+            } else if (key === 'Operation_Number' || key === 'Pax_Count') {
+                 valA = parseInt(valA) || 0;
+                 valB = parseInt(valB) || 0;
+            } else {
+                valA = valA.toString().toLowerCase();
+                valB = valB.toString().toLowerCase();
+            }
+
+            if (valA < valB) return -1 * direction;
+            if (valA > valB) return 1 * direction;
+            return 0;
+        });
+    }
+
+    // 5. التحكم في الترقيم (Pagination)
+    function renderPaginationControls() {
+        const totalItems = currentData.length;
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+        const controls = document.getElementById('paginationControls');
+        controls.innerHTML = '';
+        
+        if (totalPages <= 1) return;
+
+        controls.innerHTML += `<span style="margin-left:10px">الصفحة ${currentPage} من ${totalPages}</span>`;
+
+        if (currentPage > 1) {
+            controls.innerHTML += `<button class="btn" style="padding:5px 10px;margin-right:10px" onclick="changePage(${currentPage - 1})">الصفحة السابقة</button>`;
+        }
+        if (currentPage < totalPages) {
+            controls.innerHTML += `<button class="btn" style="padding:5px 10px" onclick="changePage(${currentPage + 1})">الصفحة التالية</button>`;
+        }
+    }
+
+    function changePage(page) {
+        currentPage = page;
+        renderTable();
+    }
+
+    // 6. إعادة ضبط الفلاتر
+    function resetFilters() {
+        document.getElementById('dateStart').value = '';
+        document.getElementById('dateEnd').value = '';
+        document.getElementById('filterOpNum').value = '';
+        document.getElementById('filterAgent').value = '';
+        document.getElementById('filterCompany').value = '';
+        document.getElementById('searchTerm').value = '';
+        sortedColumn = 0; sortDirection = 1; // فرز حسب التاريخ تصاعدياً
+        filterData();
+    }
+
+    // 7. فتح تفاصيل السجل (Detail View - يحتاج ملف details.html لاحقاً)
+    function openDetails(row) {
+        showStatus(`عرض تفاصيل التشغيل رقم: ${row.Operation_Number} - المجموعة: ${row.Group_Number}`, 'info');
+        // هنا يمكن استخدام دالة خادم جديدة لجلب جميع الرحلات المرتبطة بنفس Operation_Number 
+        // ثم عرضها في modal dialog أو sidebar جديد
+        // مثال: google.script.run.withSuccessHandler(renderDetailsModal).getOperationDetails(row.Operation_Number);
+    }
+
+    // 8. وظيفة التصدير (Export)
+    function exportData(type) {
+        if (currentData.length === 0) {
+            showStatus('⚠️ لا توجد بيانات لتصديرها.', 'warning');
+            return;
+        }
+        showStatus(`جاري تجهيز ${type} ... قد يستغرق الأمر بعض الوقت.`, 'info');
+        
+        // استخدام دالة خادم جديدة:
+        google.script.run.withSuccessHandler(function(url) {
+            if (url && type === 'pdf') {
+                window.open(url, '_blank');
+                showStatus('✅ تم إنشاء ملف PDF بنجاح وفتحه في نافذة جديدة.', 'success');
+            } else if (type === 'csv') {
+                window.open(url, '_blank');
+                showStatus('✅ تم إنشاء ملف CSV بنجاح.', 'success');
+            } else {
+                 showStatus('❌ فشل عملية التصدير، لم يتم إرجاع رابط صالح.', 'error');
+            }
+        }).withFailureHandler(function(err) {
+            showStatus('❌ فشل التصدير من الخادم: ' + err, 'error');
+        }).exportFilteredData(currentData, type); // تحتاج لإضافة هذه الدالة في Code.gs
+    }
+
+    /* ===== الإطلاق الأولي ===== */
+    document.addEventListener('DOMContentLoaded', fetchAndPopulateFilters);
+
+</script>
+</body>
+</html>

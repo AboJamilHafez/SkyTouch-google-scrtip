@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base target="_top" />
+    <title>🛠️ مدير القوائم الشامل — SkyTouch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        /* 🎨 ===== المتغيرات العامة ===== */
+        :root {
+            --primary: #005f73;
+            --primary-light: #0a9396;
+            --primary-dark: #003d4d;
+            --bg-body: #f0f4f8;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --brand-gradient: linear-gradient(135deg, #005f73, #0a9396);
+        }
+
+        /* 🌙 ===== الوضع الداكن ===== */
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 🧹 ===== إعادة تعيين ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            direction: rtl;
+            padding: 20px;
+            min-height: 100vh;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        /* 🏗️ ===== الحاوية الرئيسية ===== */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 🧠 ===== الرأس ===== */
+        .app-header {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            transition: all var(--transition);
+        }
+
+        .app-header .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .app-header .logo-area .icon {
+            width: 48px;
+            height: 48px;
+            background: var(--brand-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 95, 115, 0.3);
+        }
+
+        .app-header .logo-area h1 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .app-header .logo-area h1 span {
+            color: var(--primary-light);
+        }
+
+        .app-header .logo-area .subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .app-header .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* 🔘 ===== الأزرار ===== */
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--brand-gradient);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+        }
+
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 0.7rem;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .btn-icon:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+            transform: scale(1.05);
+        }
+
+        /* 📊 ===== الإحصائيات السريعة ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+            text-align: center;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary-light);
+            line-height: 1.2;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .stat-sub {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* 🔍 ===== شريط الأدوات ===== */
+        .toolbar {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 12px 18px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+        }
+
+        .toolbar .search-wrapper {
+            flex: 1;
+            min-width: 180px;
+            position: relative;
+        }
+
+        .toolbar .search-wrapper input {
+            width: 100%;
+            padding: 8px 36px 8px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+        }
+
+        .toolbar .search-wrapper input:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(10, 147, 150, 0.15);
+        }
+
+        .toolbar .search-wrapper .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .toolbar .search-wrapper .clear-search {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: none;
+            font-size: 0.8rem;
+            padding: 2px;
+        }
+
+        .toolbar .search-wrapper .clear-search:hover {
+            color: var(--danger);
+        }
+
+        .toolbar .filter-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar .filter-group .filter-chip {
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .toolbar .filter-group .filter-chip:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+        }
+
+        .toolbar .filter-group .filter-chip.active {
+            background: var(--brand-gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* 📑 ===== التبويبات ===== */
+        .tabs-container {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            scrollbar-width: thin;
+        }
+
+        .tabs-container::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .tabs-container::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            transition: all var(--transition);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-body);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-light);
+            border-bottom-color: var(--primary-light);
+            background: var(--bg-body);
+        }
+
+        .tab-btn .badge {
+            background: var(--bg-body);
+            color: var(--text-muted);
+            padding: 0 8px;
+            border-radius: 12px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .tab-btn.active .badge {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        /* 📄 ===== المحتوى ===== */
+        .tab-content {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ➕ ===== نموذج الإضافة ===== */
+        .add-form {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+        }
+
+        .add-form input {
+            flex: 1;
+            min-width: 140px;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+        }
+
+        .add-form input:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(10, 147, 150, 0.12);
+        }
+
+        .add-form input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* 📊 ===== الجدول ===== */
+        .table-wrapper {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            padding: 0 4px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 500px;
+        }
+
+        .data-table thead th {
+            background: var(--bg-body);
+            color: var(--text-secondary);
+            font-weight: 800;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .data-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            vertical-align: middle;
+            transition: background var(--transition);
+        }
+
+        .data-table tbody tr {
+            transition: background var(--transition);
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-body);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table .row-actions {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .data-table .row-actions button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .data-table .row-actions button:hover {
+            transform: scale(1.1);
+        }
+
+        .data-table .row-actions .btn-edit:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .data-table .row-actions .btn-delete:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .data-table .row-actions .btn-pin:hover {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .data-table .row-number {
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        .data-table .item-value {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .data-table .item-value .icon {
+            margin-left: 6px;
+        }
+
+        .data-table .item-date {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .data-table .item-badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .data-table .item-badge.highlight {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* 📄 ===== ترقيم الصفحات ===== */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 18px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .pagination-bar .info {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .pagination-bar .info strong {
+            color: var(--text-primary);
+        }
+
+        .pagination-bar .controls {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 4px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+            background: var(--bg-card);
+        }
+
+        .page-btn.active {
+            background: var(--brand-gradient);
+            color: white;
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-size-select {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.7rem;
+            background: var(--bg-body);
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        /* 🍞 ===== الإشعارات ===== */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: white;
+            z-index: 9999;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            visibility: hidden;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        #toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #toast.success {
+            background: var(--success);
+        }
+
+        #toast.error {
+            background: var(--danger);
+        }
+
+        #toast.info {
+            background: var(--primary-light);
+        }
+
+        /* 🚫 ===== لا توجد بيانات ===== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            opacity: 0.3;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        /* 🔧 ===== إعدادات (3 أعمدة) ===== */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .settings-grid input {
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+        }
+
+        .settings-grid input:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(10, 147, 150, 0.12);
+        }
+
+        .settings-grid input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* 📱 ===== استجابة ===== */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .app-header {
+                padding: 14px 18px;
+            }
+
+            .app-header .logo-area h1 {
+                font-size: 1.1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar .search-wrapper {
+                min-width: 100%;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .add-form {
+                flex-direction: column;
+            }
+
+            .add-form input {
+                min-width: 100%;
+            }
+
+            .pagination-bar {
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .data-table {
+                font-size: 0.75rem;
+                min-width: 400px;
+            }
+
+            .data-table thead th,
+            .data-table tbody td {
+                padding: 6px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .stat-card {
+                padding: 10px 12px;
+            }
+
+            .stat-card .stat-number {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🍞 ===== Toast Notification ===== -->
+    <div id="toast"></div>
+
+    <!-- 🏗️ ===== الحاوية الرئيسية ===== -->
+    <div class="app-container">
+
+        <!-- 🧠 ===== الرأس ===== -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="icon"><i class="fas fa-layer-group"></i></div>
+                <div>
+                    <h1>مدير القوائم <span>الشامل</span></h1>
+                    <div class="subtitle"><i class="fas fa-sync-alt fa-fw"></i> تحديث فوري · إدارة متكاملة</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-icon" id="themeToggle" onclick="toggleTheme()" title="تبديل الوضع">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="reloadData()">
+                    <i class="fas fa-sync-alt"></i> تحديث
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="closeAndRefresh()">
+                    <i class="fas fa-check-circle"></i> إغلاق
+                </button>
+            </div>
+        </header>
+
+        <!-- 📊 ===== الإحصائيات السريعة ===== -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" id="statTotal">0</div>
+                <div class="stat-label">📦 إجمالي العناصر</div>
+                <div class="stat-sub">جميع القوائم</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statLastAdded">-</div>
+                <div class="stat-label">📅 آخر إضافة</div>
+                <div class="stat-sub">أحدث عنصر مضاف</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statMostUsed">-</div>
+                <div class="stat-label">🔥 الأكثر استخداماً</div>
+                <div class="stat-sub">حسب التكرار</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statActiveTab">0</div>
+                <div class="stat-label">📋 القائمة الحالية</div>
+                <div class="stat-sub" id="statActiveTabName">-</div>
+            </div>
+        </div>
+
+        <!-- 🔍 ===== شريط الأدوات ===== -->
+        <div class="toolbar">
+            <div class="search-wrapper">
+                <span class="search-icon"><i class="fas fa-search"></i></span>
+                <input type="text" id="searchInput" placeholder="🔍 ابحث في القائمة الحالية..." oninput="handleSearch(this.value)">
+                <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="filter-group" id="filterGroup">
+                <button class="filter-chip active" data-filter="all" onclick="applyFilter('all')">📊 الكل</button>
+                <button class="filter-chip" data-filter="recent" onclick="applyFilter('recent')">📅 حديثة</button>
+                <button class="filter-chip" data-filter="old" onclick="applyFilter('old')">📅 قديمة</button>
+                <button class="filter-chip" data-filter="pinned" onclick="applyFilter('pinned')">📌 مثبتة</button>
+            </div>
+        </div>
+
+        <!-- 📑 ===== التبويبات ===== -->
+        <div class="tabs-container" id="tabsContainer"></div>
+
+        <!-- 📄 ===== المحتوى ===== -->
+        <div id="contentContainer"></div>
+
+    </div>
+
+    <script>
+        // 🧠 =========================================================
+        // 📌 المتغيرات العامة
+        // =========================================================
+
+        let allData = {};
+        let currentTab = '';
+        let currentFilter = 'all';
+        let searchTerm = '';
+        let currentPage = 1;
+        let pageSize = 15;
+        let allItems = [];
+        let filteredItems = [];
+        let theme = localStorage.getItem('lists_theme') || 'light';
+
+        // أسماء الأعمدة وعناوينها
+        const HEADERS_MAP = {
+            'Locations': { label: '📍 المسارات', icon: 'fa-route' },
+            'Agents': { label: '🤝 الوكلاء', icon: 'fa-handshake' },
+            'Umrah_Companies': { label: '🕋 شركات العمرة', icon: 'fa-mosque' },
+            'Transport_Companies': { label: '🚚 شركات النقل', icon: 'fa-truck' },
+            'Movement_Types': { label: '🚍 أنواع الحركة', icon: 'fa-arrows-alt-h' },
+            'Payment_Status': { label: '💳 حالة الدفع', icon: 'fa-credit-card' },
+            'Execution_Status': { label: '✅ حالة التنفيذ', icon: 'fa-check-circle' },
+            'Settings': { label: '⚙️ الإعدادات', icon: 'fa-sliders-h' }
+        };
+
+        // الأيقونات التلقائية للقيم
+        const ICON_MAP = {
+            'مكة': '🕋',
+            'مكة المكرمة': '🕋',
+            'المدينة': '🕌',
+            'المدينة المنورة': '🕌',
+            'جدة': '🏙️',
+            'مطار جدة': '✈️',
+            'مطار المدينة': '✈️',
+            'مطار الطائف': '✈️',
+            'الرياض': '🏛️',
+            'وصول': '🛬',
+            'مغادرة': '🛫',
+            'مزارات': '🏛️',
+            'بين المدن': '🚌'
+        };
+
+        // ════════════════════════════════════════════════════════════
+        // 🚀 التهيئة
+        // ════════════════════════════════════════════════════════════
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            showToast('🔄 جاري تحميل القوائم...', 'info');
+            google.script.run
+                .withSuccessHandler(function(data) {
+                    allData = data;
+                    renderInterface(data);
+                    showToast('✅ تم تحميل القوائم بنجاح', 'success');
+                })
+                .withFailureHandler(function(err) {
+                    showToast('❌ فشل التحميل: ' + err, 'error');
+                })
+                .getAllListsData();
+        });
+
+        // ════════════════════════════════════════════════════════════
+        // 🎨 الثيم
+        // ════════════════════════════════════════════════════════════
+
+        function loadTheme() {
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.querySelector('#themeToggle i').className = 'fas fa-sun';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('lists_theme', newTheme);
+            const icon = document.querySelector('#themeToggle i');
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 🍞 Toast
+        // ════════════════════════════════════════════════════════════
+
+        function showToast(message, type) {
+            const el = document.getElementById('toast');
+            el.textContent = message;
+            el.className = type || 'info';
+            el.classList.add('show');
+            clearTimeout(el._timeout);
+            el._timeout = setTimeout(function() {
+                el.classList.remove('show');
+            }, 3000);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 🏗️ بناء الواجهة
+        // ════════════════════════════════════════════════════════════
+
+        function renderInterface(data) {
+            allData = data;
+            const tabs = document.getElementById('tabsContainer');
+            const content = document.getElementById('contentContainer');
+            tabs.innerHTML = '';
+            content.innerHTML = '';
+
+            const keys = Object.keys(data.lists || {}).concat(['Settings']);
+            const firstKey = keys[0] || '';
+
+            keys.forEach(function(key, index) {
+                // تبويب
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn' + (index === 0 ? ' active' : '');
+                const info = HEADERS_MAP[key] || { label: key, icon: 'fa-list' };
+                const items = key === 'Settings' ? data.settings : (data.lists[key] || []);
+                btn.innerHTML = '<i class="fas ' + info.icon + '"></i> ' + info.label +
+                    ' <span class="badge">' + items.length + '</span>';
+                btn.onclick = function() { switchTab(key); };
+                btn.dataset.key = key;
+                tabs.appendChild(btn);
+
+                // محتوى
+                const div = document.createElement('div');
+                div.id = 'tab-' + key;
+                div.className = 'tab-content' + (index === 0 ? ' active' : '');
+                if (key === 'Settings') {
+                    div.innerHTML = renderSettingsTab(data.settings);
+                } else {
+                    div.innerHTML = renderSimpleTab(key, data.lists[key] || []);
+                }
+                content.appendChild(div);
+            });
+
+            // تعيين التبويب النشط
+            if (firstKey) {
+                currentTab = firstKey;
+                updateStats(firstKey);
+                updateActiveTabName(firstKey);
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 📄 تبويب بسيط
+        // ════════════════════════════════════════════════════════════
+
+        function renderSimpleTab(key, items) {
+            const info = HEADERS_MAP[key] || { label: key, icon: 'fa-list' };
+            return `
+                <form class="add-form" onsubmit="event.preventDefault(); addItem('${key}', this.querySelector('input').value)">
+                    <input type="text" placeholder="➕ إضافة جديد إلى ${info.label}..." required>
+                    <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> إضافة</button>
+                </form>
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table class="data-table" id="table-${key}">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px;">#</th>
+                                    <th>${info.label}</th>
+                                    <th style="width:120px;">تاريخ الإضافة</th>
+                                    <th style="width:120px;">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-${key}">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-bar" id="pagination-${key}">
+                        <div class="info">عرض <strong id="start-${key}">0</strong>-<strong id="end-${key}">0</strong> من <strong id="total-${key}">0</strong></div>
+                        <div class="controls" id="controls-${key}"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ⚙️ تبويب الإعدادات
+        // ════════════════════════════════════════════════════════════
+
+        function renderSettingsTab(items) {
+            return `
+                <form class="add-form" onsubmit="event.preventDefault(); addSetting(this)">
+                    <input name="key" placeholder="🔑 المفتاح (Settings_Key)" required style="flex:2;">
+                    <input name="val" placeholder="📌 القيمة (Value)" required style="flex:2;">
+                    <input name="desc" placeholder="📝 الوصف (Description)" style="flex:3;">
+                    <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> إضافة</button>
+                </form>
+                <div class="table-wrapper">
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:30%;">🔑 المفتاح</th>
+                                    <th style="width:30%;">📌 القيمة</th>
+                                    <th style="width:40%;">📝 الوصف</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${items && items.length ? items.map(i => `
+                                    <tr>
+                                        <td style="font-weight:700;color:var(--primary-light);">${i.key}</td>
+                                        <td>${i.value}</td>
+                                        <td style="color:var(--text-muted);font-size:0.8rem;">${i.description || '-'}</td>
+                                    </tr>
+                                `).join('') : `
+                                    <tr><td colspan="3" class="empty-state">
+                                        <span class="icon"><i class="fas fa-cog"></i></span>
+                                        <p>لا توجد إعدادات مسجلة</p>
+                                    </td></tr>
+                                `}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 🔄 تبديل التبويبات
+        // ════════════════════════════════════════════════════════════
+
+        function switchTab(key) {
+            currentTab = key;
+            currentPage = 1;
+            searchTerm = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').style.display = 'none';
+
+            document.querySelectorAll('.tab-btn').forEach(function(b) {
+                b.classList.toggle('active', b.dataset.key === key);
+            });
+            document.querySelectorAll('.tab-content').forEach(function(c) {
+                c.classList.toggle('active', c.id === 'tab-' + key);
+            });
+
+            updateActiveTabName(key);
+            renderTable(key);
+            updateStats(key);
+        }
+
+        function updateActiveTabName(key) {
+            const info = HEADERS_MAP[key] || { label: key };
+            document.getElementById('statActiveTabName').textContent = info.label;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 📊 عرض الجدول مع ترقيم الصفحات والبحث والفلترة
+        // ════════════════════════════════════════════════════════════
+
+        function getItemsForTab(key) {
+            if (key === 'Settings') {
+                return allData.settings || [];
+            }
+            return allData.lists[key] || [];
+        }
+
+        function renderTable(key) {
+            const all = getItemsForTab(key);
+            allItems = all;
+
+            // تطبيق البحث
+            let filtered = all;
+            if (searchTerm.trim()) {
+                const term = searchTerm.trim().toLowerCase();
+                filtered = all.filter(function(item) {
+                    return typeof item === 'string' ?
+                        item.toLowerCase().includes(term) :
+                        (item.key && item.key.toLowerCase().includes(term)) ||
+                        (item.value && item.value.toLowerCase().includes(term)) ||
+                        (item.description && item.description.toLowerCase().includes(term));
+                });
+            }
+
+            // تطبيق الفلتر
+            if (currentFilter === 'recent') {
+                filtered = filtered.slice(-20);
+            } else if (currentFilter === 'old') {
+                filtered = filtered.slice(0, 20);
+            } else if (currentFilter === 'pinned') {
+                // pinned مؤقت: نأخذ أول 5 عناصر فقط (محاكاة)
+                filtered = filtered.slice(0, 5);
+            }
+
+            filteredItems = filtered;
+
+            // ترقيم الصفحات
+            const total = filtered.length;
+            const totalPages = Math.ceil(total / pageSize) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const start = (currentPage - 1) * pageSize;
+            const end = Math.min(start + pageSize, total);
+            const pageItems = filtered.slice(start, end);
+
+            // تحديث الجدول
+            const tbody = document.getElementById('tbody-' + key);
+            if (!tbody) return;
+
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="4" class="empty-state">
+                        <span class="icon"><i class="fas fa-inbox"></i></span>
+                        <p>لا توجد عناصر مطابقة</p>
+                    </td></tr>
+                `;
+            } else {
+                let html = '';
+                pageItems.forEach(function(item, index) {
+                    const realIndex = start + index + 1;
+                    const isString = typeof item === 'string';
+                    const value = isString ? item : (item.key || '');
+                    const date = isString ? '-' : (item.createdAt || '-');
+                    const icon = getIconForValue(value);
+
+                    html += `
+                        <tr>
+                            <td class="row-number">${realIndex}</td>
+                            <td class="item-value"><span class="icon">${icon}</span> ${value}</td>
+                            <td class="item-date">${date}</td>
+                            <td>
+                                <div class="row-actions">
+                                    <button class="btn-edit" onclick="editItem('${key}', '${value}')" title="تعديل"><i class="fas fa-pen"></i></button>
+                                    <button class="btn-delete" onclick="deleteItem('${key}', '${value}')" title="حذف"><i class="fas fa-trash-alt"></i></button>
+                                    <button class="btn-pin" onclick="pinItem('${key}', '${value}')" title="تثبيت"><i class="fas fa-thumbtack"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            }
+
+            // تحديث معلومات الصفحات
+            document.getElementById('start-' + key).textContent = total > 0 ? start + 1 : 0;
+            document.getElementById('end-' + key).textContent = end;
+            document.getElementById('total-' + key).textContent = total;
+
+            // أزرار الصفحات
+            const controls = document.getElementById('controls-' + key);
+            if (controls) {
+                let btns = `
+                    <button class="page-btn" onclick="goToPage('${key}', 1)" ${currentPage <= 1 ? 'disabled' : ''}>⏮</button>
+                    <button class="page-btn" onclick="goToPage('${key}', ${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>◀</button>
+                `;
+                const maxShow = 5;
+                let startP = Math.max(1, currentPage - 2);
+                let endP = Math.min(totalPages, currentPage + 2);
+                if (startP === 1) endP = Math.min(5, totalPages);
+                if (endP === totalPages) startP = Math.max(1, totalPages - 4);
+                if (startP > 1) btns += '<span style="padding:0 4px;color:var(--text-muted);">…</span>';
+                for (let i = startP; i <= endP; i++) {
+                    btns += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage('${key}', ${i})">${i}</button>`;
+                }
+                if (endP < totalPages) btns += '<span style="padding:0 4px;color:var(--text-muted);">…</span>';
+                btns += `
+                    <button class="page-btn" onclick="goToPage('${key}', ${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>▶</button>
+                    <button class="page-btn" onclick="goToPage('${key}', ${totalPages})" ${currentPage >= totalPages ? 'disabled' : ''}>⏭</button>
+                    <select class="page-size-select" onchange="changePageSize('${key}', this.value)">
+                        <option value="10" ${pageSize === 10 ? 'selected' : ''}>10</option>
+                        <option value="15" ${pageSize === 15 ? 'selected' : ''}>15</option>
+                        <option value="25" ${pageSize === 25 ? 'selected' : ''}>25</option>
+                        <option value="50" ${pageSize === 50 ? 'selected' : ''}>50</option>
+                    </select>
+                `;
+                controls.innerHTML = btns;
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 🧰 دوال مساعدة للجدول
+        // ════════════════════════════════════════════════════════════
+
+        function getIconForValue(value) {
+            if (!value) return '📌';
+            for (var key in ICON_MAP) {
+                if (value.includes(key)) return ICON_MAP[key];
+            }
+            return '📌';
+        }
+
+        function goToPage(key, page) {
+            currentPage = page;
+            renderTable(key);
+        }
+
+        function changePageSize(key, size) {
+            pageSize = parseInt(size);
+            currentPage = 1;
+            renderTable(key);
+        }
+
+        function handleSearch(value) {
+            searchTerm = value.trim();
+            document.getElementById('clearSearchBtn').style.display = searchTerm ? 'block' : 'none';
+            currentPage = 1;
+            renderTable(currentTab);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            searchTerm = '';
+            document.getElementById('clearSearchBtn').style.display = 'none';
+            currentPage = 1;
+            renderTable(currentTab);
+        }
+
+        function applyFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(function(c) {
+                c.classList.toggle('active', c.dataset.filter === filter);
+            });
+            currentPage = 1;
+            renderTable(currentTab);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 📈 تحديث الإحصائيات
+        // ════════════════════════════════════════════════════════════
+
+        function updateStats(key) {
+            const items = getItemsForTab(key);
+            const total = items.length;
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statActiveTab').textContent = total;
+
+            // آخر إضافة (محاكاة)
+            if (total > 0) {
+                const last = items[items.length - 1];
+                const lastVal = typeof last === 'string' ? last : (last.key || last.value || '-');
+                document.getElementById('statLastAdded').textContent = lastVal;
+            } else {
+                document.getElementById('statLastAdded').textContent = '-';
+            }
+
+            // الأكثر استخداماً (محاكاة)
+            const counts = {};
+            items.forEach(function(item) {
+                const val = typeof item === 'string' ? item : (item.key || item.value || '');
+                if (val) {
+                    counts[val] = (counts[val] || 0) + 1;
+                }
+            });
+            let mostUsed = '-';
+            let maxCount = 0;
+            for (var v in counts) {
+                if (counts[v] > maxCount) {
+                    maxCount = counts[v];
+                    mostUsed = v;
+                }
+            }
+            document.getElementById('statMostUsed').textContent = mostUsed;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ➕ إضافة عنصر
+        // ════════════════════════════════════════════════════════════
+
+        function addItem(header, val) {
+            if (!val.trim()) return;
+            showToast('🔄 جاري الحفظ...', 'info');
+            google.script.run
+                .withSuccessHandler(function() {
+                    reloadData();
+                    showToast('✅ تم إضافة "' + val.trim() + '" بنجاح', 'success');
+                })
+                .withFailureHandler(function(err) {
+                    showToast('❌ فشل الإضافة: ' + err, 'error');
+                })
+                .addNewListItem(header, val.trim());
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ⚙️ إضافة إعداد
+        // ════════════════════════════════════════════════════════════
+
+        function addSetting(form) {
+            const payload = {
+                key: form.key.value.trim(),
+                value: form.val.value.trim(),
+                description: form.desc.value.trim() || '',
+                rowNum: 0
+            };
+            if (!payload.key || !payload.value) {
+                showToast('⚠️ المفتاح والقيمة مطلوبان', 'error');
+                return;
+            }
+            showToast('🔄 جاري حفظ الإعداد...', 'info');
+            google.script.run
+                .withSuccessHandler(function() {
+                    reloadData();
+                    showToast('✅ تم إضافة الإعداد "' + payload.key + '" بنجاح', 'success');
+                })
+                .withFailureHandler(function(err) {
+                    showToast('❌ فشل الحفظ: ' + err, 'error');
+                })
+                .saveSettingItem(payload);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ✏️ تعديل عنصر (محاكاة)
+        // ════════════════════════════════════════════════════════════
+
+        function editItem(key, value) {
+            const newVal = prompt('✏️ تعديل القيمة:', value);
+            if (newVal !== null && newVal.trim() !== value) {
+                // ملاحظة: هذا مجرد محاكاة، التعديل الفعلي يحتاج دالة خادم
+                showToast('⚠️ التعديل المباشر قيد التطوير', 'info');
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 🗑️ حذف عنصر (محاكاة)
+        // ════════════════════════════════════════════════════════════
+
+        function deleteItem(key, value) {
+            if (confirm('⚠️ هل أنت متأكد من حذف "' + value + '"؟')) {
+                showToast('⚠️ الحذف المباشر قيد التطوير', 'info');
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 📌 تثبيت عنصر (محاكاة)
+        // ════════════════════════════════════════════════════════════
+
+        function pinItem(key, value) {
+            showToast('📌 تم تثبيت "' + value + '" (محاكاة)', 'info');
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // 🔄 إعادة تحميل البيانات
+        // ════════════════════════════════════════════════════════════
+
+        function reloadData() {
+            showToast('🔄 جاري التحديث...', 'info');
+            google.script.run
+                .withSuccessHandler(function(data) {
+                    allData = data;
+                    renderInterface(data);
+                    if (currentTab) {
+                        switchTab(currentTab);
+                    }
+                    showToast('✅ تم التحديث بنجاح', 'success');
+                })
+                .withFailureHandler(function(err) {
+                    showToast('❌ فشل التحديث: ' + err, 'error');
+                })
+                .getAllListsData();
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ❌ إغلاق وتحديث النافذة الأم
+        // ════════════════════════════════════════════════════════════
+
+        function closeAndRefresh() {
+            if (window.parent && window.parent !== window) {
+                // داخل iframe → نغلق النافذة في الأب
+                try {
+                    window.parent.closeModal('modalListsManager');
+                } catch (e) {
+                    window.parent.location.reload();
+                }
+            } else {
+                window.close();
+            }
+        }
+    </script>
+
+</body>
+</html>

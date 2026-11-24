@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>📋 555 aaa تقرير العمليات — SkyTouch</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6fbff;
+    --card:#ffffff;
+    --accent:#3b82f6;
+    --muted:#6b7280;
+    --shadow: 0 8px 30px rgba(59,130,246,0.08);
+  }
+  html,body{height:100%;margin:0;font-family:'Cairo',sans-serif;direction:rtl;background:linear-gradient(180deg,#f6fbff,#eef6ff)}
+  .wrap{max-width:1600px;margin:12px auto;padding:18px}
+  .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow);border:1px solid rgba(15,23,42,0.04)}
+  .header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .title{font-size:1.35rem;font-weight:700;color:#0f172a}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  label{display:block;margin-bottom:8px;font-weight:700;color:#0f172a}
+  input[type="text"], input[type="date"]{
+    width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);font-size:1.15rem;
+  }
+  button.btn{padding:12px 16px;border-radius:10px;border:none;background:var(--accent);color:white;font-weight:700;cursor:pointer;font-size:1.05rem}
+  .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(59,130,246,0.25)}
+  .search{display:flex;gap:8px;margin-top:12px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:1.05rem}
+  th,td{padding:10px;border-bottom:1px solid rgba(15,23,42,0.08);text-align:right}
+  th{background:linear-gradient(90deg,#eef7ff,#ffffff);font-weight:800}
+  tr:hover{background:rgba(59,130,246,0.06);}
+  .status{margin-top:14px;padding:12px;border-radius:10px;display:none;font-size:1.1rem}
+  .status.ok{background:#e6ffed;color:#065f46}
+  .status.err{background:#ffe6e6;color:#7f1d1d}
+  .btn-group{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn-group button{white-space:nowrap;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+
+      <div class="header">
+        <div class="title">📋 تقرير العمليات — SkyTouch</div>
+        <div class="controls">
+          <button class="btn btn-ghost" id="todayBtn">اليوم</button>
+          <button class="btn btn-ghost" id="tomorrowBtn">الغد</button>
+          <input type="date" id="filterDate"/>
+        </div>
+      </div>
+
+      <div class="search">
+        <input id="globalSearch" placeholder="بحث برقم التشغيل، السائق، الشركة، الوكيل...">
+        <button class="btn" id="searchBtn">بحث</button>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-ghost" id="printBtn"><i class="fas fa-print"></i> طباعة</button>
+        <button class="btn btn-ghost" id="whatsappBtn"><i class="fab fa-whatsapp"></i> نسخ لواتساب</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>رقم التشغيل</th>
+            <th>رقم المجموعة</th>
+            <th>الوكيل</th>
+            <th>شركة العمرة</th>
+            <th>من</th>
+            <th>إلى</th>
+            <th>الركاب</th>
+            <th>شركة النقل</th>
+            <th>السائق</th>
+            <th>اللوحة</th>
+            <th>المبلغ</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentResults = [];
+
+// ========= التاريخ =========
+function getTodayString(){
+  const d = new Date();
+  return d.toISOString().substring(0,10);
+}
+function getTomorrowString(){
+  const d = new Date();
+  d.setDate(d.getDate()+1);
+  return d.toISOString().substring(0,10);
+}
+
+// ========= جلب النتائج =========
+function fetchResults(){
+  const dateTxt = $('filterDate').value;
+  if(!dateTxt) return;
+
+  $('resultsBody').innerHTML = "<tr><td colspan='13'>جاري التحميل...</td></tr>";
+
+  google.script.run.withSuccessHandler(res=>{
+    currentResults = res || [];
+    renderResults(res || []);
+  }).withFailureHandler(()=>{
+    $('resultsBody').innerHTML = "<tr><td colspan='13'>خطأ في التحميل</td></tr>";
+  }).getDriverMergeData(dateTxt); // نفس الدالة التي تعمل!
+}
+
+function renderResults(rows){
+  const tb = $('resultsBody');
+  tb.innerHTML = "";
+  if(!rows.length){
+    tb.innerHTML = "<tr><td colspan='13'>لا توجد بيانات</td></tr>";
+    return;
+  }
+  rows.forEach(r=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.Date||''}</td>
+      <td>${r.Operation_Number||''}</td>
+      <td>${r.Group_Number||''}</td>
+      <td>${r.Foreign_Agent||''}</td>
+      <td>${r.Umrah_Company||''}</td>
+      <td>${r.From||''}</td>
+      <td>${r.To||''}</td>
+      <td>${r.Pax_Count||''}</td>
+      <td>${r.Transport_Company||''}</td>
+      <td>${r.Main_Driver||''}</td>
+      <td>${r.Plate_Number||''}</td>
+      <td>${r.Amount_SAR||''}</td>
+      <td>${r.Execution_Status||''}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// ========= بحث =========
+function runSearch(){
+  const q = $('globalSearch').value.trim().toLowerCase();
+  if(!q) return renderResults(currentResults);
+  const f = currentResults.filter(r=>{
+    const hay = `${r.Operation_Number||''} ${r.Main_Driver||''} ${r.Plate_Number||''} ${r.Transport_Company||''} ${r.Foreign_Agent||''} ${r.Umrah_Company||''} ${r.From||''} ${r.To||''}`.toLowerCase();
+    return hay.includes(q);
+  });
+  renderResults(f);
+}
+
+// ========= واتساب =========
+function copyToWhatsApp() {
+  if (!currentResults.length) return;
+  let msg = '📋 *تقرير SkyTouch*\n\n';
+  currentResults.slice(0, 5).forEach(r => {
+    msg += `🔢 ${r.Operation_Number||'---'} | 🗓️ ${r.Date||''}\n`;
+    msg += `من: ${r.From||'---'} ← ${r.To||'---'}\n`;
+    msg += `👤 ${(r.Main_Driver||'').split('\n')[0]||'---'} | 🅿️ ${r.Plate_Number||'---'}\n`;
+    msg += `---\n`;
+  });
+  if (currentResults.length > 5) msg += `... و ${currentResults.length - 5} صف آخر`;
+  navigator.clipboard.writeText(msg).then(() => {
+    alert('تم النسخ! الصق في واتساب.');
+  });
+}
+
+// ========= طباعة =========
+function printReport() {
+  window.print();
+}
+
+// ========= Events =========
+document.addEventListener("DOMContentLoaded",()=>{
+  $('filterDate').value = getTodayString();
+  fetchResults();
+
+  $('filterDate').onchange = fetchResults;
+  $('todayBtn').onclick = ()=>{ $('filterDate').value=getTodayString(); fetchResults(); };
+  $('tomorrowBtn').onclick = ()=>{ $('filterDate').value=getTomorrowString(); fetchResults(); };
+  $('searchBtn').onclick = runSearch;
+  $('globalSearch').onkeyup = e=>{ if(e.key==="Enter") runSearch(); };
+  $('printBtn').onclick = printReport;
+  $('whatsappBtn').onclick = copyToWhatsApp;
+});
+</script>
+</body>
+</html>

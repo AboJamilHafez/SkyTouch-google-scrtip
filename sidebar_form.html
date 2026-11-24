@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <?!= HtmlService.createHtmlOutputFromFile('styles').getContent(); ?>
+  <style>
+    body {
+      font-family: "Tajawal", "Cairo", sans-serif;
+      background: linear-gradient(180deg, #0a1b2b 0%, #0d223a 100%);
+      color: #fff;
+      padding: 16px;
+    }
+    h2 {
+      color: #d4af37;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    label {
+      font-weight: 600;
+      color: #cdd9e8;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 4px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 13px;
+    }
+    .field { margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; }
+    .col { flex: 1; }
+    .btn {
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .btn.primary {
+      background: linear-gradient(90deg,#d4af37,#b7950b);
+      color: #0a1b2b;
+    }
+    .btn.primary:hover {
+      background: linear-gradient(90deg,#b7950b,#d4af37);
+      transform: scale(1.02);
+    }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid #d4af37;
+      color: #d4af37;
+    }
+    .toggle {
+      margin-bottom: 12px;
+      color: #ffd966;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <h2>نظام تشغيلات المعتمرين</h2>
+
+  <div class="toggle">
+    <input id="isCycle" type="checkbox" />
+    <label for="isCycle">دورة كاملة (1 + 4 مكررة)</label>
+  </div>
+
+  <div class="field">
+    <label>تاريخ التشغيل</label>
+    <input id="date" type="date" />
+  </div>
+
+  <div class="row">
+    <div class="col field">
+      <label>رقم التشغيل</label>
+      <input id="operationNumber" type="text" />
+    </div>
+    <div class="col field">
+      <label>رقم المجموعة</label>
+      <input id="groupNumber" type="text" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col field">
+      <label>عدد المعتمرين</label>
+      <input id="pax" type="number" value="10" />
+    </div>
+    <div class="col field">
+      <label>عدد الحافلات (تلقائي)</label>
+      <input id="buses" type="number" disabled />
+    </div>
+  </div>
+
+  <div class="field">
+    <label>رقم الرحلة والتوقيت</label>
+    <input id="flight" type="text" />
+  </div>
+
+  <div class="row">
+    <div class="col field">
+      <label>نوع الحركة</label>
+      <input id="movementType" type="text" />
+    </div>
+    <div class="col field">
+      <label>توقيت حضور المركبة</label>
+      <input id="vehicleArrival" type="text" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col field">
+      <label>من</label>
+      <input id="from" type="text" />
+    </div>
+    <div class="col field">
+      <label>إلى</label>
+      <input id="to" type="text" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col field">
+      <label>الوكيل الخارجي</label>
+      <input id="agent" type="text" />
+    </div>
+    <div class="col field">
+      <label>شركة العمرة</label>
+      <input id="umrahCompany" type="text" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col field">
+      <label>شركة النقل</label>
+      <input id="transportCompany" type="text" />
+    </div>
+    <div class="col field">
+      <label>السائق</label>
+      <input id="driver" type="text" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col field">
+      <label>رقم اللوحة</label>
+      <input id="plate" type="text" />
+    </div>
+    <div class="col field">
+      <label>المبلغ (ريال)</label>
+      <input id="amount" type="number" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label>ملاحظات</label>
+    <textarea id="notes" rows="2"></textarea>
+  </div>
+
+  <div class="row" style="margin-top:14px;">
+    <button class="btn primary" onclick="saveAndNew()">💾 حفظ واستمرار</button>
+    <button class="btn ghost" onclick="saveAndClose()">💾 حفظ وإغلاق</button>
+  </div>
+
+  <script>
+    function saveAndNew(){
+      const payload = collectData();
+      google.script.run.withSuccessHandler(()=>{
+        alert("✅ تم الحفظ بنجاح، يمكنك إدخال سجل جديد");
+        resetForm();
+      }).saveEntryServer(payload);
+    }
+
+    function saveAndClose(){
+      const payload = collectData();
+      google.script.run.withSuccessHandler(()=>{
+        alert("✅ تم الحفظ بنجاح");
+        google.script.host.close();
+      }).saveEntryServer(payload);
+    }
+
+    function collectData(){
+      return {
+        isCycle: document.getElementById('isCycle').checked,
+        date: document.getElementById('date').value,
+        operationNumber: document.getElementById('operationNumber').value,
+        groupNumber: document.getElementById('groupNumber').value,
+        pax: document.getElementById('pax').value,
+        flight: document.getElementById('flight').value,
+        movementType: document.getElementById('movementType').value,
+        from: document.getElementById('from').value,
+        to: document.getElementById('to').value,
+        agent: document.getElementById('agent').value,
+        umrahCompany: document.getElementById('umrahCompany').value,
+        transportCompany: document.getElementById('transportCompany').value,
+        driver: document.getElementById('driver').value,
+        plate: document.getElementById('plate').value,
+        amount: document.getElementById('amount').value,
+        notes: document.getElementById('notes').value
+      };
+    }
+
+    function resetForm(){
+      document.querySelectorAll("input[type=text], textarea").forEach(el => el.value = "");
+      document.getElementById('pax').value = 20;
+      document.getElementById('buses').value = "";
+    }
+  </script>
+</body>
+</html>

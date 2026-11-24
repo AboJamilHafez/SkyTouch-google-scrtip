@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { background:#001F3F; color:#fff; font-family:'Tajawal',sans-serif; text-align:center; padding:20px;}
+    h2 { color:#CDAA00; }
+    input[type=file]{ color:#fff; margin:15px; }
+    textarea{ width:95%; height:200px; border-radius:10px; margin-top:10px; padding:10px; font-size:15px;}
+    button{ background:#CDAA00; color:#001F3F; border:none; border-radius:8px; padding:10px 20px; margin:10px; cursor:pointer; font-weight:bold;}
+    button:hover{ background:#FFD700; }
+  </style>
+</head>
+<body>
+  <h2>📥 استيراد فوتشر (PDF أو صورة)</h2>
+  <input type="file" id="file" accept=".pdf,image/*"><br>
+  <button onclick="upload()">بدء التحليل</button>
+  <div id="preview"></div>
+
+  <script>
+    function upload(){
+      const file = document.getElementById("file").files[0];
+      if(!file){alert("اختر ملف أولاً"); return;}
+      const reader = new FileReader();
+      reader.onload = function(e){
+        const base64 = e.target.result.split(",")[1];
+        const ext = file.name.split('.').pop().toLowerCase();
+        const handler = (ext === "pdf") ? google.script.run.withSuccessHandler(showResult).withFailureHandler(showError).processPDF
+                                         : google.script.run.withSuccessHandler(showResult).withFailureHandler(showError).processImage;
+        handler(base64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showResult(result){
+      if(result.status === "ok"){
+        document.getElementById("preview").innerHTML =
+          "<h3>النص المستخرج 👇</h3><textarea id='ocrText'>" + result.fullText + "</textarea><br>" +
+          "<button onclick='save()'>حفظ إلى Main_Operations</button>";
+      } else {
+        alert("⚠️ " + (result.message || "لم يتم العثور على نص"));
+      }
+    }
+
+    function showError(err){ alert("❌ خطأ أثناء التحليل:\n" + err.message); }
+
+    function save(){
+      const text = document.getElementById("ocrText").value;
+      google.script.run.insertVoucherData({ fullText:text });
+      alert("✅ تم حفظ النص في Main_Operations (عمود جديد مؤقت).");
+      google.script.host.close();
+    }
+  </script>
+</body>
+</html>

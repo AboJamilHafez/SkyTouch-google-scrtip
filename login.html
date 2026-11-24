@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a1628">
+    <title>نظام خدمات المعتمرين - SkyTouch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ============================================================
+           CSS VARIABLES - THEME SYSTEM
+           ============================================================ */
+        :root {
+            /* Light Theme (default) */
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card-hover: rgba(255, 255, 255, 0.95);
+            --bg-input: rgba(0, 0, 0, 0.03);
+            --bg-input-focus: rgba(0, 0, 0, 0.06);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --border-focus: #005f73;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --text-muted: #8888aa;
+            --text-white: #1a1a2e;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --shadow-hover: rgba(0, 0, 0, 0.15);
+            --gradient-start: #e8edf5;
+            --gradient-end: #d5dce8;
+            --accent: #005f73;
+            --accent-light: #00a8b5;
+            --success: #22c55e;
+            --error: #ef4444;
+            --info: #3b82f6;
+            --card-border: rgba(0, 0, 0, 0.06);
+            --badge-bg: rgba(0, 95, 115, 0.08);
+            --badge-text: #005f73;
+            --developer-bg: rgba(0, 0, 0, 0.02);
+            --developer-border: rgba(0, 0, 0, 0.06);
+            --particle-color: rgba(0, 95, 115, 0.15);
+            --splash-bg: linear-gradient(135deg, #e8edf5 0%, #d5dce8 100%);
+            --splash-text: #1a1a2e;
+            --splash-sub: #4a4a6a;
+            --checkbox-bg: #fff;
+            --checkbox-checked: #005f73;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --shadow-glow: rgba(0, 95, 115, 0.2);
+            --card-gradient: linear-gradient(135deg, #ffffff, #f8fafc);
+            --icon-bg: rgba(0, 95, 115, 0.08);
+            --hover-bg: rgba(0, 95, 115, 0.04);
+            --divider-color: rgba(0, 0, 0, 0.05);
+
+            /* ✅ خلفية فاخرة — الوضع الفاتح */
+            --bg-overlay: linear-gradient(135deg, rgba(240, 245, 250, 0.92) 0%, rgba(220, 235, 245, 0.88) 100%);
+            --luxury-card-bg: rgba(255, 255, 255, 0.72);
+            --luxury-card-border: rgba(255, 255, 255, 0.65);
+            --luxury-card-shadow: 0 32px 80px rgba(10, 22, 40, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+            --luxury-text: #1a1a2e;
+            --luxury-subtext: #4a4a6a;
+            --luxury-muted: #7a7a9a;
+            --luxury-input-bg: rgba(255, 255, 255, 0.75);
+            --luxury-input-border: rgba(0, 0, 0, 0.10);
+            --luxury-input-text: #1a1a2e;
+            --luxury-accent: #005f73;
+            --luxury-badge-bg: rgba(0, 95, 115, 0.08);
+            --luxury-badge-border: rgba(0, 95, 115, 0.15);
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --bg-primary: #0a0a14;
+            --bg-secondary: #14141f;
+            --bg-card: rgba(20, 20, 31, 0.92);
+            --bg-card-hover: rgba(30, 30, 45, 0.95);
+            --bg-input: rgba(255, 255, 255, 0.05);
+            --bg-input-focus: rgba(255, 255, 255, 0.08);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-focus: #00d4ff;
+            --text-primary: #e8e8f0;
+            --text-secondary: #a0a0b8;
+            --text-muted: #6a6a8a;
+            --text-white: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --shadow-hover: rgba(0, 0, 0, 0.5);
+            --gradient-start: #0a0a14;
+            --gradient-end: #14141f;
+            --accent: #00d4ff;
+            --accent-light: #4dd0e1;
+            --card-border: rgba(255, 255, 255, 0.04);
+            --badge-bg: rgba(0, 212, 255, 0.08);
+            --badge-text: #00d4ff;
+            --developer-bg: rgba(255, 255, 255, 0.02);
+            --developer-border: rgba(255, 255, 255, 0.04);
+            --particle-color: rgba(0, 212, 255, 0.08);
+            --splash-bg: linear-gradient(135deg, #0a0a14 0%, #14141f 100%);
+            --splash-text: #e8e8f0;
+            --splash-sub: #a0a0b8;
+            --checkbox-bg: #1a1a2e;
+            --checkbox-checked: #00d4ff;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --shadow-glow: rgba(0, 212, 255, 0.15);
+            --card-gradient: linear-gradient(135deg, #14141f, #1a1a2e);
+            --icon-bg: rgba(0, 212, 255, 0.08);
+            --hover-bg: rgba(255, 255, 255, 0.02);
+            --divider-color: rgba(255, 255, 255, 0.04);
+
+            /* ✅ خلفية فاخرة — الوضع الداكن */
+            --bg-overlay: linear-gradient(135deg, rgba(10, 22, 40, 0.92) 0%, rgba(4, 23, 36, 0.88) 100%);
+            --luxury-card-bg: rgba(20, 30, 50, 0.55);
+            --luxury-card-border: rgba(255, 255, 255, 0.15);
+            --luxury-card-shadow: 0 32px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+            --luxury-text: #FFFFFF;
+            --luxury-subtext: rgba(255, 255, 255, 0.75);
+            --luxury-muted: rgba(255, 255, 255, 0.55);
+            --luxury-input-bg: rgba(255, 255, 255, 0.08);
+            --luxury-input-border: rgba(255, 255, 255, 0.15);
+            --luxury-input-text: #FFFFFF;
+            --luxury-accent: #7DD3FC;
+            --luxury-badge-bg: rgba(255, 255, 255, 0.08);
+            --luxury-badge-border: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Auto Theme */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]):not([data-theme="dark"]) {
+                --bg-primary: #0a0a14;
+                --bg-secondary: #14141f;
+                --bg-card: rgba(20, 20, 31, 0.92);
+                --bg-card-hover: rgba(30, 30, 45, 0.95);
+                --bg-input: rgba(255, 255, 255, 0.05);
+                --bg-input-focus: rgba(255, 255, 255, 0.08);
+                --border-color: rgba(255, 255, 255, 0.06);
+                --border-focus: #00d4ff;
+                --text-primary: #e8e8f0;
+                --text-secondary: #a0a0b8;
+                --text-muted: #6a6a8a;
+                --text-white: #ffffff;
+                --shadow-color: rgba(0, 0, 0, 0.3);
+                --shadow-hover: rgba(0, 0, 0, 0.5);
+                --gradient-start: #0a0a14;
+                --gradient-end: #14141f;
+                --accent: #00d4ff;
+                --accent-light: #4dd0e1;
+                --card-border: rgba(255, 255, 255, 0.04);
+                --badge-bg: rgba(0, 212, 255, 0.08);
+                --badge-text: #00d4ff;
+                --developer-bg: rgba(255, 255, 255, 0.02);
+                --developer-border: rgba(255, 255, 255, 0.04);
+                --particle-color: rgba(0, 212, 255, 0.08);
+                --splash-bg: linear-gradient(135deg, #0a0a14 0%, #14141f 100%);
+                --splash-text: #e8e8f0;
+                --splash-sub: #a0a0b8;
+                --checkbox-bg: #1a1a2e;
+                --checkbox-checked: #00d4ff;
+                --glass-bg: rgba(255, 255, 255, 0.03);
+                --glass-border: rgba(255, 255, 255, 0.05);
+                --shadow-glow: rgba(0, 212, 255, 0.15);
+                --card-gradient: linear-gradient(135deg, #14141f, #1a1a2e);
+                --icon-bg: rgba(0, 212, 255, 0.08);
+                --hover-bg: rgba(255, 255, 255, 0.02);
+                --divider-color: rgba(255, 255, 255, 0.04);
+
+                /* ✅ وضع auto — داكن */
+                --bg-overlay: linear-gradient(135deg, rgba(10, 22, 40, 0.92) 0%, rgba(4, 23, 36, 0.88) 100%);
+                --luxury-card-bg: rgba(20, 30, 50, 0.55);
+                --luxury-card-border: rgba(255, 255, 255, 0.15);
+                --luxury-card-shadow: 0 32px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+                --luxury-text: #FFFFFF;
+                --luxury-subtext: rgba(255, 255, 255, 0.75);
+                --luxury-muted: rgba(255, 255, 255, 0.55);
+                --luxury-input-bg: rgba(255, 255, 255, 0.08);
+                --luxury-input-border: rgba(255, 255, 255, 0.15);
+                --luxury-input-text: #FFFFFF;
+                --luxury-accent: #7DD3FC;
+                --luxury-badge-bg: rgba(255, 255, 255, 0.08);
+                --luxury-badge-border: rgba(255, 255, 255, 0.12);
+            }
+        }
+
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+        font-family: 'Tajawal', 'Inter', sans-serif;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        margin: 0;
+        padding: 20px;
+        padding-top: 80px;
+        padding-bottom: 40px;
+        position: relative;
+        overflow-y: auto;
+        overflow-x: hidden;
+        transition: color 0.4s ease, background 0.4s ease;
+        color: var(--luxury-text);
+
+        /* ✅ الخلفية الفاخرة — الطبقة تتغير حسب الوضع */
+        background-image:
+            var(--bg-overlay),
+            url('https://lh3.googleusercontent.com/d/1rcpYTup88CzXWvdEy0APQuYyKAUzhGQb');
+        background-size: cover;
+        background-position: center center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        }
+
+        /* ============================================================
+           ANIMATED BACKGROUND PARTICLES - Holy Pattern
+           ============================================================ */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--particle-color);
+            animation: float-particle 20s infinite linear;
+            transition: background 0.4s ease;
+        }
+
+        .particle::after {
+            content: '✦';
+            position: absolute;
+            font-size: 8px;
+            color: var(--accent);
+            opacity: 0.3;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes float-particle {
+            0% {
+                transform: translateY(100vh) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes twinkle {
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Special holy pattern particles */
+        .particle-holy {
+            position: absolute;
+            font-size: 14px;
+            color: var(--accent);
+            opacity: 0.08;
+            animation: float-holy 25s infinite linear;
+        }
+
+        @keyframes float-holy {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.08;
+            }
+            90% {
+                opacity: 0.08;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================================
+           SPLASH SCREEN
+           ============================================================ */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--splash-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease, background 0.4s ease;
+        }
+
+        #splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .splash-logo-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 60px var(--shadow-color);
+            margin-bottom: 24px;
+            border: 2px solid var(--border-color);
+            overflow: hidden;
+            animation: pulse-logo 1.5s ease-in-out infinite;
+        }
+
+        .splash-logo-container img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        @keyframes pulse-logo {
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 20px 60px var(--shadow-color);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 30px 80px var(--shadow-glow);
+            }
+        }
+
+        .splash-title {
+            color: var(--splash-text);
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            transition: color 0.3s ease;
+        }
+
+        .splash-title span {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .splash-subtitle {
+            color: var(--splash-sub);
+            font-size: 15px;
+            margin-top: 8px;
+            font-weight: 300;
+            transition: color 0.3s ease;
+        }
+
+        .splash-loader {
+            margin-top: 30px;
+            width: 200px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .splash-loader-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 3px;
+            animation: load-bar 1.8s ease-in-out forwards;
+        }
+
+        @keyframes load-bar {
+            0% {
+                width: 0%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* ============================================================
+           THEME TOGGLE
+           ============================================================ */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 10px 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-hover);
+        }
+
+        .theme-toggle i {
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle:hover i {
+            transform: rotate(30deg);
+        }
+
+        /* ============================================================
+           LANGUAGE TOGGLE
+           ============================================================ */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 10px 16px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            font-weight: 500;
+            font-family: 'Tajawal', 'Inter', sans-serif;
+        }
+
+        .lang-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-hover);
+        }
+
+        .lang-toggle .lang-icon {
+            font-size: 18px;
+        }
+
+        /* ============================================================
+           PRAYER TIME & HOLY INFO
+           ============================================================ */
+        .holy-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 10px 16px;
+            background: var(--badge-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .holy-info .holy-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .holy-info .holy-item i {
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        .holy-info .holy-item .prayer-time {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .holy-info .holy-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--divider-color);
+        }
+
+        /* ============================================================
+           MAIN LOGIN WRAPPER
+           ============================================================ */
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 500px;
+            animation: slide-up 0.8s ease-out;
+        }
+
+        @keyframes slide-up {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ============================================================
+           LOGIN CARD
+           ============================================================ */
+        .login-card {
+            background: var(--luxury-card-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--luxury-card-border);
+            border-radius: 28px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--luxury-card-shadow);
+            transition: all 0.4s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 30px 60px -12px var(--shadow-hover);
+        }
+
+        /* ============================================================
+           CARD HEADER WITH LOGO
+           ============================================================ */
+        .card-header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .card-logo-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .card-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: var(--badge-bg);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card-logo img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+        }
+
+        .card-logo:hover {
+            transform: scale(1.05) rotate(-5deg);
+            border-color: var(--accent);
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--badge-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--accent);
+            border: 2px solid var(--border-color);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .card-icon::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            padding: 2px;
+            background: conic-gradient(from 0deg, transparent, var(--accent), transparent, var(--accent-light), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: rotate-border 4s linear infinite;
+        }
+
+        @keyframes rotate-border {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .card-title {
+            color: var(--text-primary);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+            margin-bottom: 2px;
+        }
+
+        .card-title span {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 300;
+            transition: color 0.3s ease;
+        }
+
+        .card-subtitle i {
+            color: var(--accent);
+            margin: 0 4px;
+        }
+
+        /* ============================================================
+           SECURITY BADGE + LAST LOGIN
+           ============================================================ */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 10px 16px;
+            background: var(--badge-bg);
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .security-badge .badge-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-badge .badge-left i {
+            font-size: 12px;
+            color: var(--accent);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .security-badge .badge-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--text-muted);
+            cursor: default;
+        }
+
+        .security-badge .badge-right i {
+            font-size: 11px;
+            color: var(--accent);
+        }
+
+        .security-badge .badge-right .last-login-time {
+            color: var(--text-secondary);
+        }
+
+        /* ============================================================
+           FORM
+           ============================================================ */
+        .form-group {
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-align: right;
+            transition: color 0.3s ease;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--border-focus);
+            background: var(--bg-input-focus);
+            box-shadow: 0 0 20px rgba(0, 95, 115, 0.06);
+        }
+
+        .input-wrapper .input-icon {
+            padding: 0 14px;
+            color: var(--text-muted);
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        .input-wrapper:focus-within .input-icon {
+            color: var(--accent);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 14px 14px 14px 0;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            direction: rtl;
+            outline: none;
+            min-width: 0;
+            transition: color 0.3s ease;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+            opacity: 0.6;
+        }
+
+        .input-wrapper input[dir="ltr"] {
+            text-align: left;
+            padding: 14px 0 14px 14px;
+        }
+
+        .toggle-password {
+            padding: 0 14px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 16px;
+            transition: color 0.3s ease;
+            background: none;
+            border: none;
+            opacity: 0.6;
+        }
+
+        .toggle-password:hover {
+            opacity: 1;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================================
+           REMEMBER ME CHECKBOX
+           ============================================================ */
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 0 16px 0;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease;
+            padding: 4px 0;
+        }
+
+        .remember-me input[type="checkbox"] {
+            display: none;
+        }
+
+        .remember-me .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            background: var(--checkbox-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .remember-me .custom-checkbox i {
+            font-size: 12px;
+            color: white;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s ease;
+        }
+
+        .remember-me input[type="checkbox"]:checked+.custom-checkbox {
+            background: var(--checkbox-checked);
+            border-color: var(--checkbox-checked);
+            box-shadow: 0 0 20px rgba(0, 95, 115, 0.15);
+        }
+
+        .remember-me input[type="checkbox"]:checked+.custom-checkbox i {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .remember-me .checkbox-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+
+        .remember-me .checkbox-label i {
+            color: var(--accent);
+            margin-left: 4px;
+        }
+
+        .remember-me:hover .checkbox-label {
+            color: var(--text-primary);
+        }
+
+        /* ============================================================
+           SUBMIT BUTTON
+           ============================================================ */
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            margin-top: 4px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 95, 115, 0.25);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-submit .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-submit .btn-loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .btn-submit.loading .btn-text {
+            display: none;
+        }
+
+        .btn-submit.loading .btn-loader {
+            display: block;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-submit .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: ripple-anim 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-anim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================================
+           MESSAGE
+           ============================================================ */
+        #msg {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            min-height: 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        #msg.show {
+            display: flex;
+        }
+
+        #msg.success {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        #msg.error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            color: var(--error);
+        }
+
+        #msg.info {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.12);
+            color: var(--info);
+        }
+
+        #msg i {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* ============================================================
+           PROGRESS BAR
+           ============================================================ */
+        .progress-container {
+            margin-top: 16px;
+            height: 2px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* ============================================================
+           DEVELOPER CREDIT - YOUR IDENTITY
+           ============================================================ */
+        .developer-credit {
+            margin-top: 24px;
+            padding: 20px 24px;
+            background: var(--developer-bg);
+            border: 1px solid var(--developer-border);
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .developer-credit:hover {
+            background: var(--bg-input);
+            border-color: var(--border-focus);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .developer-credit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--accent-light), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .developer-credit:hover::before {
+            opacity: 1;
+        }
+
+        /* Developer Avatar */
+        .developer-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--badge-bg);
+            border: 3px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 28px;
+            color: var(--accent);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .developer-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .developer-avatar:hover {
+            transform: scale(1.08) rotate(-5deg);
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--shadow-glow);
+        }
+
+        .developer-credit .credit-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .developer-credit .credit-label i {
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        .developer-credit .credit-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            transition: color 0.3s ease;
+        }
+
+        .developer-credit .credit-name span {
+            color: var(--accent);
+        }
+
+        .developer-credit .credit-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .developer-credit .credit-title i {
+            color: var(--accent);
+            margin: 0 4px;
+        }
+
+        .developer-credit .credit-contact {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .developer-credit .credit-contact a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            padding: 4px 10px;
+            border-radius: 50px;
+            background: var(--bg-input);
+            border: 1px solid transparent;
+        }
+
+        .developer-credit .credit-contact a:hover {
+            color: var(--text-primary);
+            border-color: var(--border-color);
+            background: var(--hover-bg);
+            transform: translateY(-1px);
+        }
+
+        .developer-credit .credit-contact a i {
+            font-size: 14px;
+            color: var(--accent);
+        }
+
+        /* Social Icons - Professional Style */
+        .credit-social {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .credit-social a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 18px;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .credit-social a::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 9px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            border: 1px solid var(--border-color);
+        }
+
+        .credit-social a:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .credit-social a:hover {
+            transform: translateY(-4px) scale(1.05);
+            border-color: var(--accent);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        /* Individual social colors on hover */
+        .credit-social a[data-platform="facebook"]:hover {
+            color: #1877f2;
+            border-color: #1877f2;
+            background: rgba(24, 119, 242, 0.08);
+        }
+
+        .credit-social a[data-platform="twitter"]:hover {
+            color: #000000;
+            border-color: #000000;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .credit-social a[data-platform="tiktok"]:hover {
+            color: #ff0050;
+            border-color: #ff0050;
+            background: rgba(255, 0, 80, 0.08);
+        }
+
+        .credit-social a[data-platform="snapchat"]:hover {
+            color: #fffc00;
+            border-color: #fffc00;
+            background: rgba(255, 252, 0, 0.08);
+        }
+
+        .credit-social a[data-platform="whatsapp"]:hover {
+            color: #25d366;
+            border-color: #25d366;
+            background: rgba(37, 211, 102, 0.08);
+        }
+
+        .credit-social a[data-platform="email"]:hover {
+            color: #ea4335;
+            border-color: #ea4335;
+            background: rgba(234, 67, 53, 0.08);
+        }
+
+        [data-theme="dark"] .credit-social a[data-platform="twitter"]:hover {
+            color: #ffffff;
+            border-color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* ============================================================
+           FOOTER
+           ============================================================ */
+        .card-footer {
+            margin-top: 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 300;
+            transition: color 0.3s ease;
+        }
+
+        .card-footer i {
+            color: var(--accent);
+            font-size: 10px;
+            margin: 0 4px;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+            .login-card {
+                padding: 1.8rem 1.2rem;
+                border-radius: 20px;
+            }
+
+            .card-title {
+                font-size: 22px;
+            }
+
+            .card-logo-wrapper {
+                gap: 10px;
+            }
+
+            .card-logo {
+                width: 48px;
+                height: 48px;
+            }
+
+            .card-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 22px;
+            }
+
+            .input-wrapper input {
+                padding: 12px 12px 12px 0;
+                font-size: 14px;
+            }
+
+            .input-wrapper input[dir="ltr"] {
+                padding: 12px 0 12px 12px;
+            }
+
+            .btn-submit {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .security-badge {
+                font-size: 10px;
+                padding: 8px 12px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .security-badge .badge-right {
+                font-size: 9px;
+            }
+
+            .theme-toggle,
+            .lang-toggle {
+                padding: 6px 12px;
+                font-size: 12px;
+                top: 12px;
+            }
+
+            .theme-toggle {
+                left: 12px;
+            }
+            .lang-toggle {
+                right: 12px;
+            }
+
+            .developer-credit {
+                padding: 16px;
+            }
+
+            .developer-credit .credit-name {
+                font-size: 16px;
+            }
+
+            .developer-avatar {
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+            }
+
+            .credit-social a {
+                width: 36px;
+                height: 36px;
+                font-size: 15px;
+            }
+
+            .holy-info {
+                font-size: 10px;
+                padding: 8px 12px;
+                gap: 10px;
+            }
+
+            .holy-info .holy-divider {
+                display: none;
+            }
+
+            .developer-credit .credit-contact {
+                gap: 8px;
+            }
+
+            .developer-credit .credit-contact a {
+                font-size: 11px;
+                padding: 2px 8px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .login-card {
+                padding: 1.5rem 1rem;
+            }
+
+            .card-title {
+                font-size: 20px;
+            }
+
+            .card-logo {
+                width: 40px;
+                height: 40px;
+            }
+
+            .card-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .theme-toggle .theme-label,
+            .lang-toggle .lang-label {
+                display: none;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .login-wrapper {
+                max-width: 520px;
+            }
+
+            .login-card {
+                padding: 3rem 2.5rem;
+            }
+        }
+
+        /* ============================================================
+           iOS SPECIFIC FIXES
+           ============================================================ */
+        @supports (-webkit-touch-callout: none) {
+            .login-card {
+                backdrop-filter: blur(30px);
+                -webkit-backdrop-filter: blur(30px);
+            }
+
+            .input-wrapper input {
+                font-size: 16px;
+            }
+
+            .btn-submit {
+                -webkit-appearance: none;
+            }
+        }
+
+        /* ============================================================
+           UTILITY
+           ============================================================ */
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+
+        @media print {
+            .bg-particles,
+            #splash-screen,
+            .theme-toggle,
+            .lang-toggle {
+                display: none !important;
+            }
+
+            .login-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+        /* ═══════════════════════════════════════════════════════════════
+        🔑 Modal: استعادة كلمة المرور
+        ═══════════════════════════════════════════════════════════════ */
+        #forgotPwdModal {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(4, 23, 36, 0.72);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        }
+        #forgotPwdModal .fp-box {
+        width: 100%;
+        max-width: 440px;
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.35);
+        animation: fpSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes fpSlideIn {
+        from { opacity: 0; transform: translateY(30px) scale(0.94); }
+        to { opacity: 1; transform: none; }
+        }
+        #forgotPwdModal .fp-header {
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: #fff;
+        padding: 22px 24px;
+        }
+        #forgotPwdModal .fp-header-row {
+        display: flex; align-items: center; gap: 12px;
+        }
+        #forgotPwdModal .fp-icon {
+        width: 48px; height: 48px; border-radius: 13px;
+        background: rgba(255, 255, 255, 0.22);
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        display: grid; place-items: center;
+        font-size: 24px; flex-shrink: 0;
+        }
+        #forgotPwdModal .fp-title {
+        margin: 0; font-size: 17px; font-weight: 800;
+        color: #fff;
+        }
+        #forgotPwdModal .fp-subtitle {
+        margin: 2px 0 0; font-size: 11.5px;
+        opacity: 0.90; font-weight: 400;
+        color: #fff;
+        }
+        #forgotPwdModal .fp-close {
+        width: 34px; height: 34px; border-radius: 9px;
+        background: rgba(255, 255, 255, 0.22);
+        border: 1.5px solid rgba(255, 255, 255, 0.40);
+        color: #fff; font-size: 20px; cursor: pointer;
+        display: grid; place-items: center;
+        margin-inline-start: auto;
+        transition: all 0.2s;
+        }
+        #forgotPwdModal .fp-close:hover {
+        background: rgba(255, 255, 255, 0.35);
+        }
+        #forgotPwdModal .fp-body {
+        padding: 22px 24px;
+        }
+        #forgotPwdModal .fp-label {
+        display: block;
+        font-size: 11.5px; font-weight: 700;
+        color: var(--text-secondary);
+        margin-bottom: 6px;
+        }
+        #forgotPwdModal input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 13px; font-weight: 500;
+        color: var(--text-primary);
+        background: var(--bg-input);
+        outline: none;
+        transition: all 0.2s;
+        margin-bottom: 14px;
+        }
+        #forgotPwdModal input:focus {
+        border-color: var(--accent);
+        background: var(--bg-input-focus);
+        box-shadow: 0 0 0 4px rgba(0, 95, 115, 0.10);
+        }
+        #forgotPwdModal .fp-btn {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: #fff; border: none;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 13px; font-weight: 700;
+        cursor: pointer;
+        transition: all 0.25s;
+        margin-bottom: 8px;
+        }
+        #forgotPwdModal .fp-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(0, 95, 115, 0.30);
+        }
+        #forgotPwdModal .fp-btn:disabled {
+        opacity: 0.6; cursor: not-allowed;
+        }
+        #forgotPwdModal .fp-btn.secondary {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1.5px solid var(--border-color);
+        }
+        #forgotPwdModal .fp-btn.secondary:hover {
+        background: var(--bg-input);
+        color: var(--text-primary);
+        box-shadow: none;
+        }
+        #forgotPwdModal .fp-hint {
+        margin-top: 10px;
+        padding: 10px 12px;
+        background: rgba(0, 95, 115, 0.06);
+        border-right: 3px solid var(--accent);
+        border-radius: 8px;
+        font-size: 11px; font-weight: 500;
+        color: var(--accent);
+        line-height: 1.6;
+        }
+        #forgotPwdModal .fp-msg {
+        display: none;
+        margin-top: 14px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-size: 12px; font-weight: 600;
+        line-height: 1.5;
+        }
+        #forgotPwdModal .fp-msg.success {
+        display: block;
+        background: rgba(34, 197, 94, 0.10);
+        color: #166534;
+        border-right: 3px solid #22c55e;
+        }
+        #forgotPwdModal .fp-msg.error {
+        display: block;
+        background: rgba(239, 68, 68, 0.10);
+        color: #991B1B;
+        border-right: 3px solid #ef4444;
+        }
+        #forgotPwdModal .fp-msg.info {
+        display: block;
+        background: rgba(59, 130, 246, 0.08);
+        color: #1e40af;
+        border-right: 3px solid #3b82f6;
+        }
+        [data-theme="dark"] #forgotPwdModal .fp-msg.success {
+        color: #86efac;
+        }
+        [data-theme="dark"] #forgotPwdModal .fp-msg.error {
+        color: #fca5a5;
+        }
+        [data-theme="dark"] #forgotPwdModal .fp-msg.info {
+        color: #93c5fd;
+        }
+        .card-logo::before,
+        .splash-logo-container::before {
+        content: 'S';
+        position: absolute;
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--accent);
+        z-index: -1;
+        }
+                        /* ✅ تحسينات النصوص — تتغير حسب الوضع */
+        .card-title {
+            color: var(--luxury-text);
+            transition: color 0.4s ease;
+        }
+        .card-title span {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-subtitle {
+            color: var(--luxury-subtext);
+            transition: color 0.4s ease;
+        }
+        .security-badge {
+            background: var(--luxury-badge-bg);
+            border-color: var(--luxury-badge-border);
+            color: var(--luxury-subtext);
+        }
+        .security-badge .badge-right {
+            color: var(--luxury-muted);
+        }
+        .security-badge .badge-left i,
+        .security-badge .badge-right i {
+            color: var(--luxury-accent);
+        }
+        .form-group label {
+            color: var(--luxury-subtext);
+        }
+        .input-wrapper {
+            background: var(--luxury-input-bg);
+            border-color: var(--luxury-input-border);
+        }
+        .input-wrapper:focus-within {
+            background: var(--luxury-input-bg);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 95, 115, 0.15);
+        }
+        .input-wrapper input {
+            color: var(--luxury-input-text);
+        }
+        .input-wrapper input::placeholder {
+            color: var(--luxury-muted);
+            opacity: 0.6;
+        }
+        .input-wrapper .input-icon {
+            color: var(--luxury-muted);
+        }
+        .input-wrapper:focus-within .input-icon {
+            color: var(--accent);
+        }
+        .toggle-password {
+            color: var(--luxury-muted);
+        }
+        .remember-me .checkbox-label {
+            color: var(--luxury-subtext);
+        }
+        .remember-me .custom-checkbox {
+            background: var(--luxury-input-bg);
+            border-color: var(--luxury-input-border);
+        }
+        .card-footer {
+            color: var(--luxury-muted);
+        }
+        .holy-info {
+            background: var(--luxury-badge-bg);
+            border-color: var(--luxury-badge-border);
+            color: var(--luxury-subtext);
+        }
+        .holy-info .holy-item i {
+            color: var(--luxury-accent);
+        }
+        .holy-info .holy-item .prayer-time {
+            color: var(--luxury-text);
+        }
+        .holy-info .holy-divider {
+            background: var(--luxury-badge-border);
+        }
+        .developer-credit {
+            background: var(--luxury-badge-bg);
+            border-color: var(--luxury-badge-border);
+        }
+        .developer-credit .credit-name {
+            color: var(--luxury-text);
+        }
+        .developer-credit .credit-title {
+            color: var(--luxury-subtext);
+        }
+        .developer-credit .credit-label {
+            color: var(--luxury-muted);
+        }
+        .developer-credit .credit-contact a {
+            color: var(--luxury-subtext);
+            background: var(--luxury-input-bg);
+            border-color: var(--luxury-badge-border);
+        }
+        .developer-credit .credit-contact a:hover {
+            color: var(--luxury-text);
+            background: var(--luxury-input-bg);
+            border-color: var(--accent);
+        }
+        .credit-social a {
+            background: var(--luxury-input-bg);
+            border-color: var(--luxury-badge-border);
+            color: var(--luxury-subtext);
+        }
+        .credit-social a:hover {
+            color: var(--luxury-text);
+            border-color: var(--accent);
+        }
+        /* ═══════════════════════════════════════════════════════════════
+        ✅ Language Switcher - Flags (يستبدل .lang-toggle القديم)
+        ═══════════════════════════════════════════════════════════════ */
+        .lang-switcher {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 100;
+        display: flex;
+        gap: 4px;
+        padding: 5px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 50px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px var(--shadow-color);
+        }
+        .lang-flag {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: transparent;
+        border: none;
+        border-radius: 100px;
+        font-family: 'Tajawal', 'Inter', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lang-flag > span:first-child {
+        font-size: 20px;
+        line-height: 1;
+        }
+        .lang-flag .lang-name { display: none; }
+        @media (min-width: 640px) {
+        .lang-flag .lang-name { display: inline; }
+        }
+        .lang-flag:hover {
+        background: var(--bg-input);
+        transform: translateY(-1px);
+        }
+        .lang-flag.active {
+        background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(0, 95, 115, 0.35);
+        }
+        
+        /* ═══════════════════════════════════════════════════════════════
+        ✅ Micro-interactions
+        ═══════════════════════════════════════════════════════════════ */
+        @keyframes skShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-7px); }
+        40% { transform: translateX(7px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+        }
+        .input-wrapper.error {
+        animation: skShake 0.45s ease;
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.10) !important;
+        }
+        .input-wrapper.valid {
+        border-color: #22c55e !important;
+        background: rgba(34, 197, 94, 0.04) !important;
+        }
+        .input-valid-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        color: #22c55e;
+        font-size: 16px;
+        opacity: 0;
+        transform: scale(0.5) rotate(-90deg);
+        transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+        }
+        .input-wrapper.valid .input-valid-icon {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+        }
+        
+        /* ✅ نجاح زر الدخول */
+        .btn-submit.success-state {
+        background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+        box-shadow: 0 10px 30px rgba(34, 197, 94, 0.40) !important;
+        }
+        .btn-submit.success-state .btn-text {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        }
+        
+        /* ✅ احتفال بسيط عند النجاح */
+        @keyframes skCelebrate {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.06); }
+        100% { transform: scale(1); }
+        }
+        .login-card.celebrate {
+        animation: skCelebrate 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== SPLASH SCREEN ===== -->
+    <div id="splash-screen">
+        <div class="splash-logo-container">
+            <img src="https://lh3.googleusercontent.com/d/1UjXxqsMR-q9QQxGriDnhNKrbbxeV318g" alt="SkyTouch Logo" id="splashLogo" onerror="this.style.display='none'">
+        </div>
+        <div class="splash-title">نظام <span>خدمات المعتمرين</span></div>
+        <div class="splash-subtitle">SkyTouch - منصة القيادة الذكية</div>
+        <div class="splash-loader">
+            <div class="splash-loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- ===== THEME TOGGLE ===== -->
+    <button class="theme-toggle" id="themeToggle" aria-label="تبديل المظهر">
+        <i class="fas fa-moon" id="themeIcon"></i>
+        <span class="theme-label" id="themeLabel">داكن</span>
+    </button>
+
+    <!-- ===== LANGUAGE SWITCHER - Flags ===== -->
+    <div class="lang-switcher" id="langSwitcher">
+        <button class="lang-flag" data-lang="ar" onclick="switchLanguage('ar')" title="العربية">
+            <span>🇸🇦</span>
+            <span class="lang-name">AR</span>
+        </button>
+        <button class="lang-flag" data-lang="en" onclick="switchLanguage('en')" title="English">
+            <span>🇬🇧</span>
+            <span class="lang-name">EN</span>
+        </button>
+    </div>
+
+    <!-- ===== BACKGROUND PARTICLES ===== -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- ===== MAIN LOGIN ===== -->
+    <div class="login-wrapper">
+        <div class="login-card">
+
+            <!-- Header -->
+            <div class="card-header">
+                <div class="card-logo-wrapper">
+                    <div class="card-logo">
+                        <img src="https://lh3.googleusercontent.com/d/1UjXxqsMR-q9QQxGriDnhNKrbbxeV318g" alt="SkyTouch Logo" id="cardLogo" onerror="this.style.display='none'">
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-kaaba"></i>
+                    </div>
+                </div>
+                <div class="card-title" id="cardTitle">مرحباً بك في <span>نظام خدمات المعتمرين</span></div>
+                <div class="card-subtitle" id="cardSubtitle">
+                    <i class="fas fa-mosque"></i>
+                    إدارة متكاملة للنقل · التسكين · المتابعة · التفويج · الاستقبال · التوديع
+                    <i class="fas fa-mosque"></i>
+                </div>
+            </div>
+
+            <!-- Holy Info - Prayer Time & More -->
+            <div class="holy-info" id="holyInfo">
+                <div class="holy-item">
+                    <i class="fas fa-clock"></i>
+                    <span>موعد أذان الفجر:</span>
+                    <span class="prayer-time" id="prayerTime">05:23</span>
+                </div>
+                <div class="holy-divider"></div>
+                <div class="holy-item">
+                    <i class="fas fa-calendar-day"></i>
+                    <span>العام الهجري:</span>
+                    <span class="prayer-time" id="hijriDate">تحديث...</span>
+                </div>
+                <div class="holy-divider"></div>
+                <div class="holy-item">
+                    <i class="fas fa-users"></i>
+                    <span>المعتمرين اليوم:</span>
+                    <span class="prayer-time" id="pilgrimsCount">—</span>
+                </div>
+                <div class="holy-divider"></div>
+                <div class="holy-item">
+                    <i class="fas fa-route"></i>
+                    <span>الرحلات اليوم:</span>
+                    <span class="prayer-time" id="tripsCount">—</span>
+                </div>
+            </div>
+
+            <!-- Security Badge + Last Login -->
+            <div class="security-badge">
+                <div class="badge-left">
+                    <i class="fas fa-circle"></i>
+                    <span id="securityText">اتصال آمن ومشفر</span>
+                    <i class="fas fa-shield-alt" style="margin-right: 4px;"></i>
+                </div>
+                <div class="badge-right" id="lastLoginBadge">
+                    <i class="fas fa-clock"></i>
+                    <span>آخر دخول:</span>
+                    <span class="last-login-time" id="lastLoginTime">—</span>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form onsubmit="event.preventDefault(); handleLogin();" id="loginForm" autocomplete="on">
+                <div class="form-group">
+                    <label for="email" id="emailLabel">
+                        <i class="fas fa-envelope" style="margin-left: 6px;"></i>
+                        <span id="emailLabelText">البريد الإلكتروني</span>
+                    </label>
+                    <div class="input-wrapper" id="emailWrapper">
+                        <span class="input-icon"><i class="fas fa-envelope"></i></span>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="example@company.com"
+                            required
+                            autocomplete="username"
+                            dir="ltr"
+                            oninput="validateEmailInput(this)"
+                            onblur="validateEmailInput(this)"
+                        >
+                        <span class="input-valid-icon"><i class="fas fa-check-circle"></i></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" id="passwordLabel">
+                        <i class="fas fa-lock" style="margin-left: 6px;"></i>
+                        <span id="passwordLabelText">كلمة المرور</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <span class="input-icon"><i class="fas fa-key"></i></span>
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="••••••••"
+                            required
+                            autocomplete="current-password"
+                            dir="ltr"
+                            id="passwordInput"
+                        >
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePasswordVisibility()"
+                            aria-label="إظهار أو إخفاء كلمة المرور"
+                        >
+                            <i class="fas fa-eye" id="toggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me Checkbox -->
+                <label class="remember-me" id="rememberLabel">
+                    <input type="checkbox" id="rememberMe" checked>
+                    <span class="custom-checkbox">
+                        <i class="fas fa-check"></i>
+                    </span>
+                    <span class="checkbox-label" id="rememberText">
+                        <i class="fas fa-save"></i>
+                        تذكر بريدي الإلكتروني
+                    </span>
+                </label>
+
+                <button type="submit" class="btn-submit" id="btn">
+                    <span class="btn-text" id="btnText">
+                        <i class="fas fa-sign-in-alt" style="margin-left: 8px;"></i>
+                        <span id="btnLabel">تسجيل الدخول</span>
+                    </span>
+                    <span class="btn-loader"></span>
+                </button>
+
+                <!-- 🔑 نسيت كلمة المرور + ✨ Magic Link -->
+                <div style="text-align:center;margin-top:12px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+                    <button type="button" id="openForgotBtn" onclick="openForgotPassword_()" style="background:none;border:none;color:var(--accent);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;padding:6px 10px;">
+                        🔑 نسيت كلمة المرور؟
+                    </button>
+                    <button type="button" id="openMagicBtn" onclick="openMagicLinkModal_()" style="background:none;border:none;color:#C9A84C;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;padding:6px 10px;">
+                        ✨ الدخول برابط سحري
+                    </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <div id="msg"></div>
+            </form>
+
+            <!-- ===== DEVELOPER CREDIT - YOUR IDENTITY ===== -->
+            <div class="developer-credit">
+                <div class="developer-avatar">
+                    <i class="fas fa-user-astronaut"></i>
+                </div>
+                <div class="credit-label">
+                    <i class="fas fa-code"></i>
+                    <span id="creditLabel">صمم وطور بواسطة</span>
+                </div>
+                <div class="credit-name" id="creditName">
+                    <span>✧</span> عبدالجليل حافظ <span>✧</span>
+                    <span style="font-size:14px; color:var(--text-muted);">(أبوجميل)</span>
+                </div>
+                <div class="credit-title" id="creditTitle">
+                    <i class="fas fa-mosque"></i>
+                    مطور ومصمم نظام تشغيل خدمات المعتمرين
+                    <i class="fas fa-mosque"></i>
+                </div>
+                <div class="credit-contact">
+                    <a href="mailto:jaleeel02@gmail.com" id="creditEmailLink">
+                        <i class="fas fa-envelope"></i>
+                        <span id="creditEmail">jaleeel02@gmail.com</span>
+                    </a>
+                    <a href="tel:+966554557629" id="creditPhoneLink">
+                        <i class="fas fa-phone"></i>
+                        <span id="creditPhone">+966 55 455 7629</span>
+                    </a>
+                </div>
+                <div class="credit-social">
+                    <a href="https://www.facebook.com/share/18JdXXuTdx/?mibextid=wwXIfr" target="_blank" rel="noopener" data-platform="facebook" data-tooltip="فيسبوك">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://x.com/abojamilhafez?s=11" target="_blank" rel="noopener" data-platform="twitter" data-tooltip="تويتر / X">
+                        <i class="fab fa-x-twitter"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@abojamilhafez?_r=1&_t=ZS-97z1fpkhopA" target="_blank" rel="noopener" data-platform="tiktok" data-tooltip="تيك توك">
+                        <i class="fab fa-tiktok"></i>
+                    </a>
+                    <a href="https://snapchat.com/t/DD3rEABR" target="_blank" rel="noopener" data-platform="snapchat" data-tooltip="سناب شات">
+                        <i class="fab fa-snapchat-ghost"></i>
+                    </a>
+                    <a href="https://wa.me/966554557629" target="_blank" rel="noopener" data-platform="whatsapp" data-tooltip="واتساب">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                    <a href="mailto:jaleeel02@gmail.com" data-platform="email" data-tooltip="بريد إلكتروني">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="card-footer" id="footerText">
+                <i class="fas fa-shield-alt"></i>
+                <span>نظام آمن · جميع الحقوق محفوظة © 2026</span>
+                <i class="fas fa-kaaba" style="margin-right:6px;"></i>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  TRANSLATIONS
+        // ============================================================
+        const TRANSLATIONS = {
+            ar: {
+                title: 'مرحباً بك في <span>نظام خدمات المعتمرين</span>',
+                subtitle: 'إدارة متكاملة للنقل · التسكين · المتابعة · التفويج · الاستقبال · التوديع',
+                security: 'اتصال آمن ومشفر',
+                lastLogin: 'آخر دخول:',
+                emailLabel: 'البريد الإلكتروني',
+                emailPlaceholder: 'example@company.com',
+                passwordLabel: 'كلمة المرور',
+                passwordPlaceholder: '••••••••',
+                rememberText: 'تذكر بريدي الإلكتروني',
+                btnLabel: 'تسجيل الدخول',
+                btnLoading: 'جاري التحقق...',
+                footer: 'نظام آمن · جميع الحقوق محفوظة © 2026',
+                developerLabel: 'صمم وطور بواسطة',
+                developerName: 'عبدالجليل حافظ (أبوجميل)',
+                developerTitle: 'مطور ومصمم نظام تشغيل خدمات المعتمرين',
+                developerEmail: 'jaleeel02@gmail.com',
+                developerPhone: '+966 55 455 7629',
+                msgSuccess: '✅ تم الدخول بنجاح! جاري التحويل...',
+                msgError: '❌ فشل تسجيل الدخول، تحقق من البيانات',
+                msgErrorEmpty: 'الرجاء تعبئة جميع الحقول',
+                msgErrorEmail: 'الرجاء إدخال بريد إلكتروني صحيح',
+                msgErrorTimeout: '⚠️ استغرق الاتصال وقتاً طويلاً، حاول مرة أخرى',
+                msgErrorServer: '❌ خطأ في الاتصال بالخادم',
+                wrongPortal: '🚫 هذا الحساب مخصص لبوابة الوكلاء. يرجى استخدام بوابة الوكلاء للدخول.',
+                fpTitle: 'استعادة كلمة المرور',
+                fpSubtitle: 'سنرسل لك رمزاً آمناً لإعادة التعيين',
+                fpEmailLabel: '📧 البريد الإلكتروني المسجل',
+                fpHint: '💡 سيصلك رمز سري في بريدك. تحقق أيضاً من مجلد Spam / Junk.',
+                fpSendBtn: '📨 إرسال رمز الاستعادة',
+                fpTokenLabel: '🔑 رمز الاستعادة (من البريد)',
+                fpTokenPlaceholder: 'ألصق الرمز هنا',
+                fpNewPwdLabel: '🔒 كلمة المرور الجديدة',
+                fpNewPwdPlaceholder: '8 أحرف على الأقل',
+                fpConfirmPwdLabel: '🔒 تأكيد كلمة المرور',
+                fpConfirmPwdPlaceholder: 'أعد كتابة كلمة المرور',
+                fpResetBtn: '✅ حفظ كلمة المرور الجديدة',
+                fpBackBtn: '← العودة (تغيير البريد)',
+                fpForgotBtn: '🔑 نسيت كلمة المرور؟',
+                fpSending: '⏳ جاري الإرسال...',
+                fpSaving: '⏳ جاري الحفظ...',
+                fpMsgNeutral: '✅ إذا كان بريدك مسجلاً، ستصلك رسالة تحتوي رمز الاستعادة. راجع بريدك (Inbox + Spam).',
+                fpMsgLoaded: '✅ تم تحميل الرمز تلقائياً — أدخل كلمة المرور الجديدة',
+                fpMsgSuccess: '✅ تم تغيير كلمة المرور. يمكنك الدخول الآن.',
+                fpMsgEmailEmpty: '⚠️ أدخل البريد الإلكتروني',
+                fpMsgTokenInvalid: '⚠️ رمز الاستعادة غير صالح',
+                fpMsgPwdShort: '⚠️ كلمة المرور 8 أحرف على الأقل',
+                fpMsgPwdMismatch: '⚠️ كلمتا المرور غير متطابقتين',
+                fpMsgExpired: 'انتهت صلاحية الرمز — أعد الطلب',
+                fpMsgUsed: 'الرمز مُستخدم مسبقاً',
+                fpMsgInvalid: 'رمز غير صالح',
+                fpMsgUserNotFound: 'المستخدم غير موجود',
+                magicTitle: 'الدخول بالرابط السحري',
+                magicSubtitle: 'بدون كلمة مرور',
+                magicEmailLabel: '📧 البريد الإلكتروني',
+                magicSendBtn: '✨ إرسال الرابط',
+                magicHint: '💡 سيصلك رابط في بريدك. انقر عليه للدخول فوراً. صالح 15 دقيقة.',
+                magicSent: '✅ تحقق من بريدك',
+                magicSending: '⏳ جاري الإرسال...',
+                magicEmailEmpty: '⚠️ أدخل البريد الإلكتروني',
+                magicEmailInvalid: '⚠️ صيغة البريد غير صحيحة',
+                magicExpired: '⏱️ الرابط منتهي الصلاحية — اطلب رابطاً جديداً',
+                magicInvalid: '❌ رابط غير صالح',
+                magicBtn: '✨ الدخول برابط سحري',
+                magicLoading: '⏳ جاري التحقق...',
+                manualRedirect: 'انقر الزر أدناه للدخول إلى النظام',
+                manualBtn: 'الدخول إلى SkyTouch',
+                themeDark: 'داكن',
+                themeLight: 'فاتح',
+                themeAuto: 'تلقائي',
+                langLabel: 'English',
+                langIcon: '🌐'
+            },
+            en: {
+                title: 'Welcome to <span>Pilgrim Services System</span>',
+                subtitle: 'Integrated Management · Transportation · Accommodation · Monitoring · Dispatching · Reception · Farewell',
+                security: 'Secure & Encrypted Connection',
+                lastLogin: 'Last login:',
+                emailLabel: 'Email Address',
+                emailPlaceholder: 'example@company.com',
+                passwordLabel: 'Password',
+                passwordPlaceholder: '••••••••',
+                rememberText: 'Remember my email',
+                btnLabel: 'Sign In',
+                btnLoading: 'Verifying...',
+                footer: 'Secure System · All Rights Reserved © 2026',
+                developerLabel: 'Designed & Developed by',
+                developerName: 'Abdul Jalil Hafez (AboJamil)',
+                developerTitle: 'Developer & Designer of Pilgrim Services Operating System',
+                developerEmail: 'jaleeel02@gmail.com',
+                developerPhone: '+966 55 455 7629',
+                msgSuccess: '✅ Login successful! Redirecting...',
+                msgError: '❌ Login failed, please check your credentials',
+                msgErrorEmpty: 'Please fill in all fields',
+                msgErrorEmail: 'Please enter a valid email address',
+                msgErrorTimeout: '⚠️ Connection timed out, please try again',
+                msgErrorServer: '❌ Server connection error',
+                wrongPortal: '🚫 This account is for the Agent Portal. Please use the Agent Portal.',
+                fpTitle: 'Reset Password',
+                fpSubtitle: 'We will send you a secure reset code',
+                fpEmailLabel: '📧 Registered Email',
+                fpHint: '💡 You will receive a secret code by email. Check Spam / Junk too.',
+                fpSendBtn: '📨 Send Reset Code',
+                fpTokenLabel: '🔑 Reset Code (from email)',
+                fpTokenPlaceholder: 'Paste code here',
+                fpNewPwdLabel: '🔒 New Password',
+                fpNewPwdPlaceholder: 'At least 8 characters',
+                fpConfirmPwdLabel: '🔒 Confirm Password',
+                fpConfirmPwdPlaceholder: 'Re-enter password',
+                fpResetBtn: '✅ Save New Password',
+                fpBackBtn: '← Back (change email)',
+                fpForgotBtn: '🔑 Forgot password?',
+                fpSending: '⏳ Sending...',
+                fpSaving: '⏳ Saving...',
+                fpMsgNeutral: '✅ If your email is registered, you will receive a reset code. Check Inbox + Spam.',
+                fpMsgLoaded: '✅ Code loaded automatically — enter your new password',
+                fpMsgSuccess: '✅ Password changed successfully. You can sign in now.',
+                fpMsgEmailEmpty: '⚠️ Please enter your email',
+                fpMsgTokenInvalid: '⚠️ Invalid reset code',
+                fpMsgPwdShort: '⚠️ Password must be at least 8 characters',
+                fpMsgPwdMismatch: '⚠️ Passwords do not match',
+                fpMsgExpired: 'Code expired — request a new one',
+                fpMsgUsed: 'Code already used',
+                fpMsgInvalid: 'Invalid code',
+                fpMsgUserNotFound: 'User not found',
+                magicTitle: 'Magic Link Login',
+                magicSubtitle: 'No password needed',
+                magicEmailLabel: '📧 Email',
+                magicSendBtn: '✨ Send Magic Link',
+                magicHint: '💡 Check your email. Click the link to sign in instantly. Valid 15 minutes.',
+                magicSent: '✅ Check your email',
+                magicSending: '⏳ Sending...',
+                magicEmailEmpty: '⚠️ Enter email',
+                magicEmailInvalid: '⚠️ Invalid email format',
+                magicExpired: '⏱️ Link expired — request a new one',
+                magicInvalid: '❌ Invalid link',
+                magicBtn: '✨ Magic Link Login',
+                magicLoading: '⏳ Verifying...',
+                manualRedirect: 'Click the button below to enter the system',
+                manualBtn: 'Enter SkyTouch',
+                themeDark: 'Dark',
+                themeLight: 'Light',
+                themeAuto: 'Auto',
+                langLabel: 'العربية',
+                langIcon: '🌐'
+            }
+        };
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        let currentLang = localStorage.getItem('skytouch_lang') || 'ar';
+        let currentTheme = localStorage.getItem('skytouch_theme') || 'auto';
+        let lastLoginInfo = localStorage.getItem('skytouch_last_login') || null;
+
+        // ============================================================
+        //  1. SPLASH SCREEN
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const splash = document.getElementById('splash-screen');
+            splash.classList.remove('hidden');
+
+            applyTheme(currentTheme);
+            applyLanguage(currentLang);
+            updateLangFlags();
+            updateLastLoginDisplay();
+            loadRememberedEmail();
+
+            // Update holy info
+            updateHolyInfo();
+
+            setTimeout(function() {
+                splash.classList.add('hidden');
+                setTimeout(function() {
+                    splash.style.display = 'none';
+                }, 800);
+            }, 2200);
+        });
+
+        // ============================================================
+        // 2. HOLY INFO - Prayer Time & Hijri Date
+        // ============================================================
+        function updateHolyInfo() {
+        document.getElementById('hijriDate').textContent = ' 1448 هـ';
+        fetchPrayerTimes();
+        loadLoginStats(); // ✅ جلب الإحصائيات الحقيقية
+        }
+        
+        // ✅ جلب إحصائيات اليوم من الخادم
+        function loadLoginStats() {
+        google.script.run
+        .withSuccessHandler(function(stats) {
+        if (!stats) return;
+        var paxEl = document.getElementById('pilgrimsCount');
+        var tripsEl = document.getElementById('tripsCount');
+        if (paxEl) paxEl.textContent = (stats.pilgrims || 0).toLocaleString();
+        if (tripsEl) tripsEl.textContent = (stats.trips || 0).toLocaleString();
+        })
+        .withFailureHandler(function(err) {
+        console.warn('[loginStats]', err);
+        })
+        .getLoginStats();
+        }
+        
+        // ============================================================
+        // FETCH PRAYER TIMES - Dynamic & Safe
+        // ============================================================
+        function fetchPrayerTimes() {
+        // محاولة جلب المواقيت من API
+        fetch('https://api.aladhan.com/v1/timingsByCity?city=Makkah&country=Saudi%20Arabia&method=4')
+        .then(response => response.json())
+        .then(data => {
+        if (data.code === 200 && data.data) {
+        const timings = data.data.timings;
+        document.getElementById('prayerTime').textContent = timings.Fajr || '05:23';
+        }
+        })
+        .catch(() => {
+        // في حال فشل الـ API، نستخدم القيم الثابتة
+        document.getElementById('prayerTime').textContent = '05:23';
+        });
+        }
+
+        // ============================================================
+        //  3. BACKGROUND PARTICLES - Holy Style
+        // ============================================================
+        (function createParticles() {
+            const container = document.getElementById('particles');
+            const count = 25;
+
+            // Regular particles
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (18 + Math.random() * 25) + 's';
+                particle.style.animationDelay = (Math.random() * 20) + 's';
+                const size = 3 + Math.random() * 5;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.opacity = 0.2 + Math.random() * 0.3;
+                container.appendChild(particle);
+            }
+
+            // Holy pattern particles (stars)
+            const holySymbols = ['✦', '✧', '☪', '۞'];
+            for (let i = 0; i < 12; i++) {
+                const holy = document.createElement('div');
+                holy.className = 'particle-holy';
+                holy.textContent = holySymbols[i % holySymbols.length];
+                holy.style.left = Math.random() * 100 + '%';
+                holy.style.animationDuration = (25 + Math.random() * 30) + 's';
+                holy.style.animationDelay = (Math.random() * 25) + 's';
+                holy.style.fontSize = (12 + Math.random() * 20) + 'px';
+                holy.style.opacity = 0.04 + Math.random() * 0.06;
+                container.appendChild(holy);
+            }
+        })();
+
+        // ============================================================
+        //  4. THEME SYSTEM
+        // ============================================================
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+
+            root.removeAttribute('data-theme');
+
+            if (theme === 'dark') {
+                root.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                label.textContent = currentLang === 'ar' ? 'فاتح' : 'Light';
+            } else if (theme === 'light') {
+                root.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon';
+                label.textContent = currentLang === 'ar' ? 'داكن' : 'Dark';
+            } else {
+                icon.className = 'fas fa-circle-half-stroke';
+                label.textContent = currentLang === 'ar' ? 'تلقائي' : 'Auto';
+                root.removeAttribute('data-theme');
+            }
+
+            localStorage.setItem('skytouch_theme', theme);
+            currentTheme = theme;
+        }
+
+        function cycleTheme() {
+            const themes = ['auto', 'light', 'dark'];
+            let currentIndex = themes.indexOf(currentTheme);
+            let nextIndex = (currentIndex + 1) % themes.length;
+            applyTheme(themes[nextIndex]);
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', cycleTheme);
+
+        // ============================================================
+        //  5. LANGUAGE SYSTEM
+        // ============================================================
+        function applyLanguage(lang) {
+            const t = TRANSLATIONS[lang] || TRANSLATIONS.ar;
+            const root = document.getElementById('htmlRoot');
+            
+            root.lang = lang;
+            root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+            // ✅ دوال مساعدة آمنة (لا تنهار عند غياب العنصر)
+            const _setText = function(id, val) {
+                var el = document.getElementById(id);
+                if (el && val !== undefined && val !== null) el.textContent = val;
+            };
+            const _setHTML = function(id, val) {
+                var el = document.getElementById(id);
+                if (el && val !== undefined && val !== null) el.innerHTML = val;
+            };
+            const _setPh = function(id, val) {
+                var el = document.getElementById(id);
+                if (el && val !== undefined && val !== null) el.placeholder = val;
+            };
+
+            _setHTML('cardTitle', t.title);
+            _setText('cardSubtitle', t.subtitle);
+            _setText('securityText', t.security);
+            _setText('emailLabelText', t.emailLabel);
+            _setPh('email', t.emailPlaceholder);
+            _setText('passwordLabelText', t.passwordLabel);
+            _setPh('password', t.passwordPlaceholder);
+            _setHTML('rememberText', '<i class="fas fa-save"></i> ' + t.rememberText);
+            _setText('btnLabel', t.btnLabel);
+            _setHTML('footerText', '<i class="fas fa-shield-alt"></i> <span>' + t.footer + '</span> <i class="fas fa-kaaba" style="margin-right:6px;"></i>');
+            _setText('creditLabel', t.developerLabel);
+            _setHTML('creditName', '<span>✧</span> ' + t.developerName + ' <span>✧</span>');
+            _setHTML('creditTitle', '<i class="fas fa-mosque"></i> ' + t.developerTitle + ' <i class="fas fa-mosque"></i>');
+            _setText('creditEmail', t.developerEmail);
+            _setText('creditPhone', t.developerPhone);
+
+            const themeLabels = {
+                ar: { dark: 'داكن', light: 'فاتح', auto: 'تلقائي' },
+                en: { dark: 'Dark', light: 'Light', auto: 'Auto' }
+            };
+            _setText('themeLabel', themeLabels[lang]?.[currentTheme] || currentTheme);
+
+            updateLangFlags();
+            updateLastLoginDisplay();
+
+            if (typeof updateForgotPasswordLang_ === 'function') {
+                try { updateForgotPasswordLang_(lang); } catch(e) { console.warn('[updateForgotPasswordLang_]', e); }
+            }
+            if (typeof updateMagicLang_ === 'function') {
+                try { updateMagicLang_(lang); } catch(e) { console.warn('[updateMagicLang_]', e); }
+            }
+
+            localStorage.setItem('skytouch_lang', lang);
+            currentLang = lang;
+            console.log('✅ [applyLanguage] language changed to:', lang);
+        }
+
+        // ✅ تبديل اللغة عبر الأعلام
+        function switchLanguage(lang) {
+            if (lang === currentLang) return;
+            applyLanguage(lang);
+            updateLangFlags();
+        }
+        function updateLangFlags() {
+            document.querySelectorAll('.lang-flag').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-lang') === currentLang);
+            });
+        }
+        // ✅ التحقق الفوري من صحة البريد
+        function validateEmailInput(inp) {
+            var wrapper = document.getElementById('emailWrapper');
+            if (!wrapper) return;
+            var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            var val = String(inp.value || '').trim();
+            if (val && re.test(val)) {
+                wrapper.classList.add('valid');
+                wrapper.classList.remove('error');
+            } else {
+                wrapper.classList.remove('valid');
+            }
+        }
+
+        // ============================================================
+        //  6. REMEMBER ME - Save/Load Email
+        // ============================================================
+        function loadRememberedEmail() {
+            const savedEmail = localStorage.getItem('skytouch_saved_email');
+            const rememberCheck = document.getElementById('rememberMe');
+
+            if (savedEmail) {
+                document.getElementById('email').value = savedEmail;
+                rememberCheck.checked = true;
+            } else {
+                rememberCheck.checked = true; // Default checked
+            }
+        }
+
+        function saveEmailPreference(email) {
+            const rememberCheck = document.getElementById('rememberMe');
+            if (rememberCheck.checked && email) {
+                localStorage.setItem('skytouch_saved_email', email);
+            } else {
+                localStorage.removeItem('skytouch_saved_email');
+            }
+        }
+
+        // ============================================================
+        //  7. LAST LOGIN DISPLAY
+        // ============================================================
+        function updateLastLoginDisplay() {
+            const element = document.getElementById('lastLoginTime');
+            const lastLogin = localStorage.getItem('skytouch_last_login');
+
+            if (lastLogin) {
+                try {
+                    const date = new Date(JSON.parse(lastLogin));
+                    const formatted = date.toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US', {
+                        weekday: 'short',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    element.textContent = formatted;
+                } catch (e) {
+                    element.textContent = lastLogin;
+                }
+            } else {
+                element.textContent = currentLang === 'ar' ? '—' : '—';
+            }
+        }
+
+        function saveLastLogin() {
+            const now = new Date().toISOString();
+            localStorage.setItem('skytouch_last_login', JSON.stringify(now));
+            updateLastLoginDisplay();
+        }
+
+        // ============================================================
+        //  8. TOGGLE PASSWORD VISIBILITY
+        // ============================================================
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        }
+
+        // ============================================================
+        //  9. DETECT iOS
+        // ============================================================
+        function isIOS() {
+            const ua = navigator.userAgent;
+            const platform = navigator.platform || '';
+            return /iPad|iPhone|iPod/.test(ua) ||
+                (platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+                (/Mac OS X/.test(ua) && /Safari/.test(ua) && /Mobile/.test(ua));
+        }
+
+        // ============================================================
+        //  10. SECURE REDIRECT - FALLBACK MECHANISM
+        // ============================================================
+        function safeRedirect(url, maxAttempts = 3) {
+            let attempts = 0;
+
+            function attemptRedirect() {
+                attempts++;
+                try {
+                    window.location.href = url;
+
+                    if (window.top !== window.self) {
+                        try {
+                            window.top.location.href = url;
+                        } catch (e) {}
+                    }
+
+                    if (isIOS() && attempts === 1) {
+                        setTimeout(function() {
+                            if (document.visibilityState !== 'hidden') {
+                                const newWindow = window.open(url, '_blank');
+                                if (!newWindow || newWindow.closed) {
+                                    showManualRedirect(url);
+                                }
+                            }
+                        }, 2000);
+                    }
+
+                } catch (e) {
+                    console.warn('Redirect attempt failed:', e);
+                    if (attempts < maxAttempts) {
+                        setTimeout(attemptRedirect, 500);
+                    } else {
+                        showManualRedirect(url);
+                    }
+                }
+            }
+
+            attemptRedirect();
+
+            setTimeout(function() {
+                if (document.visibilityState !== 'hidden') {
+                    showManualRedirect(url);
+                }
+            }, 5000);
+        }
+
+        function showManualRedirect(url) {
+            const msg = document.getElementById('msg');
+            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+
+            msg.className = 'show info';
+            msg.innerHTML = `
+                <i class="fas fa-info-circle"></i>
+                <span>${t.manualRedirect}</span>
+            `;
+
+            const existingBtn = document.querySelector('.manual-redirect-btn');
+            if (!existingBtn) {
+                const btn = document.createElement('button');
+                btn.className = 'btn-submit manual-redirect-btn';
+                btn.style.marginTop = '12px';
+                btn.innerHTML = `
+                    <i class="fas fa-external-link-alt" style="margin-left: 8px;"></i>
+                    ${t.manualBtn}
+                `;
+                btn.onclick = function() {
+                    window.open(url, '_blank');
+                    try { window.top.location.href = url; } catch (e) {}
+                };
+                document.getElementById('loginForm').appendChild(btn);
+
+                const submitBtn = document.getElementById('btn');
+                submitBtn.disabled = false;
+                submitBtn.className = 'btn-submit';
+                submitBtn.querySelector('.btn-text').innerHTML = `
+                    <i class="fas fa-sign-in-alt" style="margin-left: 8px;"></i>
+                    <span id="btnLabel">${t.btnLabel}</span>
+                `;
+                document.getElementById('progressContainer').classList.remove('active');
+            }
+        }
+
+        // ============================================================
+        //  11. SHOW MESSAGE HELPER
+        // ============================================================
+        function showMessage(text, type = 'info') {
+            const msg = document.getElementById('msg');
+            msg.className = 'show ' + type;
+            msg.style.display = 'flex';
+
+            // ✅ اهتزاز خفيف عند الخطأ
+            if (type === 'error') {
+                var emailW = document.getElementById('emailWrapper');
+                var pwdW = document.getElementById('password') ? document.getElementById('password').parentElement : null;
+                if (emailW) emailW.classList.add('error');
+                if (pwdW) pwdW.classList.add('error');
+                setTimeout(function() {
+                    if (emailW) emailW.classList.remove('error');
+                    if (pwdW) pwdW.classList.remove('error');
+                }, 500);
+            }
+
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+
+            msg.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span>${text}</span>`;
+
+            if (type === 'success') {
+                setTimeout(function() {
+                    if (msg.className.includes('success')) {
+                        msg.className = '';
+                        msg.style.display = 'none';
+                    }
+                }, 5000);
+            }
+        }
+
+        // ============================================================
+        //  12. MAIN LOGIN HANDLER
+        // ============================================================
+        function handleLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('btn');
+            const msg = document.getElementById('msg');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+
+            // Validate inputs
+            if (!email || !password) {
+                showMessage(t.msgErrorEmpty, 'error');
+                return;
+            }
+
+            if (!email.includes('@') || !email.includes('.')) {
+                showMessage(t.msgErrorEmail, 'error');
+                return;
+            }
+
+            // Save email if remember me is checked
+            saveEmailPreference(email);
+
+            // Reset UI
+            msg.className = '';
+            msg.style.display = 'none';
+            btn.disabled = true;
+            btn.className = 'btn-submit loading';
+            btn.querySelector('.btn-text').innerHTML = `<span>${t.btnLoading}</span>`;
+            progressContainer.className = 'progress-container active';
+            progressBar.style.width = '0%';
+
+            // Animate progress
+            let progress = 0;
+            const progressInterval = setInterval(function() {
+                progress += Math.random() * 15 + 5;
+                if (progress >= 95) {
+                    progress = 95;
+                    clearInterval(progressInterval);
+                }
+                progressBar.style.width = progress + '%';
+            }, 200);
+
+            // Timeout
+            const timeoutId = setTimeout(function() {
+                clearInterval(progressInterval);
+                btn.disabled = false;
+                btn.className = 'btn-submit';
+                btn.querySelector('.btn-text').innerHTML = `
+                    <i class="fas fa-sign-in-alt" style="margin-left: 8px;"></i>
+                    <span id="btnLabel">${t.btnLabel}</span>
+                `;
+                progressContainer.classList.remove('active');
+                showMessage(t.msgErrorTimeout, 'error');
+            }, 15000);
+
+            // Google Script Call
+            google.script.run
+                .withSuccessHandler(function(res) {
+                    clearTimeout(timeoutId);
+                    clearInterval(progressInterval);
+                    progressBar.style.width = '100%';
+
+                    if (res.success) {
+                        try {
+                            if (res.userData) {
+                                localStorage.setItem('user_email', res.userData.email || '');
+                                localStorage.setItem('user_name', res.userData.name || '');
+                                localStorage.setItem('user_name_en', res.userData.name_en || 'Operations Management');
+                                localStorage.setItem('user_company', res.userData.company || 'SkyTouch');
+                                localStorage.setItem('user_company_en', res.userData.company_en || 'SkyTouch');
+                                localStorage.setItem('user_role', res.role || 'user');
+                            }
+                            if (res.token) {
+                            localStorage.setItem('session_auth', res.token); // ✅ تغيير من auth_token إلى session_auth
+                            localStorage.setItem('auth_token', res.token); // ✅ الاحتفاظ بالنسخة القديمة للتوافق
+                            }
+                            saveLastLogin();
+                            console.log('✅ User data saved successfully');
+                        } catch (e) {
+                            console.warn('Storage error:', e);
+                        }
+
+                        showMessage(t.msgSuccess, 'success');
+
+                        // ✅ تأثير النجاح (زر أخضر + احتفال البطاقة)
+                        try {
+                            btn.classList.add('success-state');
+                            btn.querySelector('.btn-text').innerHTML =
+                                '<i class="fas fa-check-circle"></i> <span>' + t.msgSuccess + '</span>';
+                            var card = document.querySelector('.login-card');
+                            if (card) {
+                                card.classList.add('celebrate');
+                                setTimeout(function() { card.classList.remove('celebrate'); }, 600);
+                            }
+                        } catch(e) {}
+
+                        const webAppUrl = '<?!= webAppUrl ?>';
+                        const redirectUrl = webAppUrl + '?auth=' + encodeURIComponent(res.token);
+
+                        setTimeout(function() {
+                            safeRedirect(redirectUrl);
+                        }, 800);
+
+                                        } else {
+                        btn.disabled = false;
+                        btn.className = 'btn-submit';
+                        btn.querySelector('.btn-text').innerHTML = `
+                            <i class="fas fa-sign-in-alt" style="margin-left: 8px;"></i>
+                            <span id="btnLabel">${t.btnLabel}</span>
+                        `;
+                        progressContainer.classList.remove('active');
+                        
+                        // ✅ ترجمة حسب رمز الخطأ (نتجاهل res.message العربي)
+                        var _codeMap = {
+                            'WRONG_PORTAL': t.wrongPortal,
+                            'INVALID': t.msgError,
+                            'MISSING': t.msgErrorEmpty,
+                            'BLOCKED': t.msgError
+                        };
+                        var _finalMsg = _codeMap[res.code] || t.msgError;
+                        showMessage(_finalMsg, 'error');
+                    }
+                })
+                .withFailureHandler(function(err) {
+                    clearTimeout(timeoutId);
+                    clearInterval(progressInterval);
+                    btn.disabled = false;
+                    btn.className = 'btn-submit';
+                                           btn.querySelector('.btn-text').innerHTML = `
+                            <i class="fas fa-sign-in-alt" style="margin-left: 8px;"></i>
+                            <span id="btnLabel">${t.btnLabel}</span>
+                        `;
+                    progressContainer.classList.remove('active');
+
+                    let errorMsg = t.msgErrorServer;
+                    if (typeof err === 'string') {
+                        errorMsg += ': ' + err;
+                    } else if (err && err.message) {
+                        errorMsg += ': ' + err.message;
+                    }
+                    showMessage(errorMsg, 'error');
+                    console.error('Server error:', err);
+                })
+                .loginServer({ email: email, password: password });
+        }
+
+        // ============================================================
+        //  13. KEYBOARD SHORTCUTS
+        // ============================================================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const msg = document.getElementById('msg');
+                msg.className = '';
+                msg.style.display = 'none';
+            }
+
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                const btn = document.getElementById('btn');
+                if (!btn.disabled) {
+                    handleLogin();
+                }
+            }
+        });
+
+        // ============================================================
+        //  14. AUTO-FOCUS
+        // ============================================================
+        document.getElementById('email').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('password').focus();
+            }
+        });
+
+        document.getElementById('password').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!document.getElementById('btn').disabled) {
+                    handleLogin();
+                }
+            }
+        });
+
+        // ============================================================
+        //  15. CONSOLE WELCOME
+        // ============================================================
+        console.log('%c🕋 SkyTouch - Pilgrim Services System v2.0', 'font-size:22px; font-weight:bold; color:#00d4ff;');
+        console.log('%c🤲 Developed by Abdul Jalil Hafez (AboJamil)', 'font-size:14px; color:#ffd700;');
+        console.log('%c🔒 Secure & iOS Optimized', 'font-size:14px; color:#4ade80;');
+        console.log('📱 iOS detected:', isIOS() ? '✅ Yes' : '❌ No');
+        console.log('🌙 Theme:', currentTheme);
+        console.log('🌐 Language:', currentLang);
+        console.log('%c💡 Press Ctrl+Enter to submit', 'font-size:12px; color:#888;');
+        console.log('%c✧ SkyTouch - Where Technology Meets Spirituality ✧', 'font-size:16px; color:#ffd700;');
+
+                // ============================================================
+        //  🔑 15.5 تحديث لغة مودال استعادة كلمة المرور
+        // ============================================================
+        function updateForgotPasswordLang_(langOverride) {
+            // ✅ استخدام langOverride إن مُرِّر، وإلا currentLang
+            var lang = langOverride || currentLang;
+            var t = TRANSLATIONS[lang] || TRANSLATIONS.ar;
+            var set = function(id, val) { var el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+            var setPh = function(id, val) { var el = document.getElementById(id); if (el && val !== undefined) el.placeholder = val; };
+            
+            set('fpTitle', t.fpTitle);
+            set('fpSubtitle', t.fpSubtitle);
+            set('fpEmailLabel', t.fpEmailLabel);
+            set('fpHint', t.fpHint);
+            set('fpSubmitBtn', t.fpSendBtn);
+            set('fpTokenLabel', t.fpTokenLabel);
+            setPh('fpToken', t.fpTokenPlaceholder);
+            set('fpNewPwdLabel', t.fpNewPwdLabel);
+            setPh('fpNewPwd', t.fpNewPwdPlaceholder);
+            set('fpConfirmPwdLabel', t.fpConfirmPwdLabel);
+            setPh('fpConfirmPwd', t.fpConfirmPwdPlaceholder);
+            set('fpResetBtn', t.fpResetBtn);
+            set('fpBackBtn', t.fpBackBtn);
+            
+            var forgotBtn = document.getElementById('openForgotBtn') 
+                         || document.querySelector('button[onclick*="openForgotPassword_"]');
+            if (forgotBtn) forgotBtn.textContent = t.fpForgotBtn;
+        }
+                // ============================================================
+        //  ✨ 17. Magic Link Login
+        // ============================================================
+        var WEB_APP_URL = '<?!= webAppUrl ?>';
+
+        function openMagicLinkModal_() {
+            var modal = document.getElementById('magicLinkModal');
+            if (!modal) { console.error('❌ magicLinkModal غير موجود'); return; }
+            document.getElementById('magicEmail').value = '';
+            var msg = document.getElementById('magicMessage');
+            if (msg) { msg.style.display = 'none'; msg.className = ''; }
+            modal.style.display = 'flex';
+            updateMagicLang_();
+            setTimeout(function() {
+                var em = document.getElementById('magicEmail');
+                if (em) em.focus();
+            }, 200);
+        }
+
+        function closeMagicLinkModal_() {
+            var m = document.getElementById('magicLinkModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function updateMagicLang_(langOverride) {
+        var lang = langOverride || currentLang;
+        var t = TRANSLATIONS[lang] || TRANSLATIONS.ar;
+        var set = function(id, val) { var el = document.getElementById(id); if (el && val) el.textContent = val; };
+        set('magicTitle', t.magicTitle);
+        set('magicSubtitle', t.magicSubtitle);
+        set('magicEmailLabel', t.magicEmailLabel);
+        set('magicSubmitBtn', t.magicSendBtn);
+        set('magicHint', t.magicHint);
+        var magicBtn = document.getElementById('openMagicBtn');
+        if (magicBtn && t.magicBtn) magicBtn.textContent = t.magicBtn;
+        }
+
+        function _magicShowMsg_(txt, type) {
+            var m = document.getElementById('magicMessage');
+            if (!m) return;
+            m.style.display = 'block';
+            m.textContent = txt;
+            m.style.background = type === 'success' ? 'rgba(34,197,94,0.10)' : (type === 'error' ? 'rgba(239,68,68,0.10)' : 'rgba(201,168,76,0.10)');
+            m.style.color = type === 'success' ? '#166534' : (type === 'error' ? '#991B1B' : '#78350F');
+            m.style.borderRight = '3px solid ' + (type === 'success' ? '#22c55e' : (type === 'error' ? '#ef4444' : '#C9A84C'));
+        }
+
+        function submitMagicLink_() {
+            var t = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+            var email = String(document.getElementById('magicEmail').value || '').trim();
+            if (!email) { _magicShowMsg_(t.magicEmailEmpty, 'error'); return; }
+            var re = /^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/i;
+            if (!re.test(email)) { _magicShowMsg_(t.magicEmailInvalid, 'error'); return; }
+            
+            var btn = document.getElementById('magicSubmitBtn');
+            var orig = btn ? btn.textContent : '';
+            if (btn) { btn.disabled = true; btn.textContent = t.magicSending; }
+            _magicShowMsg_(t.magicSending, 'info');
+            
+            google.script.run
+                .withSuccessHandler(function(res) {
+                    if (btn) { btn.disabled = false; btn.textContent = t.magicSendBtn; }
+                    _magicShowMsg_(t.magicSent, 'success');
+                })
+                .withFailureHandler(function(err) {
+                    if (btn) { btn.disabled = false; btn.textContent = orig; }
+                    _magicShowMsg_('❌ ' + (err && err.message ? err.message : err), 'error');
+                })
+                .agentAuth_requestMagicLink({ email: email, redirectPage: 'home' });
+        }
+
+        // ✅ اكتشاف ?magic=TOKEN عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            function _tryMagic_(token) {
+                if (!token || String(token).length < 20) return;
+                var t = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+                console.log('✨ [login magic] token detected');
+                // شاشة تحميل بسيطة
+                var msg = document.getElementById('msg');
+                if (msg) {
+                    msg.className = 'show info';
+                    msg.style.display = 'flex';
+                    msg.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i><span>' + (t.magicLoading || 'Verifying...') + '</span>';
+                }
+                google.script.run
+                    .withSuccessHandler(function(res) {
+                        if (res && res.status === 'ok') {
+                            try {
+                                if (res.userData) {
+                                    localStorage.setItem('user_email', res.userData.email || '');
+                                    localStorage.setItem('user_name', res.userData.name || '');
+                                    localStorage.setItem('user_name_en', res.userData.name_en || 'Operations Management');
+                                    localStorage.setItem('user_company', res.userData.company || 'SkyTouch');
+                                    localStorage.setItem('user_company_en', res.userData.company_en || 'SkyTouch');
+                                    localStorage.setItem('user_role', res.role || 'user');
+                                }
+                                if (res.token) {
+                                    localStorage.setItem('session_auth', res.token);
+                                    localStorage.setItem('auth_token', res.token);
+                                }
+                                saveLastLogin();
+                            } catch(e) { console.warn('[magic storage]', e); }
+                            
+                            var msg2 = document.getElementById('msg');
+                            if (msg2) {
+                                msg2.className = 'show success';
+                                msg2.innerHTML = '<i class="fas fa-check-circle"></i><span>' + (t.msgSuccess || '✅ Login successful! Redirecting...') + '</span>';
+                            }
+                            
+                            setTimeout(function() {
+                                var redirectUrl = WEB_APP_URL + '?auth=' + encodeURIComponent(res.token);
+                                if (typeof safeRedirect === 'function') safeRedirect(redirectUrl);
+                                else window.location.href = redirectUrl;
+                            }, 500);
+                        } else {
+                            var errMsg = t.magicExpired;
+                            if (res && res.code === 'INVALID') errMsg = t.magicInvalid;
+                            else if (res && res.code === 'BLOCKED') errMsg = t.msgError || t.magicInvalid;
+                            var msg3 = document.getElementById('msg');
+                            if (msg3) {
+                                msg3.className = 'show error';
+                                msg3.style.display = 'flex';
+                                msg3.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>' + errMsg + '</span>';
+                            }
+                            try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e) {}
+                        }
+                    })
+                    .withFailureHandler(function(err) {
+                        var msg4 = document.getElementById('msg');
+                        if (msg4) {
+                            msg4.className = 'show error';
+                            msg4.style.display = 'flex';
+                            msg4.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>' + t.msgErrorServer + '</span>';
+                        }
+                        console.warn('[magic consume]', err);
+                    })
+                    .Auth_consumeMagicLink({ token: token });
+            }
+            
+            try {
+                if (typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) {
+                    google.script.url.getLocation(function(location) {
+                        try {
+                            var params = (location && (location.parameters || location.parameter)) || {};
+                            var magicToken = params.magic;
+                            if (Array.isArray(magicToken)) magicToken = magicToken[0];
+                            if (magicToken) _tryMagic_(String(magicToken));
+                            else console.log('ℹ️ [login magic] no token');
+                        } catch(e) {}
+                    });
+                } else {
+                    var _m = String(window.location.href || '').match(/[?&]magic=([^&#]+)/);
+                    if (_m && _m[1]) _tryMagic_(decodeURIComponent(_m[1]));
+                }
+            } catch(e) { console.warn('[magic detection]', e); }
+        });    
+            // ============================================================
+        //  🔑 16. استعادة كلمة المرور
+        // ============================================================
+        function openForgotPassword_() {
+            var m = document.getElementById('forgotPwdModal');
+            if (!m) { console.error('❌ forgotPwdModal غير موجود'); return; }
+            updateForgotPasswordLang_(); // ✅ ضمان الترجمة الصحيحة
+            document.getElementById('fpStep1').style.display = 'block';
+            document.getElementById('fpStep2').style.display = 'none';
+            ['fpEmail','fpToken','fpNewPwd','fpConfirmPwd'].forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            var msg = document.getElementById('fpMessage');
+            if (msg) { msg.className = 'fp-msg'; msg.style.display = 'none'; }
+            m.style.display = 'flex';
+            setTimeout(function() {
+                var e = document.getElementById('fpEmail');
+                if (e) e.focus();
+            }, 200);
+        }
+
+        function closeForgotPassword_() {
+            var m = document.getElementById('forgotPwdModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function backToStep1_() {
+            document.getElementById('fpStep2').style.display = 'none';
+            document.getElementById('fpStep1').style.display = 'block';
+            var msg = document.getElementById('fpMessage');
+            if (msg) { msg.className = 'fp-msg'; msg.style.display = 'none'; }
+        }
+
+        function _fpShowMsg_(txt, type) {
+            var m = document.getElementById('fpMessage');
+            if (!m) return;
+            m.className = 'fp-msg ' + (type || 'info');
+            m.textContent = txt;
+            m.style.display = 'block';
+        }
+
+         function submitForgotPassword_() {
+            var t = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+            var email = String(document.getElementById('fpEmail').value || '').trim();
+            if (!email) { _fpShowMsg_(t.fpMsgEmailEmpty, 'error'); return; }
+            var btn = document.getElementById('fpSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = t.fpSending;
+            google.script.run
+                .withSuccessHandler(function(res) {
+                    btn.disabled = false;
+                    btn.textContent = t.fpSendBtn;
+                    _fpShowMsg_(t.fpMsgNeutral, 'success');
+                    document.getElementById('fpStep1').style.display = 'none';
+                    document.getElementById('fpStep2').style.display = 'block';
+                    setTimeout(function() {
+                        var tok = document.getElementById('fpToken');
+                        if (tok) tok.focus();
+                    }, 200);
+                })
+                .withFailureHandler(function(err) {
+                    btn.disabled = false;
+                    btn.textContent = t.fpSendBtn;
+                    _fpShowMsg_('❌ ' + (err && err.message ? err.message : err), 'error');
+                })
+                .Auth_requestPasswordReset({ email: email });
+        }
+
+        function submitResetPassword_() {
+            var t = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+            var token = String(document.getElementById('fpToken').value || '').trim();
+            var pwd = String(document.getElementById('fpNewPwd').value || '');
+            var conf = String(document.getElementById('fpConfirmPwd').value || '');
+            if (!token || token.length < 20) { _fpShowMsg_(t.fpMsgTokenInvalid, 'error'); return; }
+            if (pwd.length < 8) { _fpShowMsg_(t.fpMsgPwdShort, 'error'); return; }
+            if (pwd !== conf) { _fpShowMsg_(t.fpMsgPwdMismatch, 'error'); return; }
+            var btn = document.getElementById('fpResetBtn');
+            btn.disabled = true;
+            btn.textContent = t.fpSaving;
+            google.script.run
+                .withSuccessHandler(function(res) {
+                    btn.disabled = false;
+                    btn.textContent = t.fpResetBtn;
+                    if (res && res.status === 'ok') {
+                        _fpShowMsg_(t.fpMsgSuccess, 'success');
+                        setTimeout(function() {
+                            closeForgotPassword_();
+                            var em = document.getElementById('email');
+                            if (em) em.focus();
+                        }, 2200);
+                    } else {
+                        var codes = { EXPIRED: t.fpMsgExpired, USED: t.fpMsgUsed, INVALID: t.fpMsgInvalid, INVALID_INPUT: t.fpMsgPwdShort, USER_NOT_FOUND: t.fpMsgUserNotFound };
+                        _fpShowMsg_('❌ ' + (codes[res.code] || res.message || 'فشل'), 'error');
+                    }
+                })
+                .withFailureHandler(function(err) {
+                    btn.disabled = false;
+                    btn.textContent = t.fpResetBtn;
+                    _fpShowMsg_('❌ ' + (err && err.message ? err.message : err), 'error');
+                })
+                .agentAuth_resetPassword({ token: token, newPassword: pwd });
+        }
+
+        // ✅ اكتشاف reset token في URL (يعمل مع google.script.url)
+                // ✅ اكتشاف reset token في URL (يعمل مع google.script.url)
+        document.addEventListener('DOMContentLoaded', function() {
+            function _tryOpenReset_(token) {
+                if (!token || String(token).length < 20) return;
+                var t = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+                console.log('🔑 [login reset] token detected');
+                setTimeout(function() {
+                    try {
+                        openForgotPassword_();
+                        document.getElementById('fpStep1').style.display = 'none';
+                        document.getElementById('fpStep2').style.display = 'block';
+                        var tokenInp = document.getElementById('fpToken');
+                        if (tokenInp) {
+                            tokenInp.value = token;
+                            tokenInp.style.background = 'rgba(34, 197, 94, 0.08)';
+                            tokenInp.style.borderColor = '#22c55e';
+                        }
+                        _fpShowMsg_(t.fpMsgLoaded, 'success');
+                        setTimeout(function() {
+                            var p = document.getElementById('fpNewPwd');
+                            if (p) p.focus();
+                        }, 300);
+                    } catch(e) { console.error('[login reset open]', e); }
+                }, 800);
+            }
+            
+            try {
+                if (typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) {
+                    google.script.url.getLocation(function(location) {
+                        try {
+                            var params = (location && (location.parameters || location.parameter)) || {};
+                            var resetToken = params.reset;
+                            if (Array.isArray(resetToken)) resetToken = resetToken[0];
+                            if (resetToken) _tryOpenReset_(String(resetToken));
+                            else console.log('ℹ️ [login reset] no token');
+                        } catch(e) {}
+                    });
+                } else {
+                    var _m = String(window.location.href || '').match(/[?&]reset=([^&#]+)/);
+                    if (_m && _m[1]) _tryOpenReset_(decodeURIComponent(_m[1]));
+                }
+            } catch(e) { console.warn('[login reset detection]', e); }
+        });
+    </script>
+    <!-- ═══════════ Modal: استعادة كلمة المرور ═══════════ -->
+    <div id="forgotPwdModal">
+      <div class="fp-box">
+        <div class="fp-header">
+          <div class="fp-header-row">
+            <div class="fp-icon">🔑</div>
+            <div style="flex:1;min-width:0;">
+              <h3 class="fp-title" id="fpTitle">استعادة كلمة المرور</h3>
+              <p class="fp-subtitle" id="fpSubtitle">سنرسل لك رمزاً آمناً لإعادة التعيين</p>
+            </div>
+            <button type="button" class="fp-close" onclick="closeForgotPassword_()">×</button>
+          </div>
+        </div>
+        <div class="fp-body">
+          <!-- المرحلة 1 -->
+          <div id="fpStep1">
+            <label class="fp-label" id="fpEmailLabel">📧 البريد الإلكتروني المسجل</label>
+            <input type="email" id="fpEmail" dir="ltr" placeholder="your@email.com" autocomplete="email">
+            <button type="button" class="fp-btn" id="fpSubmitBtn" onclick="submitForgotPassword_()">📨 إرسال رمز الاستعادة</button>
+            <div class="fp-hint" id="fpHint">💡 سيصلك رمز سري في بريدك. تحقق أيضاً من مجلد Spam / Junk.</div>
+          </div>
+          <!-- المرحلة 2 -->
+          <div id="fpStep2" style="display:none;">
+            <label class="fp-label" id="fpTokenLabel">🔑 رمز الاستعادة (من البريد)</label>
+            <input type="text" id="fpToken" dir="ltr" placeholder="ألصق الرمز هنا">
+            <label class="fp-label" id="fpNewPwdLabel">🔒 كلمة المرور الجديدة</label>
+            <input type="password" id="fpNewPwd" placeholder="8 أحرف على الأقل">
+            <label class="fp-label" id="fpConfirmPwdLabel">🔒 تأكيد كلمة المرور</label>
+            <input type="password" id="fpConfirmPwd" placeholder="أعد كتابة كلمة المرور">
+            <button type="button" class="fp-btn" id="fpResetBtn" onclick="submitResetPassword_()">✅ حفظ كلمة المرور الجديدة</button>
+            <button type="button" class="fp-btn secondary" id="fpBackBtn" onclick="backToStep1_()">← العودة (تغيير البريد)</button>
+          </div>
+          <div class="fp-msg" id="fpMessage"></div>
+        </div>
+      </div>
+    </div>
+        <!-- ═══════════ Modal: Magic Link ═══════════ -->
+    <div id="magicLinkModal" style="position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,23,36,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);">
+        <div style="width:100%;max-width:440px;background:var(--bg-secondary);border-radius:20px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.35);animation:fpSlideIn 0.4s cubic-bezier(0.34,1.56,0.64,1);">
+            <div style="background:linear-gradient(135deg,#C9A84C,#9A7B26);color:#fff;padding:22px 24px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="width:48px;height:48px;border-radius:13px;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.45);display:grid;place-items:center;font-size:24px;flex-shrink:0;">✨</div>
+                    <div style="flex:1;min-width:0;">
+                        <h3 id="magicTitle" style="margin:0;font-size:17px;font-weight:800;color:#fff;">الدخول بالرابط السحري</h3>
+                        <p id="magicSubtitle" style="margin:2px 0 0;font-size:11.5px;opacity:0.90;font-weight:400;color:#fff;">بدون كلمة مرور</p>
+                    </div>
+                    <button type="button" onclick="closeMagicLinkModal_()" style="width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,0.22);border:1.5px solid rgba(255,255,255,0.40);color:#fff;font-size:20px;cursor:pointer;">&times;</button>
+                </div>
+            </div>
+            <div style="padding:22px 24px;">
+                <label id="magicEmailLabel" style="display:block;font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">📧 البريد الإلكتروني</label>
+                <input type="text" id="magicEmail" placeholder="your@email.com" dir="ltr" style="width:100%;padding:12px 14px;border:2px solid var(--border-color);border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;color:var(--text-primary);background:var(--bg-input);outline:none;margin-bottom:14px;">
+                <button type="button" onclick="submitMagicLink_()" id="magicSubmitBtn" style="width:100%;padding:13px;background:linear-gradient(135deg,#C9A84C,#9A7B26);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;">✨ إرسال الرابط</button>
+                <div id="magicHint" style="margin-top:14px;padding:10px 12px;background:rgba(201,168,76,0.08);border-right:3px solid #C9A84C;border-radius:8px;font-size:11px;font-weight:600;color:#78350F;line-height:1.6;">💡 سيصلك رابط في بريدك. انقر عليه للدخول فوراً. صالح 15 دقيقة.</div>
+                <div id="magicMessage" style="display:none;margin-top:14px;padding:11px 14px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.5;"></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

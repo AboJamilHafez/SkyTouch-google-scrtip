@@ -1,0 +1,276 @@
+<!-- operations.html -->
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>مركز العمليات  try المتقدّم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* تصميم نظيف واحترافي */
+  :root{--bg:#f5f7fb;--card:#ffffff;--muted:#6b7280;--accent:#2563eb;--success:#16a34a;}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:'Tajawal',sans-serif;direction:rtl;background:var(--bg);color:#0f1724}
+  .wrap{max-width:1200px;margin:18px auto;padding:18px}
+  .header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .title h1{margin:0;font-size:1.2rem}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 6px 20px rgba(14,20,30,0.06)}
+  input,select,button{font-family:inherit}
+  input[type="date"], input[type="text"], select{padding:8px;border-radius:8px;border:1px solid #e6eef8;width:220px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),#1d4ed8);color:#fff}
+  .btn.ghost{background:transparent;border:1px solid #e5e7eb;color:var(--muted)}
+  .metrics{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+  .metric{flex:1;min-width:160px;padding:10px;border-radius:8px;background:linear-gradient(90deg,#fff,#fbfdff);text-align:right}
+  .metric h4{margin:0;color:var(--muted);font-size:0.85rem}
+  .metric p{margin:6px 0 0;font-weight:800;font-size:1.1rem}
+  .table-wrap{overflow:auto;border-radius:8px;padding:8px;margin-top:12px;background:#fff;border:1px solid #eef2ff}
+  table{width:100%;border-collapse:collapse;min-width:1000px}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+  th{background:#f8fafc;color:var(--muted);font-weight:700;position:sticky;top:0}
+  .no-data{text-align:center;padding:30px;color:var(--muted)}
+  .small{width:120px}
+  .col-panel{position:absolute;right:18px;top:60px;background:#fff;border:1px solid #e6eef8;padding:12px;border-radius:8px;display:none;z-index:80}
+  .col-panel label{display:block;margin:6px 0;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">
+        <h1>مركز العمليات المتقدّم</h1>
+        <div style="color:var(--muted);font-size:0.9rem">فلترة، فرز، تصدير، طباعة — جاهز للعمل</div>
+      </div>
+
+      <div class="controls">
+        <div class="card" style="display:flex;gap:8px;align-items:center">
+          <button class="btn primary" onclick="loadReport()">تحديث</button>
+          <button class="btn ghost" onclick="resetFilters()">إعادة تعيين</button>
+          <button class="btn ghost" onclick="toggleColumnsPanel()">⚙️ أعمدة</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card filters">
+      <div><label>📅 التاريخ</label><input type="date" id="filterDate" class="small"></div>
+      <div><label>🏢 شركة النقل</label><select id="filterTransportCompany" class="small"><option value="">-- الكل --</option></select></div>
+      <div><label>🤝 الوكيل</label><select id="filterAgent" class="small"><option value="">-- الكل --</option></select></div>
+      <div><label>🚍 نوع الحركة</label><select id="filterMovement" class="small"><option value="">-- الكل --</option></select></div>
+      <div style="min-width:220px"><label>🔎 بحث عام</label><input type="text" id="searchTerm" placeholder="رقم تشغيل، مجموعة، ملاحظة..." onkeydown="if(event.key==='Enter') loadReport()"></div>
+      <div style="display:flex;gap:6px;align-items:end">
+        <button class="btn ghost small" onclick="setDate('today')">اليوم</button>
+        <button class="btn ghost small" onclick="setDate('tomorrow')">الغد</button>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+        <button class="btn ghost" onclick="exportReport('csv')">تصدير CSV</button>
+        <button class="btn ghost" onclick="exportReport('pdf')">تصدير PDF</button>
+        <button class="btn ghost" onclick="printReport()">طباعة</button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><h4>إجمالي العمليات</h4><p id="totalOps">0</p></div>
+      <div class="metric"><h4>إجمالي الركاب</h4><p id="totalPax">0</p></div>
+      <div class="metric"><h4>إجمالي الحافلات</h4><p id="totalBuses">0</p></div>
+      <div class="metric"><h4>إجمالي المبلغ (ر.س)</h4><p id="totalAmount">0</p></div>
+    </div>
+
+    <div style="position:relative">
+      <div class="col-panel card" id="colPanel"></div>
+      <div class="table-wrap card">
+        <table id="reportTable">
+          <thead><tr id="tableHead"></tr></thead>
+          <tbody id="tableBody"><tr><td class="no-data" colspan="8">اختر تاريخاً واضغط تحديث لعرض النتائج</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+  واجهة العميل — document functions
+  - تستخدم دوال server-side: getListsDataServer(), getUltimateReportData(filters), exportFilteredData(payload,type)
+  - كل التعليقات بالعربي لتسهيل التعديل لاحقاً
+*/
+
+const ALL_COLUMNS = ['Date','Operation_Number','Group_Number','Pax_Count','Buses_Needed','Flight_Number_Time','Movement_Type','From','To','Vehicle_Arrival_Time','Foreign_Agent','Umrah_Company','Transport_Company','Main_Driver','Plate_Number','Amount_SAR','Payment_Status','Notes','Execution_Status','Group_Leader_Mobile'];
+const LABELS = {
+ 'Date':'التاريخ','Operation_Number':'رقم التشغيل','Group_Number':'رقم المجموعة','Pax_Count':'الركاب','Buses_Needed':'حافلات',
+ 'Flight_Number_Time':'رحلة/وقت','Movement_Type':'نوع الحركة','From':'من','To':'إلى','Vehicle_Arrival_Time':'وقت وصول المركبة',
+ 'Foreign_Agent':'الوكيل','Umrah_Company':'شركة العمرة','Transport_Company':'شركة النقل','Main_Driver':'السائق','Plate_Number':'اللوحة',
+ 'Amount_SAR':'المبلغ','Payment_Status':'حالة الدفع','Notes':'ملاحظات','Execution_Status':'حالة التنفيذ','Group_Leader_Mobile':'جوال القائد'
+};
+
+let visibleColumns = ['Date','Operation_Number','Group_Number','Pax_Count','Movement_Type','From','To','Transport_Company','Main_Driver','Plate_Number','Execution_Status'];
+let currentData = [];
+
+/* ----- واجهة الأعمدة (قابلة للتخصيص) ----- */
+function toggleColumnsPanel(){
+  const panel = document.getElementById('colPanel');
+  if(panel.style.display==='block'){ panel.style.display='none'; return; }
+  panel.innerHTML = '';
+  ALL_COLUMNS.forEach(col=>{
+    const lab = document.createElement('label');
+    lab.innerHTML = `<input type="checkbox" data-col="${col}" ${visibleColumns.includes(col)?'checked':''} onchange="onColChange()"> ${LABELS[col]||col}`;
+    panel.appendChild(lab);
+  });
+  panel.style.display = 'block';
+}
+function onColChange(){
+  const checks = Array.from(document.querySelectorAll('#colPanel input[type="checkbox"]'));
+  visibleColumns = checks.filter(c=>c.checked).map(c=>c.getAttribute('data-col'));
+  renderTable(currentData);
+}
+
+/* ----- ملء قوائم الفلاتر (تتصل بالخادم) ----- */
+function populateFilters(){
+  google.script.run.withSuccessHandler(function(lists){
+    try{
+      // القوائم تأتي من getListsDataServer
+      const transports = lists['Transport_Companies'] || [];
+      const agents = lists['Agents'] || lists['Foreign_Agents'] || [];
+      const movements = lists['Movement_Types'] || [];
+
+      const selT = document.getElementById('filterTransportCompany'); selT.innerHTML = '<option value="">-- الكل --</option>';
+      transports.forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; selT.appendChild(o); });
+
+      const selA = document.getElementById('filterAgent'); selA.innerHTML = '<option value="">-- الكل --</option>';
+      agents.forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; selA.appendChild(o); });
+
+      const selM = document.getElementById('filterMovement'); selM.innerHTML = '<option value="">-- الكل --</option>';
+      movements.forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; selM.appendChild(o); });
+    }catch(e){
+      console.warn('خطأ في ملء القوائم:', e);
+    }
+  }).getListsDataServer();
+}
+
+/* ----- تحميل التقرير من الخادم مع الفلاتر ----- */
+function loadReport(){
+  const date = document.getElementById('filterDate').value;
+  if(!date){ alert('يرجى اختيار تاريخ'); return; }
+
+  const filters = {
+    dateStart: date,
+    dateEnd: date,
+    transportCompany: document.getElementById('filterTransportCompany').value || '',
+    agent: document.getElementById('filterAgent').value || '',
+    movementType: document.getElementById('filterMovement').value || '',
+    searchTerm: document.getElementById('searchTerm').value || ''
+  };
+
+  // استدعاء دالة الخادم
+  google.script.run.withSuccessHandler(function(rows){
+    currentData = rows || [];
+    renderTable(currentData);
+    calcMetrics(currentData);
+    document.getElementById('colPanel').style.display='none';
+  }).withFailureHandler(function(e){
+    alert('فشل تحميل التقرير: ' + e);
+  }).getUltimateReportData(filters);
+}
+
+/* ----- رسم الجدول ----- */
+function renderTable(data){
+  const thead = document.getElementById('tableHead'); thead.innerHTML = '';
+  visibleColumns.forEach(c=>{
+    const th = document.createElement('th');
+    th.textContent = LABELS[c] || c;
+    thead.appendChild(th);
+  });
+
+  const tbody = document.getElementById('tableBody'); tbody.innerHTML = '';
+  if(!data || data.length === 0){
+    tbody.innerHTML = `<tr><td class="no-data" colspan="${Math.max(1, visibleColumns.length)}">لا توجد بيانات</td></tr>`;
+    return;
+  }
+
+  data.forEach(r=>{
+    const tr = document.createElement('tr');
+    visibleColumns.forEach(col=>{
+      let v = r[col];
+      if(col === 'Date' && typeof v === 'string' && v.indexOf('-') > -1){
+        const p = v.split('-'); v = `${p[2]}/${p[1]}/${p[0]}`;
+      }
+      if(v === null || v === undefined || v === '') v = '-';
+      const td = document.createElement('td'); td.textContent = v;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+/* ----- احصائيات ----- */
+function calcMetrics(data){
+  let totalPax=0, totalBuses=0, totalAmount=0;
+  data.forEach(r=>{
+    totalPax += Number(r.Pax_Count) || 0;
+    totalBuses += Number(r.Buses_Needed) || 0;
+    totalAmount += Number(r.Amount_SAR) || 0;
+  });
+  document.getElementById('totalOps').textContent = (data.length||0);
+  document.getElementById('totalPax').textContent = totalPax;
+  document.getElementById('totalBuses').textContent = totalBuses;
+  document.getElementById('totalAmount').textContent = totalAmount.toLocaleString('ar-EG');
+}
+
+/* ----- التصدير (تفويض للخادم لتجهيز CSV/PDF) ----- */
+function exportReport(type){
+  const payload = {
+    dateStart: document.getElementById('filterDate').value,
+    dateEnd: document.getElementById('filterDate').value,
+    transportCompany: document.getElementById('filterTransportCompany').value || '',
+    agent: document.getElementById('filterAgent').value || '',
+    movementType: document.getElementById('filterMovement').value || '',
+    searchTerm: document.getElementById('searchTerm').value || '',
+    visibleColumns: visibleColumns
+  };
+  google.script.run.withSuccessHandler(function(resp){
+    if(resp && resp.url){
+      window.open(resp.url, '_blank');
+    } else {
+      alert('تم تجهيز التصدير بنجاح.');
+    }
+  }).withFailureHandler(function(e){
+    alert('فشل التصدير: ' + e);
+  }).exportFilteredData(payload, type);
+}
+
+/* ----- طباعة ----- */
+function printReport(){
+  window.print();
+}
+
+/* ----- مساعدة تواريخ ----- */
+function setDate(mode){
+  const el = document.getElementById('filterDate');
+  const d = new Date();
+  if(mode === 'today'){ el.value = d.toISOString().substring(0,10); }
+  else if(mode === 'tomorrow'){ d.setDate(d.getDate()+1); el.value = d.toISOString().substring(0,10); }
+  loadReport();
+}
+
+/* ----- إعادة تعيين ----- */
+function resetFilters(){
+  document.getElementById('filterDate').value = new Date().toISOString().substring(0,10);
+  document.getElementById('filterTransportCompany').value = '';
+  document.getElementById('filterAgent').value = '';
+  document.getElementById('filterMovement').value = '';
+  document.getElementById('searchTerm').value = '';
+  loadReport();
+}
+
+/* ----- تهيئة واجهة عند التحميل ----- */
+document.addEventListener('DOMContentLoaded', function(){
+  // تاريخ اليوم افتراضياً
+  document.getElementById('filterDate').value = new Date().toISOString().substring(0,10);
+  populateFilters();
+  loadReport();
+  // إغلاق لوحة الأعمدة عند النقر خارجها
+  document.addEventListener('click', function(){ document.getElementById('colPanel').style.display='none'; });
+});
+</script>
+</body>
+</html>

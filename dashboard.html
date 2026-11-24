@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 لوحة المراقبة المتقدمة — SkyTouch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #005f73;
+            --primary-light: #0a9396;
+            --primary-dark: #003d4d;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --shadow: 0 4px 24px rgba(0,0,0,0.06);
+            --shadow-hover: 0 8px 40px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            direction: rtl;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: var(--radius);
+            padding: 24px 32px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(14,165,233,0.08), transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 1;
+        }
+        
+        .header-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(14,165,233,0.35);
+        }
+        
+        .header-icon i {
+            font-size: 24px;
+            color: white;
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0;
+        }
+        
+        .header h1 span { color: #0ea5e9; }
+        .header .subtitle { color: rgba(255,255,255,0.5); font-size: 0.8rem; margin: 0; }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1;
+        }
+        
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #fca5a5;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        
+        .live-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .header-actions button {
+            padding: 8px 18px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-actions button:hover {
+            background: rgba(255,255,255,0.12);
+            transform: translateY(-1px);
+        }
+        
+        .header-actions .btn-close-dash {
+            background: rgba(239,68,68,0.15);
+            border-color: rgba(239,68,68,0.2);
+            color: #fca5a5;
+        }
+        
+        .header-actions .btn-close-dash:hover {
+            background: rgba(239,68,68,0.25);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: var(--card);
+            padding: 18px 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .stat-card .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .stat-card .stat-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-card .stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+        
+        .stat-card .stat-icon.blue { background: rgba(14,165,233,0.1); color: #0ea5e9; }
+        .stat-card .stat-icon.green { background: rgba(34,197,94,0.1); color: #22c55e; }
+        .stat-card .stat-icon.orange { background: rgba(245,158,11,0.1); color: #f59e0b; }
+        .stat-card .stat-icon.red { background: rgba(239,68,68,0.1); color: #ef4444; }
+        .stat-card .stat-icon.purple { background: rgba(139,92,246,0.1); color: #8b5cf6; }
+        .stat-card .stat-icon.pink { background: rgba(236,72,153,0.1); color: #ec4899; }
+        
+        .stat-card .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-top: 6px;
+            line-height: 1.1;
+        }
+        
+        .stat-card .stat-change {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        
+        .stat-card.primary::after { background: var(--primary); }
+        .stat-card.success::after { background: var(--success); }
+        .stat-card.warning::after { background: var(--warning); }
+        .stat-card.danger::after { background: var(--danger); }
+        .stat-card.purple::after { background: var(--purple); }
+        .stat-card.pink::after { background: var(--pink); }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .chart-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+        
+        .chart-card .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        
+        .chart-card .chart-header h3 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        
+        .chart-card .chart-header .chart-badge {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 2px 12px;
+            border-radius: 12px;
+        }
+        
+        .chart-card canvas {
+            max-height: 200px;
+            width: 100%;
+        }
+        
+        .alerts-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+        
+        .alerts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .alerts-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .alerts-header .alerts-count {
+            background: var(--danger);
+            color: white;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        
+        .alerts-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        
+        .alert-item {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg);
+            border-right: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+        
+        .alert-item:hover { background: #e8edf5; }
+        .alert-item:last-child { margin-bottom: 0; }
+        .alert-item .alert-icon { font-size: 1.1rem; flex-shrink: 0; }
+        .alert-item .alert-text { flex: 1; font-size: 0.8rem; color: var(--text-secondary); }
+        .alert-item .alert-text strong { color: var(--text-primary); }
+        .alert-item.alert-danger { border-right-color: var(--danger); }
+        .alert-item.alert-warning { border-right-color: var(--warning); }
+        .alert-item.alert-success { border-right-color: var(--success); }
+        .alert-item.alert-info { border-right-color: var(--primary); }
+        
+        .no-alerts {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+        
+        .no-alerts i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 10px;
+            opacity: 0.3;
+        }
+        
+        .refresh-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .refresh-bar .info {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .refresh-bar .info i { color: var(--primary); }
+        .refresh-bar .info .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-left: 4px;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        
+        .refresh-bar .actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .refresh-bar .actions button {
+            padding: 6px 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .btn-refresh {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-refresh:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+        
+        .btn-close-dash-bar {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-close-dash-bar:hover {
+            background: #b91c1c;
+            transform: scale(1.02);
+        }
+        
+        @media (max-width: 1024px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .header { padding: 18px 20px; flex-direction: column; align-items: flex-start; }
+            .header-right { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .stat-card .stat-value { font-size: 1.4rem; }
+            .stat-card { padding: 12px 14px; }
+            .alerts-section { padding: 14px; }
+            .chart-card { padding: 14px; }
+            .refresh-bar { flex-direction: column; align-items: stretch; }
+            .refresh-bar .actions { justify-content: center; }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .stat-card .stat-value { font-size: 1.1rem; }
+            .header h1 { font-size: 1rem; }
+            .header-icon { width: 36px; height: 36px; }
+            .header-icon i { font-size: 16px; }
+            .header-actions button { padding: 4px 10px; font-size: 0.6rem; }
+            .live-badge { font-size: 0.55rem; padding: 3px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        
+        <header class="header">
+            <div class="header-left">
+                <div class="header-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div>
+                    <h1>لوحة <span>المراقبة</span> الحية</h1>
+                    <div class="subtitle">
+                        <i class="fas fa-circle" style="color:#22c55e; font-size:0.4rem;"></i>
+                        تحديث لحظي · نظرة شاملة على العمليات
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="live-badge">
+                    <span class="dot"></span>
+                    مباشر
+                </span>
+                <div class="header-actions">
+                    <button onclick="refreshDashboard()" title="تحديث البيانات">
+                        <i class="fas fa-sync-alt"></i> تحديث
+                    </button>
+                    <button class="btn-close-dash" onclick="closeDashboard()" title="إغلاق اللوحة">
+                        <i class="fas fa-times"></i> إغلاق
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-top">
+                    <span class="stat-label">📅 رحلات اليوم</span>
+                    <span class="stat-icon blue"><i class="fas fa-calendar-day"></i></span>
+                </div>
+                <div class="stat-value" id="todayTrips">0</div>
+                <div class="stat-change"><span class="up">↑</span> عمليات اليوم</div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-top">
+                    <span class="stat-label">📆 رحلات الغد</span>
+                    <span class="stat-icon orange"><i class="fas fa-calendar-plus"></i></span>
+                </div>
+                <div class="stat-value" id="tomorrowTrips">0</div>
+                <div class="stat-change"><span class="up">↑</span> عمليات الغد</div>
+            </div>
+            
+            <div class="stat-card success">
+                <div class="stat-top">
+                    <span class="stat-label">📊 معدل الإنجاز</span>
+                    <span class="stat-icon green"><i class="fas fa-check-circle"></i></span>
+                </div>
+                <div class="stat-value" id="completionRate">0%</div>
+                <div class="stat-change"><span class="up">↑</span> نسبة التنفيذ</div>
+            </div>
+            
+            <div class="stat-card purple">
+                <div class="stat-top">
+                    <span class="stat-label">👥 إجمالي الركاب</span>
+                    <span class="stat-icon purple"><i class="fas fa-users"></i></span>
+                </div>
+                <div class="stat-value" id="totalPax">0</div>
+                <div class="stat-change"><span class="up">↑</span> معتمرين</div>
+            </div>
+            
+            <div class="stat-card pink">
+                <div class="stat-top">
+                    <span class="stat-label">💰 الإيرادات</span>
+                    <span class="stat-icon pink"><i class="fas fa-money-bill-wave"></i></span>
+                </div>
+                <div class="stat-value" id="totalAmount">0</div>
+                <div class="stat-change"><span class="up">↑</span> ريال سعودي</div>
+            </div>
+            
+            <div class="stat-card danger">
+                <div class="stat-top">
+                    <span class="stat-label">🔔 التنبيهات</span>
+                    <span class="stat-icon red"><i class="fas fa-bell"></i></span>
+                </div>
+                <div class="stat-value" id="alertsCount">0</div>
+                <div class="stat-change" id="alertsStatus"><span class="up">✅</span> لا توجد تنبيهات</div>
+            </div>
+        </div>
+        
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-bar" style="color:var(--primary); margin-left:6px;"></i> الرحلات اليومية</h3>
+                    <span class="chart-badge">آخر 7 أيام</span>
+                </div>
+                <canvas id="dailyChart"></canvas>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie" style="color:var(--warning); margin-left:6px;"></i> توزيع الرحلات</h3>
+                    <span class="chart-badge">حسب النوع</span>
+                </div>
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="alerts-section">
+            <div class="alerts-header">
+                <h2><i class="fas fa-bell" style="color:var(--danger); margin-left:8px;"></i> التنبيهات الفورية</h2>
+                <span class="alerts-count" id="alertsBadge">0</span>
+            </div>
+            <div class="alerts-list" id="alertsContainer">
+                <div class="alert-item alert-info">
+                    <span class="alert-icon">🔄</span>
+                    <span class="alert-text">جارٍ تحميل البيانات...</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="refresh-bar">
+            <div class="info">
+                <span><i class="fas fa-database"></i> <span id="dataCount">0</span> سجل</span>
+                <span><i class="fas fa-clock"></i> <span id="lastUpdate">آخر تحديث: الآن</span></span>
+                <span><i class="fas fa-signal"></i> <span class="status-dot"></span> <span id="connectionStatus">متصل</span></span>
+                <span><i class="fas fa-building"></i> <span id="companyCount">0</span> شركة</span>
+                <span><i class="fas fa-user-tie"></i> <span id="agentCount">0</span> وكيل</span>
+            </div>
+            <div class="actions">
+                <button class="btn-refresh" onclick="refreshDashboard()">
+                    <i class="fas fa-sync-alt"></i> تحديث
+                </button>
+                <button class="btn-close-dash-bar" onclick="closeDashboard()">
+                    <i class="fas fa-times"></i> إغلاق
+                </button>
+            </div>
+        </div>
+        
+    </div>
+    
+    <script>
+        // =========================================================
+        // ✅ الحصول على التوكن
+        // =========================================================
+        var authToken = "<?= authToken ?>";
+        if (authToken && authToken !== 'null' && authToken !== 'undefined') {
+            localStorage.setItem('session_auth', authToken);
+        }
+        
+        var dailyChartInstance = null;
+        var typeChartInstance = null;
+        
+        // =========================================================
+        // ✅ تحميل بيانات لوحة المراقبة
+        // =========================================================
+        function loadDashboardData() {
+            var token = localStorage.getItem('session_auth') || '';
+            
+            if (!token) {
+                showError('الرجاء تسجيل الدخول أولاً');
+                return;
+            }
+            
+            // ✅ طباعة في Console للتصحيح
+            console.log('🔄 جاري تحميل البيانات...');
+            
+            google.script.run
+                .withSuccessHandler(function(data) {
+                    console.log('✅ البيانات المستلمة:', data);
+                    if (data && data.error) {
+                        showError(data.error);
+                        return;
+                    }
+                    updateUI(data);
+                })
+                .withFailureHandler(function(err) {
+                    console.error('❌ خطأ:', err);
+                    showError('فشل تحميل البيانات: ' + err);
+                })
+                .getLiveDashboardData(token);
+        }
+        
+        // =========================================================
+        // ✅ تحديث واجهة المستخدم (مع طباعة القيم للتصحيح)
+        // =========================================================
+        function updateUI(data) {
+            if (!data) {
+                console.warn('⚠️ لا توجد بيانات');
+                return;
+            }
+            
+            // ✅ طباعة القيم للتصحيح
+            console.log('📊 todayTrips:', data.todayTrips);
+            console.log('📊 tomorrowTrips:', data.tomorrowTrips);
+            console.log('📊 totalRecords:', data.totalRecords);
+            
+            // ✅ تحديث العناصر
+            var todayEl = document.getElementById('todayTrips');
+            var tomorrowEl = document.getElementById('tomorrowTrips');
+            var completionEl = document.getElementById('completionRate');
+            var paxEl = document.getElementById('totalPax');
+            var amountEl = document.getElementById('totalAmount');
+            var dataCountEl = document.getElementById('dataCount');
+            var companyEl = document.getElementById('companyCount');
+            var agentEl = document.getElementById('agentCount');
+            
+            if (todayEl) todayEl.textContent = data.todayTrips || 0;
+            if (tomorrowEl) tomorrowEl.textContent = data.tomorrowTrips || 0;
+            if (completionEl) completionEl.textContent = (data.completionRate || 0) + '%';
+            if (paxEl) paxEl.textContent = (data.totalPax || 0).toLocaleString();
+            if (amountEl) amountEl.textContent = (data.totalAmount || 0).toLocaleString();
+            if (dataCountEl) dataCountEl.textContent = data.totalRecords || 0;
+            if (companyEl) companyEl.textContent = data.uniqueCompanies || 0;
+            if (agentEl) agentEl.textContent = data.uniqueAgents || 0;
+            
+            var alerts = data.alerts || [];
+            var alertsCountEl = document.getElementById('alertsCount');
+            var alertsBadgeEl = document.getElementById('alertsBadge');
+            if (alertsCountEl) alertsCountEl.textContent = alerts.length;
+            if (alertsBadgeEl) alertsBadgeEl.textContent = alerts.length;
+            
+            var statusEl = document.getElementById('alertsStatus');
+            if (statusEl) {
+                if (alerts.length === 0 || (alerts.length === 1 && alerts[0].message.includes('جيدة'))) {
+                    statusEl.innerHTML = '<span class="up">✅</span> لا توجد تنبيهات';
+                } else {
+                    statusEl.innerHTML = '<span class="down">⚠️</span> ' + alerts.length + ' تنبيهات';
+                }
+            }
+            
+            var container = document.getElementById('alertsContainer');
+            if (container) {
+                if (alerts.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-alerts">
+                            <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                            <p style="font-size:0.95rem; color:var(--text-secondary);">🎉 كل شيء على ما يرام! لا توجد تنبيهات حالية.</p>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = alerts.map(function(alert) {
+                        var typeClass = alert.type || 'alert-info';
+                        return `
+                            <div class="alert-item ${typeClass}">
+                                <span class="alert-icon">${alert.icon || 'ℹ️'}</span>
+                                <span class="alert-text">${alert.message}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+            
+            var now = new Date();
+            var timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                         now.getMinutes().toString().padStart(2, '0') + ':' + 
+                         now.getSeconds().toString().padStart(2, '0');
+            var lastUpdateEl = document.getElementById('lastUpdate');
+            if (lastUpdateEl) lastUpdateEl.textContent = 'آخر تحديث: ' + timeStr;
+            
+            renderCharts(data);
+        }
+        
+        // =========================================================
+        // ✅ رسم الرسوم البيانية
+        // =========================================================
+        function renderCharts(data) {
+            var dailyCtx = document.getElementById('dailyChart');
+            if (!dailyCtx) return;
+            
+            if (dailyChartInstance) dailyChartInstance.destroy();
+            
+            var dailyLabels = [];
+            var dailyValues = [];
+            
+            if (data.dailyData && data.dailyData.length > 0) {
+                data.dailyData.forEach(function(item) {
+                    dailyLabels.push(item.label);
+                    dailyValues.push(item.value);
+                });
+            } else {
+                for (var i = 6; i >= 0; i--) {
+                    var d = new Date();
+                    d.setDate(d.getDate() - i);
+                    var label = (d.getMonth() + 1) + '/' + d.getDate();
+                    dailyLabels.push(label);
+                    dailyValues.push(0);
+                }
+            }
+            
+            try {
+                dailyChartInstance = new Chart(dailyCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: dailyLabels,
+                        datasets: [{
+                            label: 'عدد الرحلات',
+                            data: dailyValues,
+                            backgroundColor: 'rgba(14,165,233,0.7)',
+                            borderColor: 'rgba(14,165,233,1)',
+                            borderWidth: 2,
+                            borderRadius: 6,
+                            barPercentage: 0.6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.03)' } },
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            } catch(e) {
+                console.warn('⚠️ فشل رسم المخطط الشريطي:', e);
+            }
+            
+            var typeCtx = document.getElementById('typeChart');
+            if (!typeCtx) return;
+            
+            if (typeChartInstance) typeChartInstance.destroy();
+            
+            var typeLabels = ['وصول', 'مغادرة', 'مزارات', 'بين المدن', 'أخرى'];
+            var typeValues = [30, 25, 20, 15, 10];
+            
+            if (data.typeData && data.typeData.length > 0) {
+                typeLabels = data.typeData.map(function(item) { return item.label; });
+                typeValues = data.typeData.map(function(item) { return item.value; });
+            }
+            
+            try {
+                typeChartInstance = new Chart(typeCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: typeLabels,
+                        datasets: [{
+                            data: typeValues,
+                            backgroundColor: [
+                                'rgba(14,165,233,0.8)',
+                                'rgba(34,197,94,0.8)',
+                                'rgba(245,158,11,0.8)',
+                                'rgba(139,92,246,0.8)',
+                                'rgba(156,163,175,0.8)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: 'white'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 10 }, boxWidth: 12, padding: 8 }
+                            }
+                        }
+                    }
+                });
+            } catch(e) {
+                console.warn('⚠️ فشل رسم المخطط الدائري:', e);
+            }
+        }
+        
+        function showError(message) {
+            var container = document.getElementById('alertsContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="alert-item alert-danger">
+                        <span class="alert-icon">❌</span>
+                        <span class="alert-text">${message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        function refreshDashboard() {
+            var container = document.getElementById('alertsContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="alert-item alert-info">
+                        <span class="alert-icon">🔄</span>
+                        <span class="alert-text">جاري تحديث البيانات...</span>
+                    </div>
+                `;
+            }
+            loadDashboardData();
+        }
+        
+        // =========================================================
+        // ✅ إغلاق النافذة
+        // =========================================================
+        function closeDashboard() {
+            try {
+                if (window.opener && !window.opener.closed) {
+                    if (typeof window.opener.loadReport === 'function') {
+                        window.opener.loadReport();
+                    }
+                }
+            } catch(e) {}
+            
+            window.close();
+            
+            setTimeout(function() {
+                if (!window.closed) {
+                    document.body.innerHTML = `
+                        <div style="text-align:center;padding:50px;font-family:Tajawal,sans-serif;">
+                            <h2 style="color:#dc2626;">⚠️ لم تغلق النافذة تلقائياً</h2>
+                            <p style="margin:20px 0;color:#64748b;">يمكنك إغلاقها يدوياً من زر × في المتصفح</p>
+                            <button onclick="window.close()" style="padding:12px 30px;background:#dc2626;color:white;border:none;border-radius:10px;font-size:1.1rem;cursor:pointer;font-family:Tajawal,sans-serif;">
+                                <i class="fas fa-times"></i> إغلاق النافذة
+                            </button>
+                        </div>
+                    `;
+                }
+            }, 500);
+        }
+        
+        // =========================================================
+        // ✅ التحميل التلقائي
+        // =========================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            setInterval(loadDashboardData, 30000);
+        });
+    </script>
+</body>
+</html>

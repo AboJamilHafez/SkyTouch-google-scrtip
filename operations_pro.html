@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>🌍 SkyTouch —  ابوجميل تقرير العمليات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6fbff;
+    --card:#ffffff;
+    --accent:#3b82f6;
+    --muted:#6b7280;
+    --shadow: 0 8px 30px rgba(59,130,246,0.08);
+  }
+  html,body{height:100%;margin:0;font-family:'Cairo',sans-serif;direction:rtl;background:linear-gradient(180deg,#f6fbff,#eef6ff)}
+  .wrap{max-width:1600px;margin:12px auto;padding:18px}
+  .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow);border:1px solid rgba(15,23,42,0.04)}
+  .header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .title{font-size:1.35rem;font-weight:700;color:#0f172a}
+  .controls{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .control-group{min-width:180px;flex:1;}
+  label{display:block;margin-bottom:8px;font-weight:700;color:#0f172a}
+  input[type="text"], input[type="date"], select{
+    width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);font-size:1.15rem;
+  }
+  button.btn{padding:12px 16px;border-radius:10px;border:none;background:var(--accent);color:white;font-weight:700;cursor:pointer;font-size:1.05rem}
+  .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(59,130,246,0.25)}
+  .search{display:flex;gap:8px;margin-top:12px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:1.05rem}
+  th,td{padding:10px;border-bottom:1px solid rgba(15,23,42,0.08);text-align:right}
+  th{background:linear-gradient(90deg,#eef7ff,#ffffff);font-weight:800}
+  tr:hover{background:rgba(59,130,246,0.06);}
+  tr.selected{background-color:#dbeafe !important;}
+  .status{margin-top:14px;padding:12px;border-radius:10px;display:none;font-size:1.1rem}
+  .status.ok{background:#e6ffed;color:#065f46}
+  .status.err{background:#ffe6e6;color:#7f1d1d}
+  .btn-group{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn-group button{white-space:nowrap;}
+  .selection-info {
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 8px;
+    font-size: 1.1rem;
+  }
+
+  /* نافذة منبثقة */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+  }
+  .modal-content {
+    background-color: white;
+    margin: 40px auto;
+    padding: 25px;
+    border-radius: 14px;
+    width: 90%;
+    max-width: 900px;
+    max-height: 80vh;
+    overflow-y: auto;
+    direction: rtl;
+    font-family: 'Cairo', sans-serif;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid rgba(15,23,42,0.08);
+  }
+  .modal-header h2 {
+    color: var(--accent);
+    font-size: 1.5rem;
+  }
+  .close-modal {
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #94a3b8;
+  }
+  .cycle-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+  .cycle-table th,
+  .cycle-table td {
+    padding: 10px;
+    text-align: right;
+    border-bottom: 1px solid rgba(15,23,42,0.08);
+  }
+  .cycle-table th {
+    background-color: #f8fafc;
+    font-weight: 700;
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+
+      <div class="header">
+        <div class="title">🌍 SkyTouch — تقرير العمليات</div>
+        <div class="controls">
+          <button class="btn btn-ghost" id="todayBtn">اليوم</button>
+          <button class="btn btn-ghost" id="tomorrowBtn">الغد</button>
+          <input type="date" id="filterDate"/>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <label>الوكيل الخارجي</label>
+          <select id="filterAgent">
+            <option value="">-- الكل --</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>شركة العمرة</label>
+          <select id="filterUmrah">
+            <option value="">-- الكل --</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>شركة النقل</label>
+          <select id="filterTransport">
+            <option value="">-- الكل --</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>من</label>
+          <select id="filterFrom">
+            <option value="">-- الكل --</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>الحالة</label>
+          <select id="filterStatus">
+            <option value="">-- الكل --</option>
+            <option value="تم التنفيذ">تم التنفيذ</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+            <option value="بانتظار">بانتظار</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="search">
+        <input id="globalSearch" placeholder="بحث شامل...">
+        <button class="btn" id="searchBtn">بحث</button>
+        <button class="btn btn-ghost" id="resetBtn">إعادة تعيين</button>
+      </div>
+
+      <div class="selection-info" id="selectionInfo">لم يتم تحديد أي صف</div>
+
+      <div class="btn-group">
+        <button class="btn btn-ghost" id="printSelectedBtn"><i class="fas fa-print"></i> طباعة المحدد</button>
+        <button class="btn btn-ghost" id="whatsappSelectedBtn"><i class="fab fa-whatsapp"></i> واتساب المحدد</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px;"></th>
+            <th>التاريخ</th>
+            <th>رقم التشغيل</th>
+            <th>رقم المجموعة</th>
+            <th>الوكيل</th>
+            <th>شركة العمرة</th>
+            <th>من</th>
+            <th>إلى</th>
+            <th>الركاب</th>
+            <th>شركة النقل</th>
+            <th>السائق</th>
+            <th>اللوحة</th>
+            <th>المبلغ</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="cycleModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📊 تفاصيل الدورة الكاملة</h2>
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+      </div>
+      <div id="cycleDetails"></div>
+    </div>
+  </div>
+
+<script>
+// ========= جميع الدوال معرفة أولًا =========
+const $ = id => document.getElementById(id);
+let currentResults = [];
+let allData = [];
+
+// ========= الدوال المساعدة =========
+function getTodayString(){ return new Date().toISOString().substring(0,10); }
+function getTomorrowString(){
+  const d = new Date();
+  d.setDate(d.getDate()+1);
+  return d.toISOString().substring(0,10);
+}
+
+// ========= دالة تحميل القوائم (معرّفة قبل الاستخدام) =========
+function loadLists() {
+  google.script.run.withSuccessHandler(lists => {
+    const agentSelect = $('filterAgent');
+    const umrahSelect = $('filterUmrah');
+    const transportSelect = $('filterTransport');
+    const fromSelect = $('filterFrom');
+    
+    // مسح الخيارات الحالية
+    agentSelect.innerHTML = '<option value="">-- الكل --</option>';
+    umrahSelect.innerHTML = '<option value="">-- الكل --</option>';
+    transportSelect.innerHTML = '<option value="">-- الكل --</option>';
+    fromSelect.innerHTML = '<option value="">-- الكل --</option>';
+    
+    if (lists.Agents) {
+      lists.Agents.forEach(opt => {
+        if (opt) {
+          const option = document.createElement('option');
+          option.value = opt;
+          option.textContent = opt;
+          agentSelect.appendChild(option);
+        }
+      });
+    }
+    if (lists.Umrah_Companies) {
+      lists.Umrah_Companies.forEach(opt => {
+        if (opt) {
+          const option = document.createElement('option');
+          option.value = opt;
+          option.textContent = opt;
+          umrahSelect.appendChild(option);
+        }
+      });
+    }
+    if (lists.Transport_Companies) {
+      lists.Transport_Companies.forEach(opt => {
+        if (opt) {
+          const option = document.createElement('option');
+          option.value = opt;
+          option.textContent = opt;
+          transportSelect.appendChild(option);
+        }
+      });
+    }
+    if (lists.Locations) {
+      lists.Locations.forEach(opt => {
+        if (opt) {
+          const option = document.createElement('option');
+          option.value = opt;
+          option.textContent = opt;
+          fromSelect.appendChild(option);
+        }
+      });
+    }
+  }).getListsDataServer();
+}
+
+// ========= جلب النتائج =========
+function fetchResults(){
+  const dateTxt = $('filterDate').value;
+  if(!dateTxt) return;
+
+  $('resultsBody').innerHTML = "<tr><td colspan='14'>جاري التحميل...</td></tr>";
+
+  google.script.run.withSuccessHandler(res=>{
+    allData = res || [];
+    applyFilters();
+  }).withFailureHandler(()=>{
+    $('resultsBody').innerHTML = "<tr><td colspan='14'>خطأ في التحميل</td></tr>";
+  }).getDriverMergeData(dateTxt);
+}
+
+function applyFilters() {
+  let filtered = allData;
+
+  const agent = $('filterAgent').value;
+  if (agent) {
+    filtered = filtered.filter(r => (r.Foreign_Agent || "").toLowerCase().includes(agent.toLowerCase()));
+  }
+
+  const umrah = $('filterUmrah').value;
+  if (umrah) {
+    filtered = filtered.filter(r => (r.Umrah_Company || "").toLowerCase().includes(umrah.toLowerCase()));
+  }
+
+  const transport = $('filterTransport').value;
+  if (transport) {
+    filtered = filtered.filter(r => (r.Transport_Company || "").toLowerCase().includes(transport.toLowerCase()));
+  }
+
+  const fromFilter = $('filterFrom').value;
+  if (fromFilter) {
+    filtered = filtered.filter(r => (r.From || "").toLowerCase().includes(fromFilter.toLowerCase()));
+  }
+
+  const status = $('filterStatus').value;
+  if (status) {
+    filtered = filtered.filter(r => (r.Execution_Status || "").includes(status));
+  }
+
+  const q = $('globalSearch').value.trim().toLowerCase();
+  if (q) {
+    filtered = filtered.filter(r => {
+      const hay = `${r.Operation_Number||''} ${r.Main_Driver||''} ${r.Plate_Number||''} ${r.Transport_Company||''} ${r.Foreign_Agent||''} ${r.Umrah_Company||''} ${r.From||''} ${r.To||''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  currentResults = filtered;
+  renderResults(filtered);
+  updateSelectionInfo();
+}
+
+function renderResults(rows){
+  const tb = $('resultsBody');
+  tb.innerHTML = "";
+  if(!rows.length){
+    tb.innerHTML = "<tr><td colspan='14'>لا توجد بيانات</td></tr>";
+    return;
+  }
+  rows.forEach((r, index) => {
+    const tr = document.createElement("tr");
+    const groupCell = r.Group_Number ? 
+      `${r.Group_Number} <button class="btn btn-info btn-sm" style="margin-right:8px;padding:4px 8px;font-size:0.85rem;" onclick="showFullCycle('${r.Group_Number}')"><i class="fas fa-eye"></i></button>` 
+      : '';
+    tr.innerHTML = `
+      <td><input type="checkbox" class="row-checkbox" data-index="${index}"></td>
+      <td>${r.Date||''}</td>
+      <td>${r.Operation_Number||''}</td>
+      <td>${groupCell}</td>
+      <td>${r.Foreign_Agent||''}</td>
+      <td>${r.Umrah_Company||''}</td>
+      <td>${r.From||''}</td>
+      <td>${r.To||''}</td>
+      <td>${r.Pax_Count||''}</td>
+      <td>${r.Transport_Company||''}</td>
+      <td>${r.Main_Driver||''}</td>
+      <td>${r.Plate_Number||''}</td>
+      <td>${r.Amount_SAR||''}</td>
+      <td>${r.Execution_Status||''}</td>`;
+    tb.appendChild(tr);
+  });
+
+  document.querySelectorAll('.row-checkbox').forEach(cb => {
+    cb.addEventListener('change', handleRowSelection);
+  });
+}
+
+function handleRowSelection() {
+  const rowIndex = this.getAttribute('data-index');
+  const row = this.closest('tr');
+  if (this.checked) {
+    row.classList.add('selected');
+  } else {
+    row.classList.remove('selected');
+  }
+  updateSelectionInfo();
+}
+
+function getSelectedRows() {
+  const selected = [];
+  document.querySelectorAll('.row-checkbox:checked').forEach(cb => {
+    const index = parseInt(cb.getAttribute('data-index'));
+    if (currentResults[index]) {
+      selected.push(currentResults[index]);
+    }
+  });
+  return selected;
+}
+
+function updateSelectionInfo() {
+  const count = getSelectedRows().length;
+  $('selectionInfo').textContent = count > 0 ? 
+    `تم تحديد ${count} صفوف` : 
+    'لم يتم تحديد أي صف';
+}
+
+// ========= عرض الدورة =========
+function showFullCycle(groupNumber) {
+  if (!groupNumber) {
+    alert('❌ رقم المجموعة غير متوفر.');
+    return;
+  }
+  $('cycleDetails').innerHTML = 'جاري التحميل...';
+  $('cycleModal').style.display = 'block';
+
+  google.script.run
+    .withSuccessHandler(data => {
+      if (data && data.error) {
+        $('cycleDetails').innerHTML = `<p style="color:red;">خطأ: ${data.error}</p>`;
+        return;
+      }
+      renderCycleDetails(groupNumber, data || []);
+    })
+    .withFailureHandler(err => {
+      $('cycleDetails').innerHTML = `<p style="color:red;">فشل التحميل: ${err}</p>`;
+    })
+    .getFullCycleByGroup(groupNumber);
+}
+
+function renderCycleDetails(groupNumber, movements) {
+  const container = $('cycleDetails');
+  if (!movements.length) {
+    container.innerHTML = `<p style="text-align:center;color:#64748b;">لا توجد تحركات لمجموعة: ${groupNumber}</p>`;
+    return;
+  }
+  let html = `<h3>رقم المجموعة: ${groupNumber}</h3>`;
+  html += `<table class="cycle-table">
+    <thead>
+      <tr>
+        <th>التاريخ</th>
+        <th>الوقت</th>
+        <th>الحركة</th>
+        <th>من</th>
+        <th>إلى</th>
+        <th>السائق</th>
+        <th>اللوحة</th>
+        <th>الحالة</th>
+      </tr>
+    </thead>
+    <tbody>`;
+  movements.forEach(m => {
+    html += `
+      <tr>
+        <td>${m.Date || ''}</td>
+        <td>${m.Vehicle_Arrival_Time || ''}</td>
+        <td>${m.Movement_Type || ''}</td>
+        <td>${m.From || ''}</td>
+        <td>${m.To || ''}</td>
+        <td>${(m.Main_Driver || '').split(' ')[0] || ''}</td>
+        <td>${m.Plate_Number || ''}</td>
+        <td>${m.Execution_Status || ''}</td>
+      </tr>`;
+  });
+  html += `</tbody></table>`;
+  container.innerHTML = html;
+}
+
+function closeModal() {
+  $('cycleModal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+  if (event.target.id === 'cycleModal') {
+    closeModal();
+  }
+}
+
+// ========= واتساب وطباعة =========
+function copyToWhatsAppSelected() {
+  const selected = getSelectedRows();
+  if (selected.length === 0) {
+    alert('يرجى تحديد صفوف أولاً.');
+    return;
+  }
+  let msg = '📋 *صفوف محددة من تقرير SkyTouch*\n\n';
+  selected.forEach(r => {
+    msg += `🔢 ${r.Operation_Number||'---'} | 🗓️ ${r.Date||''}\n`;
+    msg += `من: ${r.From||'---'} ← ${r.To||'---'}\n`;
+    msg += `👤 ${(r.Main_Driver||'').split('\n')[0]||'---'} | 🅿️ ${r.Plate_Number||'---'}\n`;
+    msg += `---\n`;
+  });
+  navigator.clipboard.writeText(msg).then(() => {
+    alert('تم نسخ الصفوف المحددة! افتح واتساب والصق.');
+  });
+}
+
+function printSelected() {
+  const selected = getSelectedRows();
+  if (selected.length === 0) {
+    alert('يرجى تحديد صفوف أولاً.');
+    return;
+  }
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <html>
+    <head>
+      <title>طباعة محددة - SkyTouch</title>
+      <style>
+        body { font-family: 'Cairo', sans-serif; direction: rtl; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #333; padding: 10px; text-align: right; }
+        th { background-color: #f0f8ff; }
+        h2 { text-align: center; color: #1e40af; }
+      </style>
+    </head>
+    <body>
+      <h2>الصفوف المحددة - SkyTouch</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>من</th>
+            <th>إلى</th>
+            <th>السائق</th>
+            <th>اللوحة</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${selected.map(r => `
+            <tr>
+              <td>${r.Date||''}</td>
+              <td>${r.From||''}</td>
+              <td>${r.To||''}</td>
+              <td>${(r.Main_Driver||'').split('\n')[0]||''}</td>
+              <td>${r.Plate_Number||''}</td>
+              <td>${r.Execution_Status||''}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+  printWindow.print();
+}
+
+function resetFilters() {
+  $('filterAgent').value = "";
+  $('filterUmrah').value = "";
+  $('filterTransport').value = "";
+  $('filterFrom').value = "";
+  $('filterStatus').value = "";
+  $('globalSearch').value = "";
+  applyFilters();
+}
+
+// ========= الأحداث (بعد تعريف كل الدوال) =========
+document.addEventListener("DOMContentLoaded", function() {
+  $('filterDate').value = getTodayString();
+  loadLists(); // تحميل القوائم أولًا
+  fetchResults(); // ثم جلب البيانات
+
+  $('filterDate').onchange = fetchResults;
+  $('todayBtn').onclick = () => { $('filterDate').value = getTodayString(); fetchResults(); };
+  $('tomorrowBtn').onclick = () => { $('filterDate').value = getTomorrowString(); fetchResults(); };
+  $('searchBtn').onclick = applyFilters;
+  $('globalSearch').onkeyup = e => { if (e.key === "Enter") applyFilters(); };
+  $('filterAgent').onchange = applyFilters;
+  $('filterUmrah').onchange = applyFilters;
+  $('filterTransport').onchange = applyFilters;
+  $('filterFrom').onchange = applyFilters;
+  $('filterStatus').onchange = applyFilters;
+  $('resetBtn').onclick = resetFilters;
+  $('printSelectedBtn').onclick = printSelected;
+  $('whatsappSelectedBtn').onclick = copyToWhatsAppSelected;
+});
+</script>
+</body>
+</html>

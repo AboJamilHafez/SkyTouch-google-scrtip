@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <base target="_top">
+    <title>تقرير التفويجات اليومية - Sky Touch</title>
+    <!-- استخدم خط Cairo من Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* استيراد الأنماط من styles.html */
+        <?!= HtmlService.createHtmlOutputFromFile('styles').getContent(); ?>
+
+        /* الأنماط المخصصة لتقرير التفويجات */
+        body {
+            direction: rtl;
+            font-family: 'Cairo', sans-serif;
+            color: #333;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .dispatch-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .dispatch-header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #00796B; /* primary-color */
+        }
+
+        .dispatch-header h2 {
+            font-size: 1.8rem;
+            margin: 0;
+            border-bottom: 3px solid #00796B;
+            padding-bottom: 10px;
+        }
+
+        .filter-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #00796B; /* primary-color */
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #004D40; /* darker primary */
+        }
+
+        .btn-secondary {
+            background-color: #78909C; /* secondary-color */
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #546E7A; /* darker secondary */
+        }
+
+        .btn-export {
+            background-color: #388E3C; /* green */
+            color: white;
+        }
+
+        .btn-export:hover {
+            background-color: #1B5E20; /* darker green */
+        }
+
+        .status-message {
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 6px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .status-message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .report-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px; /* لضمان عرض جيد */
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        .report-table th {
+            background-color: #00796B; /* primary-color */
+            color: white;
+            font-weight: bold;
+            position: sticky; /* لتثبيت رأس الجدول عند التمرير */
+            top: 0;
+        }
+
+        .report-table tr:nth-child(even) {
+            background-color: #f8f9fa; /* لون خفيف للصفوف الزوجية */
+        }
+
+        .report-table tr:hover {
+            background-color: #e3f2fd; /* لون عند التمرير */
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dispatch-container">
+        <div class="dispatch-header">
+            <h2>📋 تقرير التفويجات اليومية</h2>
+            <p>عرض التحركات المجدولة حسب التاريخ وشركة النقل أو المندوب</p>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="filterDate">📅 التاريخ</label>
+                    <input type="date" id="filterDate" />
+                </div>
+                <div class="filter-group">
+                    <label for="filterTransportCompany">🏢 شركة النقل</label>
+                    <select id="filterTransportCompany">
+                        <option value="">-- الكل --</option>
+                        <!-- سيتم ملؤها لاحقاً -->
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterAgent">🤝 الوكيل الخارجي</label>
+                    <select id="filterAgent">
+                        <option value="">-- الكل --</option>
+                        <!-- سيتم ملؤها لاحقاً -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="loadDailyDispatchReport()">
+                    <span>🔍</span> تحميل التفويجات
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    <span>🔄</span> إعادة تعيين
+                </button>
+                <button class="btn btn-export" onclick="exportReport('pdf')">
+                    <span>📄</span> تصدير PDF
+                </button>
+                <button class="btn btn-export" onclick="exportReport('csv')">
+                    <span>📊</span> تصدير CSV
+                </button>
+                <button class="btn btn-export" onclick="printReport()">
+                    <span>🖨️</span> طباعة
+                </button>
+            </div>
+        </div>
+
+        <div class="report-table-container">
+            <table class="report-table" id="dispatchTable">
+                <thead>
+                    <tr>
+                        <th>📅 التاريخ</th>
+                        <th>🔢 رقم التشغيل</th>
+                        <th>🗂️ رقم المجموعة</th>
+                        <th>👥 ركاب</th>
+                        <th>🛫 من</th>
+                        <th>🛬 إلى</th>
+                        <th>🚍 نوع الحركة</th>
+                        <th>🤝 الوكيل</th>
+                        <th>🏷️ شركة العمرة</th>
+                        <th>🏢 شركة النقل</th>
+                        <th>🚗 السائق</th>
+                        <th>🅿️ لوحة</th>
+                        <th>💵 الحالة</th>
+                        <th>📝 الملاحظات</th>
+                        <!-- ملاحظة: لا توجد أعمدة لحالة التتبع في الجدول الرئيسي، لذا لن نعرضها هنا -->
+                    </tr>
+                </thead>
+                <tbody id="dispatchTableBody">
+                    <tr><td colspan="14" class="no-data">يرجى تحميل التقرير أولاً.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let currentReportData = []; // لتخزين البيانات المجلوبة حديثًا
+
+        // عرض رسالة الحالة
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message ${type}`;
+            statusEl.style.display = 'block';
+
+            // إخفاء الرسالة تلقائيًا بعد 5 ثوانٍ إذا كانت نجاح أو معلومات
+            if (type === 'success' || type === 'info') {
+                setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+            }
+        }
+
+        // جلب القوائم (الوكيل، شركة النقل) وتحديث القوائم المنسدلة
+        function populateFilters() {
+            google.script.run
+                .withSuccessHandler(function(lists) {
+                    const companies = lists['Transport_Companies'] || [];
+                    const agents = lists['Agents'] || [];
+
+                    populateSelect('filterTransportCompany', companies);
+                    populateSelect('filterAgent', agents);
+
+                    // تعيين التاريخ إلى اليوم افتراضيًا
+                    const today = new Date().toISOString().split('T')[0];
+                    document.getElementById('filterDate').value = today;
+                })
+                .withFailureHandler(function(error) {
+                    console.error("فشل جلب القوائم:", error);
+                    showStatus('فشل تحميل القوائم.', 'error');
+                })
+                .getListsDataServer(); // نستخدم نفس الدالة من Code.gs
+        }
+
+        // ملء قائمة منسدلة
+        function populateSelect(elementId, optionsArray) {
+            const selectEl = document.getElementById(elementId);
+            if (!selectEl) return;
+
+            // حفظ القيمة المحددة (إن وجدت)
+            const currentValue = selectEl.value;
+
+            selectEl.innerHTML = '<option value="">-- الكل --</option>';
+            optionsArray.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                selectEl.appendChild(opt);
+            });
+
+            // استعادة القيمة المحددة (إن وجدت)
+            if (currentValue && optionsArray.includes(currentValue)) {
+                selectEl.value = currentValue;
+            }
+        }
+
+        // تحميل تقرير التفويجات اليومية
+        function loadDailyDispatchReport() {
+            const date = document.getElementById('filterDate').value;
+            const company = document.getElementById('filterTransportCompany').value;
+            const agent = document.getElementById('filterAgent').value;
+
+            if (!date) {
+                showStatus('يرجى تحديد تاريخ.', 'error');
+                return;
+            }
+
+            showStatus('جاري تحميل التفويجات...', 'info');
+
+            const filters = {
+                dateStart: date,
+                dateEnd: date, // تصفية لنطاق يوم واحد
+                transportCompany: company || undefined,
+                agent: agent || undefined
+            };
+
+            google.script.run
+                .withSuccessHandler(function(data) {
+                    currentReportData = data;
+                    renderReportTable(data);
+                    if (data.length > 0) {
+                        showStatus(`تم تحميل ${data.length} رحلة.`, 'success');
+                    } else {
+                        showStatus('لا توجد رحلات مطابقة للشروط.', 'info');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error("فشل تحميل التقرير:", error);
+                    showStatus('فشل تحميل التقرير من الخادم.', 'error');
+                })
+                .getFilteredData(filters); // نستخدم نفس الدالة من Code.gs
+        }
+
+        // عرض البيانات في الجدول
+        function renderReportTable(data) {
+            const tbody = document.getElementById('dispatchTableBody');
+            if (!tbody) return;
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="14" class="no-data">لا توجد بيانات لعرضها.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ''; // مسح البيانات القديمة
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                // تنسيق التاريخ
+                const dateStr = row.Date ? new Date(row.Date).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+
+                tr.innerHTML = `
+                    <td>${dateStr}</td>
+                    <td>${row.Operation_Number || '-'}</td>
+                    <td>${row.Group_Number || '-'}</td>
+                    <td>${row.Pax_Count || '-'}</td>
+                    <td>${row.From || '-'}</td>
+                    <td>${row.To || '-'}</td>
+                    <td>${row.Movement_Type || '-'}</td>
+                    <td>${row.Foreign_Agent || '-'}</td>
+                    <td>${row.Umrah_Company || '-'}</td>
+                    <td>${row.Transport_Company || '-'}</td>
+                    <td>${row.Main_Driver || '-'}</td>
+                    <td>${row.Plate_Number || '-'}</td>
+                    <td>${row.Payment_Status || '-'}</td>
+                    <td>${row.Notes || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // إعادة تعيين الفلاتر
+        function resetFilters() {
+            document.getElementById('filterDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('filterTransportCompany').value = '';
+            document.getElementById('filterAgent').value = '';
+            document.getElementById('dispatchTableBody').innerHTML = '<tr><td colspan="14" class="no-data">يرجى تحميل التقرير.</td></tr>';
+            currentReportData = [];
+            showStatus('تمت إعادة تعيين الفلاتر.');
+        }
+
+        // دالة التصدير (مبدئيًا ترسل البيانات إلى دالة الخادم)
+        function exportReport(type) {
+            if (!currentReportData || currentReportData.length === 0) {
+                showStatus('لا توجد بيانات لتصديرها.', 'error');
+                return;
+            }
+            showStatus(`جاري تجهيز ملف ${type.toUpperCase()} ...`, 'info');
+
+            google.script.run
+                .withSuccessHandler(function(url) {
+                    if (url) {
+                        window.open(url, '_blank');
+                        showStatus(`تم إنشاء ملف ${type.toUpperCase()} بنجاح.`, 'success');
+                    } else {
+                        showStatus(`فشل إنشاء ملف ${type.toUpperCase()}.`, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error("فشل التصدير:",
