@@ -3908,11 +3908,12 @@ function loadMainOperationsData(startDateString, endDateString) {
  * تُستخدم بدلًا من <?!= ... ?> لتجنب أخطاء التحميل
  */
 function getSecurityContext() {
-  if (!Session.getActiveUser().getEmail().includes('@skytouch.com')) {
+  var allowedDomain = PropertiesService.getScriptProperties().getProperty('ALLOWED_EMAIL_DOMAIN') || '@skytouch.com';
+  if (!String(Session.getActiveUser().getEmail() || '').toLowerCase().endsWith(allowedDomain.toLowerCase())) {
   return { authToken: 'blocked', webAppUrl: '' };
   }
   return {
-    authToken: getCurrentAuthToken(), // دالة موجودة لديك
+    authToken: 'menu_session',
     webAppUrl: ScriptApp.getService().getUrl()
   };
 }
