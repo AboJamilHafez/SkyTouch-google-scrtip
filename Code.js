@@ -24,10 +24,17 @@ function _requireOwner_() {
 
 function _requireAdminOrOwner_(token) {
   if (_isOwnerUser_()) return;
-  var v = null;
-  try { v = Auth_verifyToken(String(token || '')); } catch (e) {}
-  var role = (v && v.status === 'ok') ? String(v.role || '').trim().toLowerCase() : '';
-  if (role === 'admin' || role === 'super_admin') return;
+  var email = '';
+  try {
+    var v = Auth_verifyToken(String(token || ''));
+    if (v && v.status === 'ok') email = v.email;
+  } catch (e) {}
+  if (!email) {
+    try { email = String(Session.getActiveUser().getEmail() || ''); } catch (e) {}
+  }
+  var user = email ? Auth_findUserByEmail(email) : null;
+  var role = user ? String(user.role || '').trim().toLowerCase() : '';
+  if (user && user.status !== 'blocked' && (role === 'admin' || role === 'super_admin')) return;
   throw new Error('⛔ غير مصرح: يلزم تسجيل الدخول بصلاحية مدير');
 }
 function checkLoginPin(pin) {
