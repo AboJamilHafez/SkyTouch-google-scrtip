@@ -1775,6 +1775,7 @@ function cc_checkRequestsSheet() {
  * ✅ إعادة seed البيانات التجريبية قسرياً (تحذف القديم أولاً)
  */
 function cc_forceReseed() {
+  _requireOwner_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var reqSheet = ss.getSheetByName('Approval_Requests');
   var notifSheet = ss.getSheetByName('Notif_Queue');
@@ -3515,7 +3516,7 @@ function cc_addVoiceNote(p) { return cc_addVoiceNote_(p); }
 // ═══════════════════════════════════════════════════════════════════
 // 📥 doPost — يستقبل تسجيل صوتي من Netlify
 // ═══════════════════════════════════════════════════════════════════
-function doPost(e) {
+function _ccHandleAudioPost_(e) {
   try {
     // CORS headers
     var output = ContentService.createTextOutput();
@@ -4579,6 +4580,7 @@ function cc_cancelMyRequest(payload) {
 }
 /** تنظيف: يحذف طلبات الاختبار المعلقة من test@skytouch.com فقط */
 function cc_cleanupTestRequests() {
+  _requireOwner_();
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Approval_Requests');
   if (!sheet) { Logger.log('❌ لا ورقة'); return { deleted: 0 }; }
   var data = sheet.getDataRange().getValues();
@@ -5136,6 +5138,7 @@ function __test_step3() {
 }
 
 function __fix_old_dates_in_requests() {
+  _requireOwner_();
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Approval_Requests');
   var data = sh.getDataRange().getValues();
   var cm = {};

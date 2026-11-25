@@ -9140,7 +9140,7 @@ textarea:focus-visible, .btn:focus-visible, [tabindex]:focus-visible {
         .withFailureHandler(function(err) {
           showStatus('❌ فشل التسجيل: ' + err, 'error');
         })
-        .registerNewUser({ email: email, pass: pass, role: role });
+        .registerNewUser({ email: email, pass: pass, role: role, token: '<?= authToken ?>' });
     }
 
     // =========================================================
@@ -20332,7 +20332,7 @@ function submitNewUser() {
       btn.innerHTML = orig;
       showStatus('❌ ' + err, 'error');
     })
-    .registerUserV2(payload);
+    .registerUserV2(Object.assign({}, payload, { token: '<?= authToken ?>' }));
 }
 
 function closeAddUserModal() {

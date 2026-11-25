@@ -5,6 +5,7 @@
  */
 
 function cc_setupAllSheets() {
+  _requireOwner_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
 
   // ═══════════════════════════════════════════════════════════
@@ -192,6 +193,7 @@ function cc_seedDemoData_(reqSheet, notifSheet) {
  * (اختياري) حذف كل بيانات مركز القيادة لإعادة seed نظيف
  */
 function cc_resetDemoData() {
+  _requireOwner_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ['Approval_Requests', 'Notif_Queue'].forEach(function(name) {
     var sh = ss.getSheetByName(name);

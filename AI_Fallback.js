@@ -123,6 +123,7 @@ function aiFormatMessage_(template, vars) {
  *     — نتحقق منه ولا نُعيد تعيينه إلا إذا مررته صراحةً
  */
 function aiSetupKeys(keys) {
+  _requireOwner_();
   keys = keys || {};
   var props = PropertiesService.getScriptProperties();
   var saved = [];
@@ -331,13 +332,13 @@ function aiSetKeysManually() {
   // مثال: props.setProperty('GROQ_API_KEY', 'gsk_abc123...');
   
   //🔹 مفتاح Groq (Groq API Key)
-  // props.setProperty('GROQ_API_KEY', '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');
+  // props.setProperty('GROQ_API_KEY', 'gsk_YOUR_GROQ_KEY');
   
   //🔹 مفتاح OpenRouter (مفتاح OpenRouter)
- // props.setProperty('OPENROUTER_API_KEY', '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');
+ // props.setProperty('OPENROUTER_API_KEY', 'sk-or-v1-YOUR_OPENROUTER_KEY');
   
   //🔹 مفتاح DeepSeek (مفتاح DeepSeek)
- // props.setProperty('DEEPSEEK_API_KEY', 'sk-5731b6cc5ef7419e8323eb1394e21236');
+ // props.setProperty('DEEPSEEK_API_KEY', 'sk-YOUR_DEEPSEEK_KEY');
   
   // ✅ (Gemini موجود مسبقاً، لا تلمسه)
   
@@ -1612,6 +1613,7 @@ function aiShowRecentHealthLog_(limit) {
  * @returns {Object} - { status, message }
  */
 function aiRemoveKey(provider) {
+  _requireOwner_();
   provider = String(provider || '').toLowerCase().trim();
   
   var validProviders = ['gemini', 'groq', 'openrouter', 'deepseek'];

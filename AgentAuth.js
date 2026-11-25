@@ -1057,6 +1057,7 @@ function testMagicLinkFull() {
  * شغّل هذه الدالة مرة واحدة من محرر Apps Script
  */
 function setupDemoAccounts() {
+  _requireOwner_();
   var DEMO_PASSWORD = 'SkyTouch@2026';
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Users');
