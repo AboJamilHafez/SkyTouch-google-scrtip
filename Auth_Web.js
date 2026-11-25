@@ -20,6 +20,7 @@ function Auth_sha256Hex(text) {
  * After creation, comment out or delete/secure this function.
  */
 function Auth_createAdminUser(email, password) {
+  _requireOwner_();
   const ss = SpreadsheetApp.getActive();
   let sheet = ss.getSheetByName(AUTH_USERS_SHEET);
   if (!sheet) sheet = ss.insertSheet(AUTH_USERS_SHEET);
@@ -263,9 +264,11 @@ function Auth_testConnection() {
  * دالة مؤقتة لإنشاء مستخدم المدير ببيانات حقيقية
  */
 function runCreateAdmin() {
+  _requireOwner_();
   // 💡 استبدل البيانات أدناه ببياناتك التي تريدها للدخول
   const email = "abojamilomra@gmail.com"; 
-  const password = "Qwer4321"; 
+  const password = PropertiesService.getScriptProperties().getProperty("INITIAL_ADMIN_PASSWORD");
+  if (!password) throw new Error("أضف INITIAL_ADMIN_PASSWORD في Script Properties أولاً"); 
 
   Auth_createAdminUser(email, password);
   console.log("✅ تم إنشاء حساب المدير بنجاح: " + email);
@@ -275,6 +278,7 @@ function runCreateAdmin() {
  */
 function registerNewUser(data) {
   try {
+    _requireAdminOrOwner_(data && data.token);
     const email = String(data.email || "").toLowerCase().trim();
     const pass = String(data.pass || "");
     const role = String(data.role || "editor");
@@ -408,6 +412,7 @@ function Auth_consumeMagicLink(payload) {
   }
 }
 function diagMainLoginFixed() {
+  _requireOwner_();
   var EMAIL = 'abojamilomra@gmail.com';
   var PASSWORD = 'Qwer4321';
   

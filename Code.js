@@ -10,6 +10,33 @@ const CONFIG = {
   OWNER_EMAILS: "Jaleeel02@gmail.com,abojamilomra@gmail.com,jaleeel02@hotmail.com,jaleeel022@gmail.com",
   LOGIN_PIN: "1001"
 };
+
+function _isOwnerUser_() {
+  var email = '';
+  try { email = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase(); } catch (e) {}
+  if (!email) return false;
+  return String(CONFIG.OWNER_EMAILS).toLowerCase().split(',').map(function (x) { return x.trim(); }).indexOf(email) !== -1;
+}
+
+function _requireOwner_() {
+  if (!_isOwnerUser_()) throw new Error('⛔ غير مصرح: هذه الدالة لمالك المشروع فقط');
+}
+
+function _requireAdminOrOwner_(token) {
+  if (_isOwnerUser_()) return;
+  var email = '';
+  try {
+    var v = Auth_verifyToken(String(token || ''));
+    if (v && v.status === 'ok') email = v.email;
+  } catch (e) {}
+  if (!email) {
+    try { email = String(Session.getActiveUser().getEmail() || ''); } catch (e) {}
+  }
+  var user = email ? Auth_findUserByEmail(email) : null;
+  var role = user ? String(user.role || '').trim().toLowerCase() : '';
+  if (user && user.status !== 'blocked' && (role === 'admin' || role === 'super_admin')) return;
+  throw new Error('⛔ غير مصرح: يلزم تسجيل الدخول بصلاحية مدير');
+}
 function checkLoginPin(pin) {
   const correctPin = CONFIG.LOGIN_PIN;
   
@@ -1952,6 +1979,7 @@ function refreshDropdownLinks() {
    Unlock protections (delegates to library)
    ============================ */
 function unlockAllProtectedRanges() {
+  _requireOwner_();
   try {
     if (typeof UmrahOpsCore !== 'undefined' && UmrahOpsCore.unlockAllProtectedRanges_Core) {
       UmrahOpsCore.unlockAllProtectedRanges_Core();
@@ -6591,6 +6619,7 @@ function translateBatch(items, type, lang) {
  * ================================================================
  */
 function migrateAllMovementKeysToShortFormat() {
+  _requireOwner_();
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
 
@@ -7122,6 +7151,7 @@ function setupEditPinV6_() {
  * ✏️ عدّل الرقم في السطر التالي ثم شغّل هذه الدالة
  */
 function setupEditPinV6_Runner() {
+  _requireOwner_();
   var NEW_PIN = '7788'; // ✏️ غيّر الرقم هنا
   
   var result = setupEditPinV6_(NEW_PIN);
@@ -7135,6 +7165,7 @@ function setupEditPinV6_Runner() {
  * ✅ عرض PIN الحالي (للتأكد فقط — لا يُنصح بمشاركته)
  */
 function showCurrentEditPin() {
+  _requireOwner_();
   var pin = PropertiesService.getScriptProperties()
     .getProperty('EDIT_PIN_V6');
   
@@ -7552,6 +7583,7 @@ function showDriverMergeV2() {
 function registerUserV2(payload) {
   try {
     payload = payload || {};
+    try { _requireAdminOrOwner_(payload.token); } catch (authErr) { return { status: 'error', message: authErr.message }; }
     var email = String(payload.email || '').trim().toLowerCase();
     var password = String(payload.password || '');
     var role = String(payload.role || 'agent').toLowerCase();
@@ -7698,6 +7730,7 @@ function ensureMandoubForColumn() {
   return { ok: true, existed: false };
 }
 function diagAgentLogin() {
+  _requireOwner_();
   // ⚠️ استبدل هذين السطرين ببيانات الوكيل الفعلية
   var EMAIL = 'majedikafela@gmail.com';
   var PASSWORD = 'LJTYcH7Ux3kx';
@@ -7762,6 +7795,7 @@ function diagAgentLogin() {
   Logger.log('═══════════════════════════════════════');
 }
 function runFixAgentPassword() {
+  _requireOwner_();
   // ⚠️ استبدل القيم أدناه
   var email = 'majedikafela@gmail.com';
   var newPassword = 'LJTYcH7Ux3kx';
@@ -7771,6 +7805,7 @@ function runFixAgentPassword() {
   Logger.log('📊 Result: ' + JSON.stringify(result));
 }
 function diagMainLogin() {
+  _requireOwner_();
   var EMAIL = 'abojamilomra@gmail.com'; // ← غيّر للبريد الفعلي
   var PASSWORD = 'Yanpet12'; // ← غيّر
   
@@ -8624,6 +8659,7 @@ function translateTextsBatch(texts, targetLang) {
 
 /** تصفير كل ذاكرة الترجمة (للتشخيص) */
 function resetTranslationMemoryV3() {
+  _requireOwner_();
   var props = PropertiesService.getScriptProperties();
   ['en', 'bn', 'ur'].forEach(function(lang) {
     props.deleteProperty('SK_TRANS_MEMORY_V3_' + lang);

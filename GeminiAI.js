@@ -1548,6 +1548,7 @@ function checkMemory() {
 }
 // في محرر Apps Script — لتصفير الذاكرة (اختبار)
 function resetMemory() {
+  _requireOwner_();
   PropertiesService.getScriptProperties().deleteProperty('SK_INSIGHTS_MEMORY_V1');
   Logger.log('✅ Memory reset');
 }

@@ -8,6 +8,7 @@
  */
 
 function rebuildCycleData() {
+  _requireOwner_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   
   // =====================================================

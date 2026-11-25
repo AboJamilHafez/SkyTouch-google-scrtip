@@ -695,6 +695,7 @@ function getArchivedOperations(filters) {
 // 🔧 ترحيل بنية Archive_Operations لتطابق Main_Operations (يُشغَّل مرة واحدة)
 // ============================================================
 function migrateArchiveToFullStructure() {
+  _requireOwner_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var main = ss.getSheetByName('Main_Operations');
   var arch = ss.getSheetByName('Archive_Operations');

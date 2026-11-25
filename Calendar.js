@@ -913,6 +913,7 @@ function testCalendarCleanup() {
 // ⚠️ استخدمها مرة واحدة فقط
 // ============================================================
 function calWipeAllEvents() {
+  _requireOwner_();
   Logger.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   Logger.log('🧹 [Wipe] بدء الحذف الشامل...');
   
@@ -981,6 +982,7 @@ function calWipeAllEvents() {
 // ✏️ عدّل قائمة التشغيلات في الأسفل
 // ============================================================
 function calDeleteSpecificOperations() {
+  _requireOwner_();
   // ✏️ ضع هنا أرقام التشغيلات التي تريد حذف أحداثها
   var targetOps = ['R4', 'B340', 'B341'];
   

@@ -3547,6 +3547,7 @@ function formatDurationAr_(minutes) {
  * يتم تشغيلها يدوياً من المحرر مرة واحدة فقط.
  */
 function normalizeExistingOperationNumbers() {
+  _requireOwner_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheetNames = ['Main_Operations', 'Archive_Operations'];
   var updatedCount = 0;
@@ -3608,6 +3609,7 @@ function normalizeExistingOperationNumbers() {
  * وتعطيها أرقاماً فريدة جديدة بناءً على أعلى رقم فعلي في الورقتين.
  */
 function fixDuplicateMovementKeys() {
+  _requireOwner_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheetNames = ['Main_Operations', 'Archive_Operations'];
   var seenKeys = {};
