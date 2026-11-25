@@ -12831,6 +12831,16 @@ function generateTransportCard(groupNumber) {
 
   // ✅ فتح نافذة الطباعة فوراً (خارج أي async)
   var printWindow = window.open('', '_blank');
+  var _PT_ALL = {
+    ar: { loading: 'جاري إعداد البطاقة...', wait: 'الرجاء الانتظار', error: 'خطأ', timeout: 'انتهت المهلة', timeoutMsg: 'لم يستجب الخادم خلال 15 ثانية. الرجاء المحاولة مرة أخرى أو التأكد من اتصال الإنترنت.', noData: 'لا توجد بيانات', noDataMsg: 'لم يتم العثور على رحلات لهذه المجموعة: ', buildErr: 'خطأ في بناء البطاقة', connErr: 'خطأ في الاتصال', close: 'إغلاق' },
+    en: { loading: 'Preparing card...', wait: 'Please wait', error: 'Error', timeout: 'Timed out', timeoutMsg: 'The server did not respond within 15 seconds. Please try again or check your internet connection.', noData: 'No data', noDataMsg: 'No trips found for this group: ', buildErr: 'Failed to build the card', connErr: 'Connection error', close: 'Close' },
+    bn: { loading: 'কার্ড প্রস্তুত করা হচ্ছে...', wait: 'অনুগ্রহ করে অপেক্ষা করুন', error: 'ত্রুটি', timeout: 'সময় শেষ', timeoutMsg: 'সার্ভার ১৫ সেকেন্ডের মধ্যে সাড়া দেয়নি। আবার চেষ্টা করুন বা ইন্টারনেট সংযোগ পরীক্ষা করুন।', noData: 'কোনো তথ্য নেই', noDataMsg: 'এই গ্রুপের কোনো ট্রিপ পাওয়া যায়নি: ', buildErr: 'কার্ড তৈরি করতে ব্যর্থ', connErr: 'সংযোগ ত্রুটি', close: 'বন্ধ করুন' },
+    ur: { loading: 'کارڈ تیار کیا جا رہا ہے...', wait: 'براہ کرم انتظار کریں', error: 'خرابی', timeout: 'وقت ختم ہو گیا', timeoutMsg: 'سرور نے 15 سیکنڈ میں جواب نہیں دیا۔ دوبارہ کوشش کریں یا انٹرنیٹ کنکشن چیک کریں۔', noData: 'کوئی ڈیٹا نہیں', noDataMsg: 'اس گروپ کے لیے کوئی سفر نہیں ملا: ', buildErr: 'کارڈ بنانے میں خرابی', connErr: 'کنکشن کی خرابی', close: 'بند کریں' }
+  };
+  var _pLang = String(window.SK_LANG || 'ar').toLowerCase();
+  if (!_PT_ALL[_pLang]) _pLang = 'ar';
+  var _PT = _PT_ALL[_pLang];
+  var _pDir = (_pLang === 'ar' || _pLang === 'ur') ? 'rtl' : 'ltr';
   if (!printWindow) {
     if (window.showStatus) showStatus('❌ اسمح بالنوافذ المنبثقة لطباعة البطاقة.', 'error');
     return;
@@ -12839,7 +12849,7 @@ function generateTransportCard(groupNumber) {
   // ✅ عرض مؤشر تحميل — مع document.close() فوري
   try {
     printWindow.document.open();
-    printWindow.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>جاري إعداد البطاقة...</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f8fafc;}div{text-align:center;color:#005f73;font-size:20px;font-weight:700;}div small{display:block;font-size:12px;color:#94a3b8;font-weight:600;margin-top:8px;}</style></head><body><div>⏳ جاري إعداد البطاقة...<small>الرجاء الانتظار</small></div></body></html>');
+    printWindow.document.write('<!DOCTYPE html><html dir="' + _pDir + '" lang="' + _pLang + '"><head><meta charset="UTF-8"><title>' + _PT.loading + '</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f8fafc;}div{text-align:center;color:#005f73;font-size:20px;font-weight:700;}div small{display:block;font-size:12px;color:#94a3b8;font-weight:600;margin-top:8px;}</style></head><body><div>⏳ ' + _PT.loading + '<small>' + _PT.wait + '</small></div></body></html>');
     printWindow.document.close();  // ← ← ← هذا السطر الحاسم
   } catch(e) {
     console.error('[print] loading indicator failed:', e);
@@ -12852,7 +12862,7 @@ function generateTransportCard(groupNumber) {
     responded = true;
     try {
       printWindow.document.open();
-      printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>خطأ</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef2f2;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#dc2626;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;}button{padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}</style></head><body><div><h2>⏱️ انتهت المهلة</h2><p>لم يستجب الخادم خلال 15 ثانية. الرجاء المحاولة مرة أخرى أو التأكد من اتصال الإنترنت.</p><button onclick="window.close()">إغلاق</button></div></body></html>');
+      printWindow.document.write('<!DOCTYPE html><html dir="' + _pDir + '" lang="' + _pLang + '"><head><meta charset="UTF-8"><title>' + _PT.error + '</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef2f2;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#dc2626;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;}button{padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}</style></head><body><div><h2>⏱️ ' + _PT.timeout + '</h2><p>' + _PT.timeoutMsg + '</p><button onclick="window.close()">' + _PT.close + '</button></div></body></html>');
       printWindow.document.close();
     } catch(e) {}
     if (window.showStatus) showStatus('⏱️ انتهت مهلة تحميل البيانات', 'error');
@@ -12870,7 +12880,7 @@ function generateTransportCard(groupNumber) {
       if (!movements || movements.length === 0) {
         try {
           printWindow.document.open();
-          printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>لا توجد بيانات</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef3c7;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#92400e;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;}button{padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}</style></head><body><div><h2>⚠️ لا توجد بيانات</h2><p>لم يتم العثور على رحلات لهذه المجموعة: ' + groupNumber + '</p><button onclick="window.close()">إغلاق</button></div></body></html>');
+          printWindow.document.write('<!DOCTYPE html><html dir="' + _pDir + '" lang="' + _pLang + '"><head><meta charset="UTF-8"><title>' + _PT.noData + '</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef3c7;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#92400e;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;}button{padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}</style></head><body><div><h2>⚠️ ' + _PT.noData + '</h2><p>' + _PT.noDataMsg + String(groupNumber).replace(/</g,'&lt;') + '</p><button onclick="window.close()">' + _PT.close + '</button></div></body></html>');
           printWindow.document.close();
         } catch(e) {}
         if (window.showStatus) showStatus('❌ لا توجد بيانات لهذه المجموعة.', 'error');
@@ -12887,7 +12897,7 @@ function generateTransportCard(groupNumber) {
         console.error('[print] build failed:', e);
         try {
           printWindow.document.open();
-          printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>خطأ</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef2f2;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#dc2626;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;direction:ltr;font-family:monospace;font-size:12px;}</style></head><body><div><h2>❌ خطأ في بناء البطاقة</h2><p>' + String(e.message || e).replace(/</g,'&lt;') + '</p><button onclick="window.close()" style="padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">إغلاق</button></div></body></html>');
+          printWindow.document.write('<!DOCTYPE html><html dir="' + _pDir + '" lang="' + _pLang + '"><head><meta charset="UTF-8"><title>' + _PT.error + '</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef2f2;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#dc2626;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;direction:ltr;font-family:monospace;font-size:12px;}</style></head><body><div><h2>❌ ' + _PT.buildErr + '</h2><p>' + String(e.message || e).replace(/</g,'&lt;') + '</p><button onclick="window.close()" style="padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">' + _PT.close + '</button></div></body></html>');
           printWindow.document.close();
         } catch(e2) {}
         if (window.showStatus) showStatus('❌ خطأ في بناء البطاقة: ' + e.message, 'error');
@@ -12900,7 +12910,7 @@ function generateTransportCard(groupNumber) {
       console.error('[print] server error:', err);
       try {
         printWindow.document.open();
-        printWindow.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>خطأ</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef2f2;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#dc2626;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;direction:ltr;font-family:monospace;font-size:12px;}</style></head><body><div><h2>❌ خطأ في الاتصال</h2><p>' + String(err).replace(/</g,'&lt;') + '</p><button onclick="window.close()" style="padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">إغلاق</button></div></body></html>');
+        printWindow.document.write('<!DOCTYPE html><html dir="' + _pDir + '" lang="' + _pLang + '"><head><meta charset="UTF-8"><title>' + _PT.error + '</title><style>body{font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fef2f2;}div{text-align:center;padding:30px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:500px;}h2{color:#dc2626;margin:0 0 12px;}p{color:#64748b;line-height:1.6;margin:0 0 16px;direction:ltr;font-family:monospace;font-size:12px;}</style></head><body><div><h2>❌ ' + _PT.connErr + '</h2><p>' + String(err).replace(/</g,'&lt;') + '</p><button onclick="window.close()" style="padding:10px 24px;background:#0A6E8A;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">' + _PT.close + '</button></div></body></html>');
         printWindow.document.close();
       } catch(e) {}
       if (window.showStatus) showStatus('❌ خطأ: ' + err, 'error');
@@ -27803,8 +27813,8 @@ window.SK_LISTS = SK_LISTS;
       attributeFilter: ['style', 'class']
     });
 
-    // 2. Also check periodically as fallback (every 500ms)
-    setInterval(updateModalState, 500);
+    // 2. Also check periodically as fallback (every 2s, only while visible)
+    setInterval(function() { if (!document.hidden) updateModalState(); }, 2000);
 
     // 3. Initial check
     setTimeout(updateModalState, 100);
