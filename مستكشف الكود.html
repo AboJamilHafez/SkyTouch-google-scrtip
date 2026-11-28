@@ -1,0 +1,459 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مستكشف الكود</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js"></script>
+<style>
+/* التخطيط: لوحة بحث ثم عارض كود ثم حزمة للإرسال، لأن الخطوات متتابعة: حمّل، ابحث، اختر، انسخ */
+:root{
+  --bg:#f3f6f8; --panel:#ffffff; --ink:#10252f; --muted:#587080; --line:#d6e0e6;
+  --accent:#0a7e8c; --accent-ink:#ffffff; --ok:#0b7a4b; --ok-bg:#e3f4ec; --warn:#8a5a00; --warn-bg:#fdf1d6; --bad:#a32424;
+  --code:#0d2530; --code-ink:#d8eef2; --code-mut:#6f8d99; --hit:#5a4a00; --hit-bg:#ffe58a;
+  --font:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b171d; --panel:#122229; --ink:#e4f0f4; --muted:#8fa8b4; --line:#243a44; --accent:#35b6c6; --accent-ink:#06232a;
+  --ok:#5fd29b; --ok-bg:#0f2e22; --warn:#f0c15a; --warn-bg:#33270b; --bad:#ff8c8c; --code:#08121a; --code-ink:#cfe6ec; --code-mut:#5f7f8b; --hit:#fff0b0; --hit-bg:#6b5600; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0b171d; --panel:#122229; --ink:#e4f0f4; --muted:#8fa8b4; --line:#243a44; --accent:#35b6c6; --accent-ink:#06232a;
+  --ok:#5fd29b; --ok-bg:#0f2e22; --warn:#f0c15a; --warn-bg:#33270b; --bad:#ff8c8c; --code:#08121a; --code-ink:#cfe6ec; --code-mut:#5f7f8b; --hit:#fff0b0; --hit-bg:#6b5600; color-scheme:dark;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.7;
+  padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+.wrap{max-width:980px;margin-inline:auto;display:flex;flex-direction:column;gap:16px;min-width:0}
+h1{font-size:26px;font-weight:800;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:4px 0 0}
+.lock{display:inline-block;margin-top:8px;font-size:13px;color:var(--ok);background:var(--ok-bg);padding:2px 12px;border-radius:999px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.step h2{font-size:17px;margin:0;display:flex;gap:10px;align-items:center}
+.num{background:var(--accent);color:var(--accent-ink);width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],select,textarea{font:14px var(--font);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0}
+input.ltr,textarea.ltr{font-family:var(--mono);direction:ltr;text-align:left}
+textarea.ltr{width:100%;min-height:90px;resize:vertical;background:var(--code);color:var(--code-ink);font-size:12px}
+button,.filebtn{font:700 14px var(--font);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.alt,.filebtn{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+button.sm{padding:4px 10px;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:is(button,.filebtn,input,select,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.status{color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;display:flex;gap:8px;align-items:center;font-size:13px}
+.chip bdi{font-family:var(--mono)}
+.chip button{background:transparent;color:var(--muted);padding:0 6px;font-size:16px;line-height:1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.list{border:1px solid var(--line);border-radius:8px;max-height:300px;overflow:auto}
+.item{display:flex;gap:10px;align-items:baseline;padding:7px 12px;border-bottom:1px solid var(--line);cursor:pointer;flex-wrap:wrap}
+.item:last-child{border-bottom:0}
+.item:hover,.item[aria-selected=true]{background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.item b{font-family:var(--mono);direction:ltr;overflow-wrap:anywhere}
+.item small{color:var(--muted)}
+.tag{font-size:12px;border-radius:999px;padding:0 8px;background:var(--warn-bg);color:var(--warn)}
+.snip{font-family:var(--mono);direction:ltr;font-size:12.5px;overflow-wrap:anywhere;flex:1 1 100%}
+mark{background:var(--hit-bg);color:var(--hit);border-radius:2px}
+.view{background:var(--code);color:var(--code-ink);border-radius:8px;overflow:auto;max-height:480px;direction:ltr;text-align:left}
+.view pre{margin:0;padding:10px 0;font:12.5px/1.55 var(--mono);min-width:max-content}
+.view .l{display:block;padding:0 12px 0 0;white-space:pre}
+.view .l i{display:inline-block;width:56px;padding-right:12px;text-align:right;color:var(--code-mut);font-style:normal;user-select:none}
+.view .l.hl{background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:13px}
+.rel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rel button{font-family:var(--mono);direction:ltr}
+.basket .item{cursor:default}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.tok{font-weight:700;color:var(--ok)}
+.tok.big{color:var(--warn)}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <h1>مستكشف الكود</h1>
+    <p class="lead">حمّل ملفاتك هنا، وابحث عن دالة أو نص أو أسطر، وانسخ الجزء المطلوب فقط لتلصقه في المحادثة بدل رفع الملف كاملاً.</p>
+    <span class="lock">🔒 الملفات تُعالَج داخل متصفحك فقط ولا تُرسل إلى أي مكان</span>
+  </header>
+
+  <section class="step">
+    <h2><span class="num">1</span> حمّل الملفات</h2>
+    <div class="row">
+      <label class="filebtn">اختيار ملفات من جهازك<input type="file" id="files" multiple accept=".html,.htm,.gs,.js,.txt"></label>
+      <label class="row" style="gap:8px">نوع الملفات
+        <select id="mode"><option value="auto">تلقائي</option><option value="html">HTML</option><option value="js">Code.gs / JS</option></select></label>
+      <span class="status" id="loadInfo"></span>
+    </div>
+    <details>
+      <summary style="cursor:pointer;color:var(--accent);font-weight:700">أو الصق الملف نصاً</summary>
+      <div class="row" style="margin-top:8px"><input type="text" id="pName" class="ltr" placeholder="اسم الملف مثل Code.gs" style="flex:1;min-width:160px"><button class="alt" id="pAdd">أضف</button></div>
+      <textarea id="pText" class="ltr" spellcheck="false" placeholder="الصق نص الملف هنا" style="margin-top:8px"></textarea>
+    </details>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="step" id="searchBox" hidden>
+    <h2><span class="num">2</span> ابحث</h2>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-t="fn" aria-selected="true">دالة</button>
+      <button class="tab" role="tab" data-t="txt" aria-selected="false">نص</button>
+      <button class="tab" role="tab" data-t="ln" aria-selected="false">أسطر</button>
+      <button class="tab" role="tab" data-t="map" aria-selected="false">خريطة الملف</button>
+    </div>
+    <div id="p-fn">
+      <div class="row"><input type="text" id="qFn" class="ltr" placeholder="اسم الدالة أو جزء منه، مثل _pcPump" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px">
+        <label class="row" style="gap:6px"><input type="checkbox" id="fnOnlyTop"> الأسماء الكاملة المطابقة فقط</label></div>
+    </div>
+    <div id="p-txt" hidden>
+      <div class="row"><input type="text" id="qTxt" class="ltr" placeholder="نص للبحث عنه في كل الملفات" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px">
+        <label class="row" style="gap:6px"><input type="checkbox" id="txtCase"> مطابقة حالة الأحرف</label>
+        <label class="row" style="gap:6px"><input type="checkbox" id="txtRe"> تعبير نمطي</label></div>
+    </div>
+    <div id="p-ln" hidden>
+      <div class="row"><select id="lnFile"></select>
+        <label class="row" style="gap:6px">من سطر <input type="number" id="lnA" min="1" value="1" style="width:100px"></label>
+        <label class="row" style="gap:6px">إلى سطر <input type="number" id="lnB" min="1" value="80" style="width:100px"></label>
+        <button id="lnGo">اعرض</button></div>
+    </div>
+    <div id="p-map" hidden>
+      <div class="row"><select id="mapFile"></select>
+        <label class="row" style="gap:6px">الحد الأدنى لطول الدالة <input type="number" id="mapMin" min="0" value="0" style="width:80px"> سطر</label>
+        <label class="row" style="gap:6px"><input type="checkbox" id="mapNested" checked> مع الدوال الداخلية</label>
+        <button id="mapGo">ابنِ الخريطة</button></div>
+      <p class="hint">الخريطة قائمة مختصرة بأسماء الدوال وأسطرها، وهي أرخص ما تُرسله لي ليتعرّف على ملف كبير.</p>
+    </div>
+    <div class="status" id="resInfo"></div>
+    <div class="list" id="results" hidden></div>
+  </section>
+
+  <section class="step" id="viewBox" hidden>
+    <h2><span class="num">3</span> الكود المحدد</h2>
+    <div class="meta" id="vMeta"></div>
+    <div class="rel" id="vRel"></div>
+    <div class="row">
+      <label class="row" style="gap:6px">سطور إضافية قبله <input type="number" id="ctxB" min="0" value="0" style="width:70px"></label>
+      <label class="row" style="gap:6px">وبعده <input type="number" id="ctxA" min="0" value="0" style="width:70px"></label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="optNum"> أرقام الأسطر في النسخ</label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="optRel" checked> قائمة المستدعين والمستدعَين</label>
+    </div>
+    <div class="view" id="vCode" tabindex="0" aria-label="عرض الكود"></div>
+    <div class="row"><button id="vCopy">نسخ هذا الجزء</button><button class="alt" id="vAdd">أضِف إلى الحزمة</button><span class="status" id="vInfo"></span></div>
+  </section>
+
+  <section class="step basket" id="bkBox" hidden>
+    <h2><span class="num">4</span> الحزمة</h2>
+    <p class="hint">اجمع عدة أجزاء ثم انسخها دفعة واحدة. كلما صغُرت الحزمة قلّ استهلاك رصيدك.</p>
+    <div class="list" id="bkList"></div>
+    <div class="row"><button id="bkCopy">نسخ الحزمة كلها</button><button class="alt" id="bkClear">تفريغ</button><span class="status" id="bkInfo"></span></div>
+  </section>
+</div>
+
+<script>
+/* ===== فهرسة الملفات (تعمل في المتصفح وفي node للاختبار) ===== */
+function nvScripts(text, mode) {
+  var m = mode;
+  if (m === 'auto') m = /^\s*</.test(String(text).replace(/^﻿/, '')) ? 'html' : 'js';
+  if (m === 'js') return [{ start: 0, code: text }];
+  var out = [], re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi, mm;
+  while ((mm = re.exec(text))) {
+    var attrs = mm[1] || '';
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    var tm = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i);
+    if (tm && !/javascript|ecmascript|module/i.test(tm[1])) continue;
+    out.push({ start: mm.index + (mm[0].length - 9 - mm[2].length), code: mm[2] });
+  }
+  return out;
+}
+function nvMask(code) {
+  return code.replace(/<\?[\s\S]*?\?>/g, function (s) {
+    var fill = s.replace(/[^\n]/g, ' ');
+    return /^<\?\s*!?=/.test(s) ? ('0' + fill.slice(1)) : fill;
+  });
+}
+function nvLineStarts(text) { var a = [0], i = -1; while ((i = text.indexOf('\n', i + 1)) !== -1) a.push(i + 1); return a; }
+function nvLineAt(starts, pos) { var lo = 0, hi = starts.length - 1; while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; } return lo + 1; }
+
+// مطابقة أقواس تقريبية عند فشل المحلل
+function nvApproxEnd(code, from) {
+  var i = code.indexOf('{', from), depth = 0, q = null, n = code.length;
+  if (i < 0) return -1;
+  for (; i < n; i++) {
+    var c = code[i];
+    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+    if (c === '/' && code[i + 1] === '/') { var e = code.indexOf('\n', i); i = e < 0 ? n : e; continue; }
+    if (c === '/' && code[i + 1] === '*') { var e2 = code.indexOf('*/', i + 2); i = e2 < 0 ? n : e2 + 1; continue; }
+    if (c === '"' || c === "'" || c === '`') { q = c; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (!depth) return i + 1; }
+  }
+  return -1;
+}
+
+function nvIndex(name, rawText, mode) {
+  var text = rawText.replace(/\r\n/g, '\n'), starts = nvLineStarts(text), scripts = nvScripts(text, mode), funcs = [], bad = 0;
+  var add = function (o) { o.id = funcs.length; funcs.push(o); return o; };
+  scripts.forEach(function (sc) {
+    var masked = nvMask(sc.code), ast = null;
+    try { ast = acorn.parse(masked, { ecmaVersion: 'latest', sourceType: 'script', allowReturnOutsideFunction: true }); } catch (e) { ast = null; }
+    if (ast) {
+      var isFn = function (n) { return n && (n.type === 'FunctionExpression' || n.type === 'ArrowFunctionExpression'); };
+      (function walk(node, parent) {
+        if (!node || typeof node.type !== 'string') return;
+        var rec = null;
+        if (node.type === 'FunctionDeclaration' && node.id) rec = { name: node.id.name, kind: 'function', s: node.start, e: node.end };
+        else if (node.type === 'VariableDeclarator' && node.id && node.id.type === 'Identifier' && isFn(node.init)) rec = { name: node.id.name, kind: 'var', s: node.start, e: node.end };
+        else if (node.type === 'AssignmentExpression' && node.operator === '=' && isFn(node.right) && (node.left.type === 'Identifier' || node.left.type === 'MemberExpression'))
+          rec = { name: sc.code.slice(node.left.start, node.left.end).replace(/\s+/g, ''), kind: 'assign', s: node.start, e: node.end };
+        else if (node.type === 'Property' && isFn(node.value) && (node.key.type === 'Identifier' || node.key.type === 'Literal') && !node.computed)
+          rec = { name: node.key.name || String(node.key.value), kind: 'method', s: node.start, e: node.end };
+        else if (node.type === 'MethodDefinition' && node.key && node.key.type === 'Identifier')
+          rec = { name: node.key.name, kind: 'method', s: node.start, e: node.end };
+        var me = parent;
+        if (rec) {
+          rec.parent = parent ? parent.name : '';
+          rec.a = nvLineAt(starts, sc.start + rec.s); rec.b = nvLineAt(starts, sc.start + Math.max(rec.s, rec.e - 1));
+          rec.src = sc.code.slice(rec.s, rec.e); rec.approx = false;
+          me = add(rec);
+        }
+        for (var k in node) {
+          if (k === 'type' || k === 'start' || k === 'end') continue;
+          var v = node[k];
+          if (Array.isArray(v)) v.forEach(function (c) { if (c && typeof c.type === 'string') walk(c, me); });
+          else if (v && typeof v.type === 'string') walk(v, me);
+        }
+      })(ast, null);
+    } else {
+      bad++;
+      var re = /(^|[^\w$.])function\s+([\w$]+)\s*\(/g, m;
+      while ((m = re.exec(sc.code))) {
+        var s = m.index + m[1].length, e = nvApproxEnd(sc.code, s);
+        if (e < 0) continue;
+        add({ name: m[2], kind: 'function', s: s, e: e, parent: '', a: nvLineAt(starts, sc.start + s), b: nvLineAt(starts, sc.start + e - 1), src: sc.code.slice(s, e), approx: true });
+      }
+    }
+  });
+  // علاقات الاستدعاء (ذِكر أسماء الدوال المعروفة داخل جسم كل دالة)
+  var known = {}; funcs.forEach(function (f) { known[f.name] = true; });
+  funcs.forEach(function (f) {
+    var set = {}, re2 = /(^|[^\w$.])([A-Za-z_$][\w$]*)/g, mm;
+    while ((mm = re2.exec(f.src))) { var t = mm[2]; if (known[t] && t !== f.name) set[t] = true; }
+    f.calls = Object.keys(set);
+  });
+  var byName = {}; funcs.forEach(function (f) { (byName[f.name] = byName[f.name] || []).push(f); });
+  funcs.forEach(function (f) { f.dupN = byName[f.name].length; });
+  var calledBy = {};
+  funcs.forEach(function (f) { f.calls.forEach(function (c) { (calledBy[c] = calledBy[c] || {})[f.name] = true; }); });
+  funcs.forEach(function (f) { f.calledBy = Object.keys(calledBy[f.name] || {}).filter(function (n) { return n !== f.name; }); });
+  var lines = text.split('\n');
+  return { name: name, text: text, lines: lines, funcs: funcs, byName: byName, bad: bad, sections: scripts.length };
+}
+
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var files = [], current = null, basket = [], MAXRES = 300;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function nf(n) { return Number(n).toLocaleString('en-US'); }
+  function tokens(s) { return Math.ceil(s.length / 3); }
+  function tokEl(n) { var s = el('span', 'tok' + (n > 6000 ? ' big' : ''), '≈ ' + nf(n) + ' رمز'); return s; }
+
+  /* ---------- تحميل الملفات ---------- */
+  function addFile(name, text) {
+    files = files.filter(function (f) { return f.name !== name; });
+    var t0 = Date.now(), ix;
+    try { ix = nvIndex(name, text, $('mode').value); } catch (e) { $('loadInfo').textContent = 'تعذّرت فهرسة ' + name + ': ' + e.message; return; }
+    files.push(ix); refresh();
+    $('loadInfo').textContent = 'تمت فهرسة ' + name + ' في ' + (Date.now() - t0) + ' مللي ثانية.';
+  }
+  $('files').addEventListener('change', function () {
+    Array.prototype.forEach.call(this.files, function (f) {
+      var r = new FileReader(); r.onload = function () { addFile(f.name, String(r.result)); }; r.readAsText(f, 'utf-8');
+    });
+    this.value = '';
+  });
+  $('pAdd').addEventListener('click', function () {
+    var n = $('pName').value.trim() || 'ملف ملصوق', t = $('pText').value;
+    if (!t.trim()) { $('loadInfo').textContent = 'الصق نص الملف أولاً.'; return; }
+    addFile(n, t); $('pText').value = '';
+  });
+  function refresh() {
+    var ch = $('chips'); ch.textContent = '';
+    files.forEach(function (f, i) {
+      var c = el('span', 'chip'); var b = el('bdi', '', f.name); c.appendChild(b);
+      c.appendChild(el('span', 'status', nf(f.lines.length) + ' سطر · ' + nf(f.funcs.length) + ' دالة' + (f.bad ? ' · تحليل تقريبي' : '')));
+      var x = el('button', '', '×'); x.title = 'إزالة'; x.addEventListener('click', function () { files.splice(i, 1); refresh(); }); c.appendChild(x); ch.appendChild(c);
+    });
+    $('searchBox').hidden = !files.length;
+    ['lnFile', 'mapFile'].forEach(function (id) {
+      var s = $(id), v = s.value; s.textContent = '';
+      files.forEach(function (f, i) { var o = el('option', '', f.name); o.value = i; s.appendChild(o); });
+      if (v && files[v]) s.value = v;
+    });
+    runSearch();
+  }
+
+  /* ---------- التبويبات ---------- */
+  var tab = 'fn';
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    ['fn', 'txt', 'ln', 'map'].forEach(function (t) { $('p-' + t).hidden = t !== tab; });
+    runSearch();
+  });
+  function setResults(items, info) { $('resInfo').textContent = info || ''; var r = $('results'); r.textContent = ''; r.hidden = !items; if (items) items.forEach(function (n) { r.appendChild(n); }); }
+  function runSearch() { if (tab === 'fn') searchFn(); else if (tab === 'txt') searchTxt(); else setResults(null, ''); }
+
+  /* ---------- بحث الدوال ---------- */
+  function searchFn() {
+    var q = $('qFn').value.trim().toLowerCase(); if (!q) { setResults(null, files.length ? 'اكتب اسم دالة.' : ''); return; }
+    var exact = $('fnOnlyTop').checked, hits = [];
+    files.forEach(function (f, fi) { f.funcs.forEach(function (fn) {
+      var n = fn.name.toLowerCase(); if (exact ? n === q : n.indexOf(q) >= 0) hits.push({ fi: fi, fn: fn, sc: (n === q ? 0 : n.indexOf(q) === 0 ? 1 : 2) });
+    }); });
+    hits.sort(function (a, b) { return a.sc - b.sc || a.fn.name.localeCompare(b.fn.name) || a.fn.a - b.fn.a; });
+    var nodes = hits.slice(0, MAXRES).map(function (h) {
+      var it = el('div', 'item'); it.setAttribute('role', 'button'); it.tabIndex = 0;
+      it.appendChild(el('b', '', h.fn.name));
+      it.appendChild(el('small', '', files[h.fi].name + ' · الأسطر ' + h.fn.a + '–' + h.fn.b + ' (' + nf(h.fn.b - h.fn.a + 1) + ' سطر)'));
+      if (h.fn.parent) it.appendChild(el('small', '', 'داخل ' + h.fn.parent));
+      if (h.fn.dupN > 1) it.appendChild(el('span', 'tag', 'مكررة ×' + h.fn.dupN));
+      var pick = function () { openFn(h.fi, h.fn); }; it.addEventListener('click', pick); it.addEventListener('keydown', function (e) { if (e.key === 'Enter') pick(); });
+      return it;
+    });
+    setResults(nodes, hits.length ? (hits.length + ' نتيجة' + (hits.length > MAXRES ? ' (أول ' + MAXRES + ')' : '') + '. اضغط على واحدة لعرضها.') : 'لا نتائج.');
+  }
+  $('qFn').addEventListener('input', searchFn); $('fnOnlyTop').addEventListener('change', searchFn);
+
+  /* ---------- بحث النص ---------- */
+  function searchTxt() {
+    var q = $('qTxt').value; if (!q) { setResults(null, files.length ? 'اكتب نصاً للبحث.' : ''); return; }
+    var re, cs = $('txtCase').checked;
+    try { re = $('txtRe').checked ? new RegExp(q, cs ? 'g' : 'gi') : new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), cs ? 'g' : 'gi'); }
+    catch (e) { setResults(null, 'تعبير نمطي غير صحيح.'); return; }
+    var nodes = [], total = 0;
+    files.forEach(function (f, fi) {
+      for (var i = 0; i < f.lines.length; i++) {
+        re.lastIndex = 0; var m = re.exec(f.lines[i]); if (!m) continue; total++;
+        if (nodes.length >= MAXRES) continue;
+        var it = el('div', 'item'); it.setAttribute('role', 'button'); it.tabIndex = 0;
+        it.appendChild(el('small', '', f.name + ' · سطر ' + (i + 1)));
+        var sn = el('div', 'snip'), line = f.lines[i], st = Math.max(0, m.index - 50), seg = line.slice(st, m.index + m[0].length + 90);
+        sn.appendChild(document.createTextNode((st ? '…' : '') + seg.slice(0, m.index - st)));
+        sn.appendChild(el('mark', '', m[0] || ''));
+        sn.appendChild(document.createTextNode(seg.slice(m.index - st + m[0].length)));
+        it.appendChild(sn);
+        (function (fi2, ln) { var pick = function () { openRange(fi2, Math.max(1, ln - 10), ln + 10, ln, 'مقطع حول السطر ' + ln); }; it.addEventListener('click', pick); it.addEventListener('keydown', function (e) { if (e.key === 'Enter') pick(); }); })(fi, i + 1);
+        nodes.push(it);
+      }
+    });
+    setResults(nodes, total ? (total + ' سطر مطابق' + (total > MAXRES ? ' (أول ' + MAXRES + ')' : '') + '. اضغط لعرض ما حوله.') : 'لا نتائج.');
+  }
+  $('qTxt').addEventListener('input', searchTxt); $('txtCase').addEventListener('change', searchTxt); $('txtRe').addEventListener('change', searchTxt);
+
+  /* ---------- أسطر ---------- */
+  $('lnGo').addEventListener('click', function () {
+    var fi = +$('lnFile').value, f = files[fi]; if (!f) return;
+    var a = Math.max(1, +$('lnA').value || 1), b = Math.min(f.lines.length, +$('lnB').value || a);
+    if (b < a) { $('resInfo').textContent = 'رقم النهاية أصغر من البداية.'; return; }
+    openRange(fi, a, b, 0, 'الأسطر ' + a + '–' + b);
+  });
+
+  /* ---------- خريطة الملف ---------- */
+  $('mapGo').addEventListener('click', function () {
+    var f = files[+$('mapFile').value]; if (!f) return;
+    var min = +$('mapMin').value || 0, nested = $('mapNested').checked;
+    var rows = f.funcs.filter(function (x) { return (nested || !x.parent) && (x.b - x.a + 1) >= min; }).sort(function (x, y) { return x.a - y.a; });
+    var out = '// MAP ' + f.name + ' | ' + f.lines.length + ' lines | ' + rows.length + ' functions\n' + rows.map(function (x) {
+      return 'L' + x.a + '-' + x.b + '  ' + x.name + (x.parent ? '  (in ' + x.parent + ')' : '') + (x.dupN > 1 ? '  [dup x' + x.dupN + ']' : '');
+    }).join('\n');
+    current = { text: out, label: 'خريطة ' + f.name, fi: -1 };
+    $('resInfo').textContent = ''; $('results').hidden = true;
+    showView({ lines: out.split('\n'), first: 1, hl: 0, meta: ['خريطة الملف ' + f.name, rows.length + ' دالة'], rel: null, raw: out, label: 'خريطة ' + f.name, noRange: true });
+  });
+
+  /* ---------- العارض ---------- */
+  var view = null;
+  function openFn(fi, fn) {
+    var f = files[fi];
+    view = { fi: fi, fn: fn, a: fn.a, b: fn.b };
+    renderRange();
+  }
+  function openRange(fi, a, b, hl, label) { view = { fi: fi, fn: null, a: a, b: b, hl: hl, label: label }; $('ctxB').value = 0; $('ctxA').value = 0; renderRange(); }
+  function renderRange() {
+    if (!view) return;
+    var f = files[view.fi], cb = Math.max(0, +$('ctxB').value || 0), ca = Math.max(0, +$('ctxA').value || 0);
+    var a = Math.max(1, view.a - cb), b = Math.min(f.lines.length, view.b + ca), lines = f.lines.slice(a - 1, b);
+    var meta = [f.name, 'الأسطر ' + a + '–' + b + ' (' + nf(b - a + 1) + ' سطر)'];
+    if (view.fn) { meta.unshift('دالة ' + view.fn.name); if (view.fn.parent) meta.push('داخل ' + view.fn.parent); if (view.fn.dupN > 1) meta.push('⚠ معرَّفة ' + view.fn.dupN + ' مرات، الأخيرة هي الفعّالة'); if (view.fn.approx) meta.push('تحديد تقريبي لنهاية الدالة'); }
+    else if (view.label) meta.unshift(view.label);
+    showView({ lines: lines, first: a, hl: view.hl || 0, meta: meta, rel: view.fn ? view.fn : null, file: f, a: a, b: b, label: view.fn ? ('دالة ' + view.fn.name) : (view.label || '') });
+  }
+  $('ctxB').addEventListener('input', renderRange); $('ctxA').addEventListener('input', renderRange);
+
+  function showView(v) {
+    current = v; $('viewBox').hidden = false;
+    var m = $('vMeta'); m.textContent = ''; v.meta.forEach(function (t) { m.appendChild(el('span', '', t)); });
+    var body = (v.raw != null) ? v.raw : v.lines.join('\n');
+    m.appendChild(tokEl(tokens(body)));
+    var rel = $('vRel'); rel.textContent = '';
+    if (v.rel) {
+      var addRel = function (title, names) {
+        if (!names.length) return; rel.appendChild(el('span', 'status', title));
+        names.slice(0, 25).forEach(function (n) {
+          var b = el('button', 'alt sm', n); b.addEventListener('click', function () { $('tabs').querySelector('[data-t=fn]').click(); $('qFn').value = n; $('fnOnlyTop').checked = true; searchFn(); }); rel.appendChild(b);
+        });
+        if (names.length > 25) rel.appendChild(el('span', 'status', '… و' + (names.length - 25) + ' أخرى'));
+      };
+      addRel('يستدعي:', v.rel.calls); rel.appendChild(el('span', '', ' ')); addRel('يُستدعى من:', v.rel.calledBy);
+    }
+    var box = $('vCode'); box.textContent = '';
+    var pre = el('pre'), cap = 1500;
+    v.lines.slice(0, cap).forEach(function (ln, i) {
+      var row = el('span', 'l' + (v.hl && v.first + i === v.hl ? ' hl' : '')), num = el('i', '', String(v.first + i));
+      row.appendChild(num); row.appendChild(document.createTextNode(ln || ' ')); pre.appendChild(row);
+    });
+    box.appendChild(pre);
+    $('vInfo').textContent = v.lines.length > cap ? ('العرض مقصور على أول ' + nf(cap) + ' سطر؛ النسخ يشمل الكل.') : '';
+    var hasRange = !v.noRange; $('ctxB').closest('.row').hidden = !hasRange;
+    $('viewBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function buildCopy(v) {
+    if (v.raw != null) return v.raw;
+    var head = '===== FILE: ' + v.file.name + ' | LINES ' + v.a + '-' + v.b + (v.label ? ' | ' + v.label : '') + ' =====\n';
+    var body = $('optNum').checked ? v.lines.map(function (l, i) { return (v.a + i) + '| ' + l; }).join('\n') : v.lines.join('\n');
+    var rel = '';
+    if ($('optRel').checked && v.rel && (v.rel.calls.length || v.rel.calledBy.length))
+      rel = '// يستدعي: ' + (v.rel.calls.join(', ') || '—') + '\n// يُستدعى من: ' + (v.rel.calledBy.join(', ') || '—') + '\n';
+    return head + rel + body + '\n';
+  }
+  function copy(text, infoEl, okMsg) {
+    var ok = function () { infoEl.textContent = '✅ ' + okMsg; };
+    var fb = function () {
+      var ta = el('textarea', 'ltr'); ta.value = text; ta.readOnly = true; ta.style.minHeight = '120px';
+      infoEl.textContent = 'حُدِّد النص أدناه، اضغط Ctrl+C.'; infoEl.parentNode.parentNode.appendChild(ta); ta.focus(); ta.select();
+    };
+    try { navigator.clipboard.writeText(text).then(ok, fb); } catch (e) { fb(); }
+  }
+  $('vCopy').addEventListener('click', function () { if (!current) return; var t = buildCopy(current); copy(t, $('vInfo'), 'نُسخ ' + '(≈ ' + nf(tokens(t)) + ' رمز). الصقه في المحادثة.'); });
+
+  /* ---------- الحزمة ---------- */
+  $('vAdd').addEventListener('click', function () {
+    if (!current) return; var t = buildCopy(current);
+    basket.push({ label: (current.file ? current.file.name + ' · ' : '') + (current.label || 'مقطع') + (current.a ? ' (' + current.a + '–' + current.b + ')' : ''), text: t });
+    renderBasket(); $('vInfo').textContent = 'أُضيف إلى الحزمة.';
+  });
+  function renderBasket() {
+    $('bkBox').hidden = !basket.length; var l = $('bkList'); l.textContent = ''; var total = 0;
+    basket.forEach(function (b, i) {
+      total += tokens(b.text);
+      var it = el('div', 'item'); it.appendChild(el('b', '', b.label)); it.appendChild(tokEl(tokens(b.text)));
+      var x = el('button', 'alt sm', 'حذف'); x.addEventListener('click', function () { basket.splice(i, 1); renderBasket(); }); it.appendChild(x); l.appendChild(it);
+    });
+    $('bkInfo').textContent = basket.length ? ('المجموع ≈ ' + nf(total) + ' رمز') : '';
+  }
+  $('bkCopy').addEventListener('click', function () { copy(basket.map(function (b) { return b.text; }).join('\n'), $('bkInfo'), 'نُسخت الحزمة (' + basket.length + ' جزء).'); });
+  $('bkClear').addEventListener('click', function () { basket = []; renderBasket(); });
+})();
+</script>
+
+</body></html>

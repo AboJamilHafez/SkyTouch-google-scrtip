@@ -429,3 +429,76 @@ function diagMainLoginFixed() {
   Logger.log('match with salt: ' + (hashWithSalt === user.hash ? '✅' : '❌'));
   Logger.log('match no salt:   ' + (hashNoSalt === user.hash ? '✅' : '❌'));
 }
+
+// ═══════════════════════════════════════════════════════════════
+//  إعدادات المستخدم (المواقيت) — تُحفظ في ورقة Users
+// ═══════════════════════════════════════════════════════════════
+function _sanitizePrayerPrefs_(p) {
+  p = p || {};
+  var o = {};
+  var lat = Number(p.lat), lng = Number(p.lng);
+  if (p.lat !== null && p.lng !== null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+    o.lat = lat; o.lng = lng;
+    o.city = String(p.city || '').substring(0, 60);
+    o.cityEn = String(p.cityEn || '').substring(0, 60);
+  }
+  var m = Number(p.method);
+  if (isFinite(m) && m > 0 && m < 100) o.method = Math.floor(m);
+  o.school = Number(p.school) === 1 ? 1 : 0;
+  o.sound = (p.sound === true || p.sound === 'true' || p.sound === 1);
+  o.compact = (p.compact === true || p.compact === 'true' || p.compact === 1);
+  return o;
+}
+
+function agentAuth_getPrefs(token) {
+  try {
+    var s = Auth_verifyToken(token);
+    if (!s || s.status !== 'ok' || !s.email) return { success: false, code: 'NO_SESSION' };
+    var u = _findUserByEmail_(s.email);
+    if (!u) return { success: false, code: 'NO_USER' };
+    var prayer = null, lang = '';
+    var pc = u.colMap['Prayer_Settings'];
+    if (pc !== undefined) {
+      var raw = String(u.data[pc] || '').trim();
+      if (raw) { try { prayer = _sanitizePrayerPrefs_(JSON.parse(raw)); } catch (e1) { prayer = null; } }
+    }
+    var lc = u.colMap['Language_Preference'];
+    if (lc !== undefined) lang = String(u.data[lc] || '').trim().toLowerCase();
+    return { success: true, prayer: prayer, lang: lang };
+  } catch (e) {
+    return { success: false, code: 'ERROR', error: String(e && e.message || e) };
+  }
+}
+
+function agentAuth_savePrefs(token, prefs) {
+  var lock = null;
+  try {
+    var s = Auth_verifyToken(token);
+    if (!s || s.status !== 'ok' || !s.email) return { success: false, code: 'NO_SESSION' };
+    prefs = prefs || {};
+    lock = LockService.getScriptLock();
+    lock.waitLock(8000);
+
+    var u = _findUserByEmail_(s.email);
+    if (!u) return { success: false, code: 'NO_USER' };
+
+    if (prefs.prayer) {
+      var info = _getUsersSheet_();
+      var col = info.colMap['Prayer_Settings'];
+      if (col === undefined) {                       // إنشاء العمود تلقائياً
+        col = info.lastCol;
+        info.sheet.getRange(1, col + 1).setValue('Prayer_Settings');
+      }
+      info.sheet.getRange(u.rowIndex, col + 1).setValue(JSON.stringify(_sanitizePrayerPrefs_(prefs.prayer)));
+    }
+    if (prefs.lang) {
+      var lg = String(prefs.lang).toLowerCase().substring(0, 2);
+      if (['ar', 'en', 'bn', 'ur'].indexOf(lg) >= 0) _updateUserField_(u.rowIndex, 'Language_Preference', lg);
+    }
+    return { success: true };
+  } catch (e) {
+    return { success: false, code: 'ERROR', error: String(e && e.message || e) };
+  } finally {
+    try { if (lock) lock.releaseLock(); } catch (e2) {}
+  }
+}

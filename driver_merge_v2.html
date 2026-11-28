@@ -3995,16 +3995,6 @@ async function loadHomeStats() {
   } catch (e) { console.warn('[loadHomeStats]', e); }
 }
 
-// 🛡️ Safe Bind — لا ينكسر إذا كان العنصر مفقود
-function safeBind_(id, event, handler) {
-  var el = document.getElementById(id);
-  if (!el) {
-    console.warn('⚠️ [safeBind] عنصر مفقود:', id);
-    return false;
-  }
-  el.addEventListener(event, handler);
-  return true;
-}
 
 function initHomeNavigation() {
   // Body لديه class="home-view" افتراضياً — الصفحة الرئيسية تظهر مباشرة
@@ -7570,7 +7560,1530 @@ function _skAddActionBar_(win, p) {
   } catch (e) {}
 }
 
+// ===================== مركز الطباعة: طابور + معاينة + QR =====================
+var SK_PRINT_PANEL = true;      // false = الرجوع للطباعة المباشرة السابقة
+var SK_QUEUE_VER = 'v6';
+var _skQ = {
+  items: [], seq: 0, fetching: false, sel: 0, running: false, cancel: false, advance: null,
+  curId: 0, curPrinted: false, nonce: '', pvKey: '',
+  o: { lang: '', orient: 'auto', qr: false, qrPos: 'bl', qrSize: 90, qrText: '',
+       mode: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'manual' : 'auto' }
+};
+
+var _SKQ_CSS =
+  '#skqOverlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;background:rgba(2,6,23,.86);display:flex;align-items:center;justify-content:center;padding:10px;direction:rtl;font-family:Tahoma,Arial,sans-serif;}' +
+  '#skqOverlay *{box-sizing:border-box;}' +
+  '.skq-panel{width:100%;max-width:1250px;height:100%;max-height:96vh;display:flex;flex-direction:column;background:#0b1f33;border:2px solid #c9a227;border-radius:16px;overflow:hidden;color:#f1f5f9;}' +
+  '.skq-head{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#071522;border-bottom:3px solid #c9a227;}' +
+  '.skq-head b{color:#f5d77a;font-size:15px;white-space:nowrap;}.skq-head span{flex:1;color:#cbd5e1;font-size:12px;}.skq-head em{color:#64748b;font-size:10px;font-style:normal;}' +
+  '.skq-x{background:#1e3a52;color:#fff;border:0;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;}' +
+  '.skq-ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:10px 16px;background:#12314d;border-bottom:1px solid #2b4d6b;}' +
+  '.skq-ctrls label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#e2e8f0;}' +
+  '.skq-ctrls label.chk{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:#f5d77a;}' +
+  '.skq-ctrls select,.skq-ctrls input[type=text]{background:#071522;color:#f1f5f9;border:1px solid #4b6a85;border-radius:8px;padding:6px 8px;font-size:13px;font-family:inherit;min-width:110px;}' +
+  '.skq-ctrls input[type=text]{min-width:200px;}' +
+  '.skq-body{flex:1;display:flex;min-height:0;}' +
+  '.skq-list{width:330px;flex-shrink:0;overflow:auto;background:#0f2a3d;border-left:1px solid #2b4d6b;padding:8px;}' +
+  '.skq-it{display:flex;align-items:center;gap:7px;padding:8px;margin-bottom:6px;border-radius:10px;background:#12314d;border:2px solid transparent;cursor:pointer;font-size:12px;}' +
+  '.skq-it.on{border-color:#c9a227;background:#17405f;}' +
+  '.skq-n{width:22px;height:22px;border-radius:50%;background:#071522;color:#f5d77a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;}' +
+  '.skq-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;}' +
+  '.skq-s{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap;background:#334155;color:#fff;}' +
+  '.s-loading{background:#d97706;}.s-ready{background:#0a7e8c;}.s-printing{background:#6d28d9;}.s-done{background:#15803d;}.s-error{background:#b91c1c;}' +
+  '.skq-ib{background:#071522;color:#fff;border:0;border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:12px;flex-shrink:0;}' +
+  '.skq-empty{color:#94a3b8;text-align:center;padding:30px 10px;font-size:13px;}' +
+  '.skq-view{position:relative;flex:1;overflow:auto;background:#475569;padding:14px 8px;}' +
+  '#skqStage{position:relative;margin:0 auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;}' +
+  '#skqFrame{position:absolute;top:0;left:0;border:0;background:#fff;transform-origin:0 0;}' +
+  '#skqBusy{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(7,21,34,.88);color:#f5d77a;font-weight:800;font-size:16px;text-align:center;padding:20px;}' +
+  '.skq-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#071522;border-top:3px solid #c9a227;}' +
+  '.skq-prog{width:100%;color:#f5d77a;font-weight:800;font-size:13px;min-height:0;}' +
+  '.skq-btn{border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:900;cursor:pointer;color:#fff;font-family:inherit;}' +
+  '.skq-btn.all{background:#0a7e8c;}.skq-btn.one{background:#12314d;border:1px solid #4b6a85;}.skq-btn.pdf{background:#6d28d9;}.skq-btn.stop{background:#b91c1c;}.skq-btn.clr{background:#334155;}' +
+  '.skq-btn:disabled{opacity:.45;cursor:not-allowed;}' +
+  '.skq-foot small{color:#94a3b8;font-size:11px;flex:1;min-width:160px;}' +
+  '@media(max-width:760px){#skqOverlay{padding:0;}.skq-panel{max-height:100vh;border-radius:0;}.skq-body{flex-direction:column;}.skq-list{width:100%;max-height:34vh;border-left:0;border-bottom:1px solid #2b4d6b;}.skq-ctrls input[type=text]{min-width:100%;}.skq-ctrls label{flex:1 1 45%;}.skq-btn{flex:1 1 40%;}}';
+
+function _skQEl_(id) { return document.getElementById(id); }
+function _skQEsc_(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function _skQToast_(m, t, ms) {
+  try { if (typeof toast === 'function') toast(m, t || 'info', ms || 2500); } catch (e) {}
+  var el = _skQEl_('skqMsg'); if (el) el.textContent = m;
+}
+
+// ---------- QR ----------
+function _skQEnsureQr_(cb) {
+  if (!_skQ.o.qr || window.QRCode) { cb(); return; }
+  var s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload = function () { cb(); };
+  s.onerror = function () {
+    _skQ.o.qr = false;
+    var c = _skQEl_('skqQr'); if (c) c.checked = false;
+    var m = _skQEl_('skqQrMore'); if (m) m.style.display = 'none';
+    _skQToast_('⚠️ تعذّر تحميل مكتبة QR (تحقق من الإنترنت)', 'warning', 4000);
+    cb();
+  };
+  document.head.appendChild(s);
+}
+var _skQQrCache = {};
+function _skQQrUrl_(text) {
+  if (_skQQrCache[text]) return _skQQrCache[text];
+  var holder = null, url = '';
+  try {
+    holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    document.body.appendChild(holder);
+    new QRCode(holder, { text: text, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.L });
+    var cv = holder.querySelector('canvas');
+    if (cv) url = cv.toDataURL('image/png');
+    if (!url) { var im = holder.querySelector('img'); if (im) url = im.src || ''; }
+  } catch (e) { url = ''; }
+  try { if (holder) holder.remove(); } catch (e2) {}
+  if (url) _skQQrCache[text] = url;
+  return url;
+}
+function _skQQrText_(it) {
+  var t = String(_skQ.o.qrText || '').trim();
+  if (!t) { var p = it.params; t = [it.title || '', p.date || '', p.transport || '', p.umrah || ''].filter(function (x) { return !!x; }).join(' | '); }
+  var len = function (x) { try { return unescape(encodeURIComponent(x)).length; } catch (e) { return x.length * 3; } };
+  while (t.length > 1 && len(t) > 240) t = t.slice(0, -1);
+  return t;
+}
+
+// ---------- بناء HTML البطاقة (معاينة أو طباعة) ----------
+function _skQBuildHtml_(it, forPrint, pos, total) {
+  var o = _skQ.o, html = String(it.html || ''), tail = '';
+  var head = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+  if (o.orient === 'portrait') tail += '<style>@page{size:A4 portrait;}</style>';
+  if (o.orient === 'landscape') tail += '<style>@page{size:A4 landscape;}</style>';
+  if (o.qr && window.QRCode) {
+    var url = _skQQrUrl_(_skQQrText_(it));
+    if (url) {
+      var posMap = { tl: 'top:8mm;left:8mm;', tr: 'top:8mm;right:8mm;', bl: 'bottom:8mm;left:8mm;', br: 'bottom:8mm;right:8mm;' };
+      tail += '<div style="position:fixed;' + (posMap[o.qrPos] || posMap.bl) + 'z-index:2147482000;background:#fff;padding:4px;border:1px solid #cbd5e1;border-radius:6px;">' +
+        '<img src="' + url + '" style="width:' + o.qrSize + 'px;height:' + o.qrSize + 'px;display:block;" alt=""></div>';
+    }
+  }
+  if (forPrint) {
+    head += '<style>@media print{.sk-noprint{display:none!important}}</style>' +
+            '<scr' + 'ipt>window.close=function(){};</scr' + 'ipt>';
+    tail += '<scr' + 'ipt>(function(){var N=' + JSON.stringify(_skQ.nonce) + ',I=' + Number(it.id) + ';' +
+      'function send(e){try{window.opener.postMessage({skQ:N,id:I,ev:e},"*");}catch(x){}}' +
+      'window.addEventListener("afterprint",function(){send("after");});' +
+      'window.addEventListener("load",function(){var bar=document.createElement("div");bar.className="sk-noprint";' +
+        'bar.style.cssText="position:fixed;bottom:14px;right:14px;z-index:2147483000;display:flex;gap:8px;align-items:center;direction:rtl;font:700 13px Tahoma,Arial,sans-serif;background:#071522;padding:8px 10px;border-radius:12px;border:2px solid #c9a227;";' +
+        'var lb=document.createElement("span");lb.style.color="#f5d77a";lb.textContent="بطاقة ' + Number(pos || 1) + ' من ' + Number(total || 1) + '";bar.appendChild(lb);' +
+        'function mk(t,bg,f){var b=document.createElement("button");b.textContent=t;b.style.cssText="padding:9px 14px;border:0;border-radius:10px;color:#fff;cursor:pointer;font:inherit;background:"+bg;b.onclick=f;bar.appendChild(b);}' +
+        'mk("🖨️ طباعة","#0a7e8c",function(){window.print();});mk("⏭ التالي","#334155",function(){send("next");});mk("⏹ إيقاف","#b91c1c",function(){send("stop");});' +
+        'document.body.appendChild(bar);});})();</scr' + 'ipt>';
+  }
+  var m = html.match(/<head[^>]*>/i);
+  html = m ? html.replace(m[0], function () { return m[0] + head; }) : (head + html);
+  var ix = html.toLowerCase().lastIndexOf('</body>');
+  return ix >= 0 ? (html.slice(0, ix) + tail + html.slice(ix)) : (html + tail);
+}
+
+// ---------- الطابور: إضافة وتجهيز ----------
+function _skQAdd_(params, title) {
+  var key = [params.type, params.date, params.transport, params.umrah, params.selector].join('|');
+  for (var i = 0; i < _skQ.items.length; i++) {
+    if (_skQ.items[i].key === key) { _skQ.sel = i; _skQOpen_(); _skQRender_(); _skQToast_('⚠️ هذه البطاقة موجودة في الطابور', 'warning'); return; }
+  }
+  if (_skQ.o.lang) params.lang = _skQ.o.lang;
+  _skQ.items.push({ id: ++_skQ.seq, key: key, params: params, title: title || '', html: '', status: 'waiting', err: '' });
+  if (_skQ.items.length === 1) _skQ.sel = 0;
+  _skQOpen_();
+  _skQRender_();
+  _skQToast_('➕ أُضيفت إلى الطابور (' + _skQ.items.length + ')', 'success', 1800);
+  _skQPump_();
+}
+
+function _skQPump_() {
+  if (_skQ.fetching) return;
+  var it = null;
+  for (var i = 0; i < _skQ.items.length; i++) { if (_skQ.items[i].status === 'waiting') { it = _skQ.items[i]; break; } }
+  if (!it) return;
+  _skQ.fetching = true; it.status = 'loading'; _skQRender_();
+  var p = it.params;
+  google.script.run
+    .withSuccessHandler(function (r) {
+      _skQ.fetching = false;
+      var html = (r && r.html) ? r.html : (typeof r === 'string' ? r : '');
+      if (!html) { it.status = 'error'; it.err = 'لم يتم توليد البطاقة'; }
+      else { it.html = String(html); if (r && r.title) it.title = r.title; it.status = 'ready'; }
+      _skQRender_(); _skQPump_();
+    })
+    .withFailureHandler(function (e) {
+      _skQ.fetching = false; it.status = 'error'; it.err = String(e && e.message ? e.message : e);
+      _skQRender_(); _skQPump_();
+    })
+    .printStandaloneGenerateCard(p.type, p.date, p.transport, p.umrah, p.lang, p.selector);
+}
+
+// ---------- الطباعة بالتتابع ----------
+function _skQRun_(list) {
+  if (_skQ.running) { _skQToast_('⏳ الطباعة جارية الآن', 'info'); return; }
+  list = list.filter(function (it) { return (it.status === 'ready' || it.status === 'done') && it.html; });
+  if (!list.length) { _skQToast_('⚠️ لا توجد بطاقات جاهزة بعد', 'warning', 3000); return; }
+  var win = window.open('', 'skPrintWin', 'width=1100,height=850,scrollbars=yes,resizable=yes');
+  if (!win) { _skQToast_('⚠️ اسمح بالنوافذ المنبثقة', 'warning', 4000); return; }
+  try {
+    win.document.open();
+    win.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>جاري التجهيز...</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071522;color:#f5d77a;font-family:Tahoma,Arial,sans-serif;font-weight:700;">⏳ جاري تجهيز الطباعة...</body></html>');
+    win.document.close();
+  } catch (e) {}
+  _skQ.running = true; _skQ.cancel = false; _skQ.advance = null;
+  _skQ.nonce = 'q' + Math.random().toString(36).slice(2) + Date.now();
+  var idx = 0, total = list.length;
+
+  var handler = function (ev) {
+    var d = ev.data;
+    if (!d || d.skQ !== _skQ.nonce || ev.source !== win) return;
+    if (d.id !== _skQ.curId) return;
+    if (d.ev === 'after') { _skQ.curPrinted = true; if (_skQ.o.mode === 'auto' && _skQ.advance) _skQ.advance('after'); }
+    else if (d.ev === 'next' && _skQ.advance) _skQ.advance(_skQ.curPrinted ? 'after' : 'skip');
+    else if (d.ev === 'stop') { _skQ.cancel = true; if (_skQ.advance) _skQ.advance('stop'); }
+  };
+  window.addEventListener('message', handler);
+  var watch = setInterval(function () {
+    if (win.closed && _skQ.running) { _skQ.cancel = true; if (_skQ.advance) _skQ.advance('stop'); }
+  }, 1500);
+
+  var finish = function (msg) {
+    clearInterval(watch);
+    window.removeEventListener('message', handler);
+    _skQ.running = false; _skQ.advance = null; _skQ.curId = 0;
+    try { if (!win.closed) win.close(); } catch (e) {}
+    _skQRender_();
+    _skQToast_(msg, 'success', 3500);
+  };
+
+  var step = function () {
+    if (_skQ.cancel) { finish('⏹ أُوقف الطابور'); return; }
+    if (win.closed) { finish('تم إغلاق نافذة الطباعة'); return; }
+    if (idx >= total) { finish('✅ انتهت طباعة ' + total + ' بطاقة'); return; }
+    var it = list[idx++];
+    it.status = 'printing'; _skQ.curId = it.id; _skQ.curPrinted = false;
+    _skQ.prog = 'جاري طباعة البطاقة ' + idx + ' من ' + total + ' — ' + (it.title || '');
+    _skQRender_();
+    try {
+      win.document.open();
+      win.document.write(_skQBuildHtml_(it, true, idx, total));
+      win.document.close();
+    } catch (e) { it.status = 'error'; it.err = e.message; step(); return; }
+    var title = it.title || '';
+    var setT = function () { try { win.document.title = title; } catch (e) {} };
+    setT(); setTimeout(setT, 300); setTimeout(setT, 1000);
+    var waiting = true, timer = null;
+    _skQ.advance = function (why) {
+      if (!waiting) return;
+      waiting = false; clearTimeout(timer); _skQ.advance = null;
+      it.status = (why === 'skip' || why === 'stop') && !_skQ.curPrinted ? 'ready' : 'done';
+      setTimeout(step, 700);
+    };
+    if (!/\.print\s*\(/.test(it.html)) {            // إن كانت البطاقة تطبع نفسها فلا نكرر
+      setTimeout(function () { try { win.focus(); win.print(); } catch (e) {} }, 900);
+    }
+    timer = setTimeout(function () { if (_skQ.advance) _skQ.advance('timeout'); }, 600000);
+  };
+  _skQEnsureQr_(step);
+}
+
+function _skQPdf_() {
+  var it = _skQ.items[_skQ.sel];
+  if (!it) { _skQToast_('⚠️ لا توجد بطاقة محددة', 'warning'); return; }
+  var p = it.params, btn = _skQEl_('skqPdf'), orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التجهيز...'; }
+  var reset = function () { if (btn) { btn.disabled = false; btn.textContent = orig; } };
+  google.script.run
+    .withSuccessHandler(function (r) {
+      reset();
+      if (!r || r.status !== 'ok' || !r.base64) { _skQToast_('❌ فشل تجهيز PDF: ' + ((r && r.message) || 'خطأ غير معروف'), 'danger', 5000); return; }
+      var bin = atob(r.base64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var blob = new Blob([arr], { type: 'application/pdf' });
+      var name = r.fileName || 'card.pdf';
+      var file = new File([blob], name, { type: 'application/pdf' });
+      var download = function () {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
+      };
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: name }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
+      } else { download(); }
+    })
+    .withFailureHandler(function (e) { reset(); _skQToast_('❌ خطأ: ' + e, 'danger', 5000); })
+    .printStandaloneGeneratePDF(p.type, p.date, p.transport, p.umrah, p.lang, p.selector);
+}
+
+// ---------- الواجهة ----------
+var _SKQ_LABELS = { waiting: 'بالانتظار', loading: 'جاري التجهيز', ready: 'جاهزة', printing: 'تُطبع الآن', done: 'طُبعت ✓', error: 'خطأ' };
+
+function _skQLayout_() {
+  var fr = _skQEl_('skqFrame'), stage = _skQEl_('skqStage'), view = _skQEl_('skqView');
+  if (!fr || !stage || !view) return;
+  var doc; try { doc = fr.contentDocument; } catch (e) { return; }
+  if (!doc || !doc.documentElement) return;
+  var base = (_skQ.o.orient === 'landscape') ? 1123 : 794;
+  fr.style.width = base + 'px';
+  var w = Math.max(base, doc.documentElement.scrollWidth || 0);
+  fr.style.width = w + 'px'; fr.style.height = '200px';
+  var h = Math.max(doc.documentElement.scrollHeight || 0, doc.body ? doc.body.scrollHeight : 0, 300);
+  fr.style.height = h + 'px';
+  var k = Math.min(1, Math.max(240, view.clientWidth - 16) / w);
+  fr.style.transform = 'scale(' + k + ')';
+  stage.style.width = (w * k) + 'px'; stage.style.height = (h * k) + 'px';
+}
+
+function _skQPreview_() {
+  var it = _skQ.items[_skQ.sel], fr = _skQEl_('skqFrame'), busy = _skQEl_('skqBusy');
+  if (!fr || !busy) return;
+  if (!it) { busy.style.display = 'flex'; busy.textContent = 'لا توجد بطاقات في الطابور'; return; }
+  if (it.status === 'waiting' || it.status === 'loading') { busy.style.display = 'flex'; busy.textContent = '⏳ جاري تجهيز البطاقة...'; return; }
+  if (it.status === 'error') { busy.style.display = 'flex'; busy.textContent = '❌ ' + it.err; return; }
+  _skQEnsureQr_(function () {
+    busy.style.display = 'flex'; busy.textContent = '⏳ جاري العرض...';
+    fr.onload = function () { _skQLayout_(); busy.style.display = 'none'; setTimeout(_skQLayout_, 700); };
+    fr.srcdoc = _skQBuildHtml_(it, false);
+  });
+}
+
+function _skQRender_() {
+  var list = _skQEl_('skqList');
+  if (!list) return;
+  var items = _skQ.items, o = _skQ.o;
+  if (_skQ.sel >= items.length) _skQ.sel = Math.max(0, items.length - 1);
+  var ready = 0, loading = 0;
+  items.forEach(function (it) { if (it.status === 'ready' || it.status === 'done') ready++; if (it.status === 'waiting' || it.status === 'loading') loading++; });
+  _skQEl_('skqCount').textContent = items.length + ' بطاقة' + (loading ? ' — جاري تجهيز ' + loading : '');
+  if (!items.length) { list.innerHTML = '<div class="skq-empty">الطابور فارغ.<br>اضغط «طباعة» على أي بطاقة لإضافتها.</div>'; }
+  else {
+    var h = '';
+    items.forEach(function (it, i) {
+      var t = it.title || [it.params.type, it.params.transport, it.params.umrah].filter(Boolean).join(' - ');
+      h += '<div class="skq-it' + (i === _skQ.sel ? ' on' : '') + '" data-i="' + i + '">' +
+        '<span class="skq-n">' + (i + 1) + '</span><span class="skq-t" title="' + _skQEsc_(t) + '">' + _skQEsc_(t) + '</span>' +
+        '<span class="skq-s s-' + it.status + '">' + _SKQ_LABELS[it.status] + '</span>' +
+        (it.status === 'error' ? '<button class="skq-ib" data-act="retry" data-i="' + i + '" title="إعادة المحاولة">↻</button>' : '') +
+        (_skQ.running ? '' : '<button class="skq-ib" data-act="del" data-i="' + i + '" title="حذف">✕</button>') + '</div>';
+    });
+    list.innerHTML = h;
+  }
+  _skQEl_('skqProg').textContent = _skQ.running ? (_skQ.prog || '') : '';
+  _skQEl_('skqAll').disabled = _skQ.running || !ready;
+  _skQEl_('skqAll').textContent = '🖨️ طباعة الكل بالتتابع (' + ready + ')';
+  _skQEl_('skqOne').disabled = _skQ.running || !(items[_skQ.sel] && items[_skQ.sel].html);
+  _skQEl_('skqPdf').disabled = !items[_skQ.sel];
+  _skQEl_('skqStop').style.display = _skQ.running ? '' : 'none';
+  _skQEl_('skqClr').disabled = _skQ.running || !items.length;
+  var cur = items[_skQ.sel];
+  var st = cur ? ((cur.status === 'printing' || cur.status === 'done') ? 'ready' : cur.status) : 'none';
+  var key = (cur ? cur.id : 0) + '|' + st + '|' + o.orient + '|' + o.qr + '|' + o.qrPos + '|' + o.qrSize + '|' + o.qrText + '|' + (cur && cur.html ? cur.html.length : 0);
+  if (key !== _skQ.pvKey) { _skQ.pvKey = key; _skQPreview_(); }
+}
+
+function _skQClose_() {
+  var ov = _skQEl_('skqOverlay');
+  if (ov) ov.remove();
+  window.removeEventListener('resize', _skQLayout_);
+}
+
+function _skQOpen_() {
+  if (_skQEl_('skqOverlay')) return;
+  if (!_skQEl_('skqCss')) { var cs = document.createElement('style'); cs.id = 'skqCss'; cs.textContent = _SKQ_CSS; document.head.appendChild(cs); }
+  var ov = document.createElement('div');
+  ov.id = 'skqOverlay';
+  ov.innerHTML =
+    '<div class="skq-panel">' +
+      '<div class="skq-head"><b>🖨️ مركز الطباعة</b><span id="skqCount"></span><em>' + SK_QUEUE_VER + '</em><button type="button" class="skq-x" id="skqX" title="إغلاق (الطابور محفوظ)">✕</button></div>' +
+      '<div class="skq-ctrls">' +
+        '<label>لغة البطاقات<select id="skqLang"><option value="">كما هي</option><option value="AR">🇸🇦 العربية</option><option value="EN">🇬🇧 English</option><option value="BN">🇧🇩 বাংলা</option><option value="UR">🇵🇰 اردو</option></select></label>' +
+        '<label>اتجاه الورقة<select id="skqOrient"><option value="auto">حسب القالب</option><option value="portrait">عمودي</option><option value="landscape">أفقي</option></select></label>' +
+        '<label>الانتقال بين البطاقات<select id="skqMode"><option value="auto">تلقائي بعد كل طباعة</option><option value="manual">يدوي (زر التالي)</option></select></label>' +
+        '<label class="chk"><input type="checkbox" id="skqQr"> إضافة رمز QR</label>' +
+        '<span id="skqQrMore" style="display:none;flex-wrap:wrap;gap:10px;">' +
+          '<label>موضع QR<select id="skqQrPos"><option value="bl">أسفل اليسار</option><option value="br">أسفل اليمين</option><option value="tl">أعلى اليسار</option><option value="tr">أعلى اليمين</option></select></label>' +
+          '<label>حجم QR<select id="skqQrSize"><option value="70">صغير</option><option value="90" selected>متوسط</option><option value="120">كبير</option></select></label>' +
+          '<label>محتوى QR<input type="text" id="skqQrText" placeholder="فارغ = ملخص كل بطاقة"></label>' +
+        '</span>' +
+      '</div>' +
+      '<div class="skq-body"><div class="skq-list" id="skqList"></div>' +
+        '<div class="skq-view" id="skqView"><div id="skqStage"><iframe id="skqFrame" sandbox="allow-same-origin" title="preview"></iframe></div><div id="skqBusy"></div></div></div>' +
+      '<div class="skq-foot"><div class="skq-prog" id="skqProg"></div>' +
+        '<button type="button" class="skq-btn all" id="skqAll">🖨️ طباعة الكل بالتتابع</button>' +
+        '<button type="button" class="skq-btn one" id="skqOne">🖨️ طباعة المحدد</button>' +
+        '<button type="button" class="skq-btn pdf" id="skqPdf">📤 PDF للمحدد</button>' +
+        '<button type="button" class="skq-btn stop" id="skqStop" style="display:none;">⏹ إيقاف</button>' +
+        '<button type="button" class="skq-btn clr" id="skqClr">🗑 تفريغ الطابور</button>' +
+        '<small id="skqMsg">PDF يُنشأ من الخادم ولا يتضمن QR ولا الاتجاه المختار.</small></div>' +
+    '</div>';
+  document.body.appendChild(ov);
+
+  var $ = _skQEl_, o = _skQ.o;
+  $('skqMode').value = o.mode; $('skqLang').value = o.lang; $('skqOrient').value = o.orient;
+  $('skqX').onclick = _skQClose_;
+  $('skqAll').onclick = function () { _skQRun_(_skQ.items.slice()); };
+  $('skqOne').onclick = function () { var it = _skQ.items[_skQ.sel]; if (it) _skQRun_([it]); };
+  $('skqPdf').onclick = _skQPdf_;
+  $('skqStop').onclick = function () { _skQ.cancel = true; if (_skQ.advance) _skQ.advance('stop'); };
+  $('skqClr').onclick = function () { if (_skQ.running) return; _skQ.items = []; _skQ.sel = 0; _skQ.pvKey = ''; _skQRender_(); };
+  $('skqList').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (b) {
+      var i = parseInt(b.getAttribute('data-i'), 10), it = _skQ.items[i];
+      if (!it) return;
+      if (b.getAttribute('data-act') === 'del' && !_skQ.running) { _skQ.items.splice(i, 1); _skQ.pvKey = ''; }
+      if (b.getAttribute('data-act') === 'retry') { it.status = 'waiting'; it.err = ''; _skQPump_(); }
+      _skQRender_(); return;
+    }
+    var row = e.target.closest ? e.target.closest('.skq-it') : null;
+    if (row) { _skQ.sel = parseInt(row.getAttribute('data-i'), 10) || 0; _skQRender_(); }
+  };
+  $('skqLang').onchange = function () {
+    o.lang = this.value;
+    if (!o.lang) return;
+    _skQ.items.forEach(function (it) {
+      if (it.status === 'printing') return;
+      it.params.lang = o.lang; it.html = ''; it.status = 'waiting';
+    });
+    _skQ.pvKey = ''; _skQRender_(); _skQPump_();
+  };
+  $('skqOrient').onchange = function () { o.orient = this.value; _skQRender_(); };
+  $('skqMode').onchange = function () { o.mode = this.value; };
+  $('skqQr').onchange = function () {
+    o.qr = this.checked;
+    $('skqQrMore').style.display = this.checked ? 'flex' : 'none';
+    _skQRender_();
+  };
+  $('skqQrPos').onchange = function () { o.qrPos = this.value; _skQRender_(); };
+  $('skqQrSize').onchange = function () { o.qrSize = parseInt(this.value, 10) || 90; _skQRender_(); };
+  var qt = null;
+  $('skqQrText').oninput = function () { var v = this.value; clearTimeout(qt); qt = setTimeout(function () { o.qrText = v; _skQRender_(); }, 350); };
+  window.addEventListener('resize', _skQLayout_);
+  _skQ.pvKey = '';
+  _skQRender_();
+}
+
+// ---------- نقطة الدخول (نفس الاسم والتوقيع القديمين) ----------
+// ===================== مركز الطباعة v7: طابور + إشعارات + معاينة + QR + PDF =====================
+var PC_ENABLED = true;          // false = الرجوع للإصدار السابق
+var PC_VER = 'v7';
+var _pc = {
+  items: [], seq: 0, fetching: false, sel: 0, run: null, panelOpen: false, bound: false,
+  nonce: '', win: null, final: null, blocked: false, pvKey: '', qrCache: {},
+  o: { lang: '', orient: 'auto', qr: false, qrPos: 'bl', qrSize: 90, qrText: '',
+       mode: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'manual' : 'auto' }
+};
+
+var _PC_CSS =
+  '#pcToasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,540px);pointer-events:none;direction:rtl;font-family:Tahoma,Arial,sans-serif;}' +
+  '.pc-toast{pointer-events:auto;width:100%;padding:12px 16px;border-radius:12px;background:#071522;color:#f1f5f9;border:1px solid #2b4d6b;border-right:6px solid #0a7e8c;font-size:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .4s;line-height:1.7;}' +
+  '.pc-toast.pc-ok{border-right-color:#15803d;}.pc-toast.pc-warn{border-right-color:#d97706;}.pc-toast.pc-err{border-right-color:#dc2626;}' +
+  '#pcDock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483646;display:none;align-items:center;gap:10px;width:min(94vw,580px);padding:10px 14px;background:#071522;border:2px solid #c9a227;border-radius:16px;color:#f1f5f9;direction:rtl;font-family:Tahoma,Arial,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.55);}' +
+  '#pcDock *{box-sizing:border-box;}#pcDock.pulse{animation:pcPulse .7s ease 3;}' +
+  '@keyframes pcPulse{50%{transform:translateX(-50%) scale(1.06);}}' +
+  '.pc-d-ic{font-size:24px;}.pc-d-txt{flex:1;min-width:0;}.pc-d-txt b{display:block;font-size:14px;color:#f5d77a;}' +
+  '.pc-d-txt small{display:block;font-size:11px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
+  '.pc-d-bar{height:5px;background:#12314d;border-radius:5px;margin-top:5px;overflow:hidden;}.pc-d-bar i{display:block;height:100%;width:0;background:#c9a227;transition:width .4s;}' +
+  '.pc-d-btn{border:0;border-radius:10px;padding:9px 14px;font-weight:900;font-size:13px;color:#fff;cursor:pointer;font-family:inherit;}' +
+  '#pcPanelOv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483645;background:rgba(2,6,23,.86);display:none;align-items:center;justify-content:center;padding:10px;direction:rtl;font-family:Tahoma,Arial,sans-serif;}' +
+  '#pcPanelOv *{box-sizing:border-box;}' +
+  '.pc-panel{width:100%;max-width:1250px;height:100%;max-height:96vh;display:flex;flex-direction:column;background:#0b1f33;border:2px solid #c9a227;border-radius:16px;overflow:hidden;color:#f1f5f9;}' +
+  '.pc-head{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#071522;border-bottom:3px solid #c9a227;}' +
+  '.pc-head b{color:#f5d77a;font-size:16px;white-space:nowrap;}.pc-head span{flex:1;color:#cbd5e1;font-size:12px;}.pc-head em{color:#64748b;font-size:10px;font-style:normal;}' +
+  '.pc-x{background:#1e3a52;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;}' +
+  '.pc-steps{display:flex;gap:6px;padding:8px 16px;background:#0f2a3d;flex-wrap:wrap;}' +
+  '.pc-steps span{padding:4px 14px;border-radius:30px;font-size:12px;font-weight:800;background:#12314d;color:#64748b;}' +
+  '.pc-steps span.act{background:#c9a227;color:#071522;}.pc-steps span.dn{background:#15803d;color:#fff;}' +
+  '.pc-status{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:14px;font-weight:700;line-height:1.8;border-bottom:1px solid #2b4d6b;}' +
+  '.pc-status span{flex:1;}.pc-st-info{background:#12314d;color:#e2e8f0;}.pc-st-ok{background:#14532d;color:#dcfce7;}.pc-st-warn{background:#78350f;color:#fef3c7;}.pc-st-err{background:#7f1d1d;color:#fee2e2;}.pc-st-run{background:#4c1d95;color:#ede9fe;}' +
+  '.pc-ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:10px 16px;background:#12314d;border-bottom:1px solid #2b4d6b;}' +
+  '.pc-ctrls label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#e2e8f0;}' +
+  '.pc-ctrls label.chk{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:#f5d77a;}' +
+  '.pc-ctrls select,.pc-ctrls input[type=text]{background:#071522;color:#f1f5f9;border:1px solid #4b6a85;border-radius:8px;padding:6px 8px;font-size:13px;font-family:inherit;min-width:110px;}' +
+  '.pc-ctrls input[type=text]{min-width:200px;}' +
+  '.pc-body{flex:1;display:flex;min-height:0;}' +
+  '.pc-list{width:340px;flex-shrink:0;overflow:auto;background:#0f2a3d;border-left:1px solid #2b4d6b;padding:8px;}' +
+  '.pc-it{display:flex;align-items:center;gap:7px;padding:8px;margin-bottom:6px;border-radius:10px;background:#12314d;border:2px solid transparent;cursor:pointer;font-size:12px;}' +
+  '.pc-it.on{border-color:#c9a227;background:#17405f;}' +
+  '.pc-n{width:22px;height:22px;border-radius:50%;background:#071522;color:#f5d77a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;}' +
+  '.pc-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;}.pc-t small{display:block;color:#fbbf24;font-size:10px;font-weight:700;}' +
+  '.pc-s{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap;background:#334155;color:#fff;}' +
+  '.s-loading{background:#d97706;}.s-ready{background:#0a7e8c;}.s-printing{background:#6d28d9;}.s-done{background:#15803d;}.s-error{background:#b91c1c;}' +
+  '.pc-ib{background:#071522;color:#fff;border:0;border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:12px;flex-shrink:0;}' +
+  '.pc-empty{color:#94a3b8;text-align:center;padding:30px 10px;font-size:13px;}' +
+  '.pc-view{position:relative;flex:1;overflow:auto;background:#475569;padding:14px 8px;}' +
+  '#pcStage{position:relative;margin:0 auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;}' +
+  '#pcFrame{position:absolute;top:0;left:0;border:0;background:#fff;transform-origin:0 0;}' +
+  '#pcBusy{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(7,21,34,.88);color:#f5d77a;font-weight:800;font-size:16px;text-align:center;padding:20px;}' +
+  '.pc-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#071522;border-top:3px solid #c9a227;}' +
+  '.pc-btn{border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:900;cursor:pointer;color:#fff;font-family:inherit;}' +
+  '.pc-btn.all{background:#0a7e8c;}.pc-btn.one{background:#12314d;border:1px solid #4b6a85;}.pc-btn.pdf{background:#6d28d9;}.pc-btn.stop{background:#b91c1c;}.pc-btn.clr{background:#334155;}' +
+  '.pc-btn:disabled{opacity:.45;cursor:not-allowed;}' +
+  '.pc-foot small{color:#94a3b8;font-size:11px;flex:1;min-width:160px;}' +
+  '@media(max-width:760px){#pcPanelOv{padding:0;}.pc-panel{max-height:100vh;border-radius:0;}.pc-body{flex-direction:column;}.pc-list{width:100%;max-height:30vh;border-left:0;border-bottom:1px solid #2b4d6b;}.pc-ctrls input[type=text]{min-width:100%;}.pc-ctrls label{flex:1 1 45%;}.pc-btn{flex:1 1 40%;}.pc-status{flex-wrap:wrap;}}';
+
+function _pcEl(id) { return document.getElementById(id); }
+function _pcEsc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function _pcMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }
+function _pcCss() {
+  if (_pcEl('pcCss')) return;
+  var s = document.createElement('style'); s.id = 'pcCss'; s.textContent = _PC_CSS; document.head.appendChild(s);
+}
+function _pcFront() {
+  ['pcPanelOv', 'pcDock', 'pcToasts'].forEach(function (id) {
+    var e = _pcEl(id); if (e && e.parentNode === document.body) document.body.appendChild(e);
+  });
+}
+
+// ---------- الإشعارات ----------
+function _pcNotify(msg, type, ms) {
+  _pcCss();
+  var b = _pcEl('pcToasts');
+  if (!b) { b = document.createElement('div'); b.id = 'pcToasts'; document.body.appendChild(b); }
+  else if (b !== document.body.lastChild) { document.body.appendChild(b); }
+  var t = document.createElement('div');
+  t.className = 'pc-toast pc-' + (type || 'info');
+  t.textContent = msg;
+  b.appendChild(t);
+  setTimeout(function () { t.style.opacity = '0'; setTimeout(function () { try { t.remove(); } catch (e) {} }, 450); }, ms || 3500);
+  try { if (type === 'ok' && navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+}
+function _pcPulse() {
+  var d = _pcEl('pcDock'); if (!d) return;
+  d.classList.remove('pulse'); void d.offsetWidth; d.classList.add('pulse');
+  setTimeout(function () { d.classList.remove('pulse'); }, 2400);
+}
+
+
+// ---------- حارس البطاقة + شريط أزرار نافذة الطباعة ----------
+function _pcGuardJs(noPrint) {
+  return '(function(){' +
+    'var nAdd=window.addEventListener.bind(window);window.__pcAdd=nAdd;' +
+    'window.addEventListener=function(t,f,o){if(t==="afterprint"||t==="beforeprint")return;return nAdd(t,f,o);};' +
+    'try{Object.defineProperty(window,"onafterprint",{configurable:true,get:function(){return null;},set:function(){}});}catch(e){}' +
+    'try{Object.defineProperty(window,"onbeforeprint",{configurable:true,get:function(){return null;},set:function(){}});}catch(e){}' +
+    'try{var mm=window.matchMedia;window.matchMedia=function(q){var r=mm.call(window,q);if(/print/i.test(String(q))){r.addListener=function(){};r.addEventListener=function(){};}return r;};}catch(e){}' +
+    'window.close=function(){};' + (noPrint ? 'window.print=function(){};' : '') +
+    'var MSG=/تم إرسال البطاقة|إغلاق هذا التبويب/;var snap=null,obs=null;' +
+    'function take(){try{if(!document.body)return;var c=document.body.cloneNode(true);var b=c.querySelector("#pcBar");if(b)b.remove();if(!MSG.test(c.innerText||c.textContent||""))snap=c.innerHTML;}catch(e){}}' +
+    'function watch(){try{obs=new MutationObserver(function(){try{var t=document.body.innerText||document.body.textContent||"";if(snap&&MSG.test(t)&&t.length<400){obs.disconnect();document.body.innerHTML=snap;if(window.__pcBar)window.__pcBar();setTimeout(watch,60);}}catch(e){}});obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}}' +
+    'nAdd("load",function(){setTimeout(take,1500);setTimeout(watch,1500);});' +
+  '})();';
+}
+function _pcBarJs(id, pos, total) {
+  return '(function(){var N=' + JSON.stringify(_pc.nonce) + ',I=' + Number(id) + ';' +
+    'function send(e){try{window.opener.postMessage({pc:N,id:I,ev:e},"*");}catch(x){}}' +
+    'window.__pcAdd("afterprint",function(){send("after");});' +
+    'function bar(){var o=document.getElementById("pcBar");if(o)o.remove();var b=document.createElement("div");b.id="pcBar";b.className="pc-noprint";' +
+      'b.style.cssText="position:fixed;bottom:12px;right:12px;left:12px;max-width:580px;margin:0 auto;z-index:2147483000;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;direction:rtl;font:700 14px Tahoma,Arial,sans-serif;background:#071522;padding:10px;border-radius:14px;border:2px solid #c9a227;box-shadow:0 8px 30px rgba(0,0,0,.5);";' +
+      'var l=document.createElement("span");l.style.color="#f5d77a";l.textContent="بطاقة ' + Number(pos) + ' من ' + Number(total) + '";b.appendChild(l);' +
+      'function mk(t,bg,f){var x=document.createElement("button");x.textContent=t;x.style.cssText="padding:10px 16px;border:0;border-radius:10px;color:#fff;cursor:pointer;font:inherit;background:"+bg;x.onclick=f;b.appendChild(x);}' +
+      'mk("🖨️ طباعة","#0a7e8c",function(){window.print();});mk("⏭ التالي","#334155",function(){send("next");});mk("⏹ إيقاف","#b91c1c",function(){send("stop");});' +
+      'document.body.appendChild(b);}' +
+    'window.__pcBar=bar;window.__pcAdd("load",bar);' +
+    'var st=document.createElement("style");st.textContent="@media print{.pc-noprint{display:none!important}}";document.head.appendChild(st);' +
+  '})();';
+}
+
+
+
+
+// ---------- الطباعة بالتتابع ----------
+function _pcRun(list) {
+  if (_pc.run) { _pcNotify('⏳ الطباعة جارية الآن', 'info', 2500); return; }
+  list = list.filter(function (it) { return (it.status === 'ready' || it.status === 'done') && it.html; });
+  if (!list.length) { _pcNotify('⚠️ لا توجد بطاقات جاهزة بعد — انتظر اكتمال التجهيز', 'warn', 3500); return; }
+  var win = window.open('', 'pcPrintWin', 'width=1100,height=850,scrollbars=yes,resizable=yes');
+  if (!win) {
+    _pc.blocked = true; _pcOpenPanel();
+    _pcNotify('🚫 المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة لهذا الموقع ثم اضغط طباعة مرة أخرى', 'err', 9000);
+    _pcRender(); return;
+  }
+  _pc.blocked = false; _pc.final = null; _pc.win = win;
+  try {
+    win.document.open();
+    win.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>جاري التجهيز...</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071522;color:#f5d77a;font-family:Tahoma,Arial,sans-serif;font-weight:700;font-size:18px;text-align:center;padding:20px;">⏳ جاري تجهيز الطباعة...</body></html>');
+    win.document.close();
+  } catch (e) {}
+  _pc.nonce = 'q' + Math.random().toString(36).slice(2) + Date.now();
+  var run = { idx: 0, total: list.length, list: list, cancel: false, advance: null, curId: 0, curPrinted: false, doneCount: 0, title: '' };
+  _pc.run = run;
+
+  var handler = function (ev) {
+    var d = ev.data;
+    if (!d || d.pc !== _pc.nonce || ev.source !== win || d.id !== run.curId) return;
+    if (d.ev === 'after') {
+      run.curPrinted = true;
+      _pcNotify('✅ اكتملت الطباعة (أو أُغلق مربع الطباعة)', 'ok', 2200);
+      if (_pc.o.mode === 'auto' && run.advance) run.advance('after');
+    } else if (d.ev === 'next' && run.advance) { run.advance(run.curPrinted ? 'after' : 'skip'); }
+    else if (d.ev === 'stop') { run.cancel = true; if (run.advance) run.advance('stop'); }
+  };
+  window.addEventListener('message', handler);
+
+  var finish = function (msg, type) {
+    clearInterval(watch);
+    window.removeEventListener('message', handler);
+    _pc.run = null;
+    try { if (!win.closed) win.close(); } catch (e) {}
+    _pc.final = (type === 'ok' ? '🎉 ' : 'ℹ️ ') + msg;
+    run.list.forEach(function (it) { if (it.status === 'printing') it.status = 'ready'; });
+    _pcNotify(_pc.final, type === 'ok' ? 'ok' : 'warn', 4500);
+    if (!_pc.panelOpen) _pcPulse();
+    _pcRender();
+  };
+  var watch = setInterval(function () {
+    if (win.closed && _pc.run === run) { run.cancel = true; if (run.advance) run.advance('stop'); else finish('أُغلقت نافذة الطباعة', 'warn'); }
+  }, 1500);
+
+  var step = function () {
+    if (run.cancel) { finish('أُوقف الطابور (طُبعت ' + run.doneCount + ' من ' + run.total + ')', 'warn'); return; }
+    if (win.closed) { finish('أُغلقت نافذة الطباعة', 'warn'); return; }
+    if (run.idx >= run.total) { finish('انتهت طباعة ' + run.doneCount + ' من ' + run.total + ' بطاقة', 'ok'); return; }
+    var it = run.list[run.idx++];
+    it.status = 'printing'; run.curId = it.id; run.curPrinted = false; run.title = it.title || '';
+    _pcRender();
+    try {
+      win.document.open();
+      win.document.write(_pcBuild(it, 'print', run.idx, run.total));
+      win.document.close();
+    } catch (e) { it.status = 'error'; it.err = e.message; _pcNotify('❌ تعذّرت كتابة البطاقة: ' + e.message, 'err', 5000); step(); return; }
+    var title = it.title || '';
+    var setT = function () { try { win.document.title = title; } catch (e) {} };
+    setT(); setTimeout(setT, 300); setTimeout(setT, 1000);
+    var waiting = true, timer = null;
+    run.advance = function (why) {
+      if (!waiting) return;
+      waiting = false; clearTimeout(timer); run.advance = null;
+      var printed = run.curPrinted;
+      it.status = printed ? 'done' : 'ready';
+      if (printed) run.doneCount++;
+      _pcRender();
+      setTimeout(step, 700);
+    };
+    if (_pc.o.mode === 'auto' && !/\.print\s*\(/.test(it.html)) {
+      setTimeout(function () { try { win.focus(); win.print(); } catch (e) {} }, 900);
+    }
+    timer = setTimeout(function () { if (run.advance) run.advance('timeout'); }, 600000);
+  };
+  _pcNotify('🖨️ فُتحت نافذة الطباعة — ' + list.length + ' بطاقة', 'info', 3500);
+  _pcRender();
+  _pcEnsureQr(step);
+}
+
+// ---------- PDF من المتصفح (البيانات الحقيقية + QR + الاتجاه) ----------
+function _pcLoadScript(src, test, cb) {
+  if (test()) { cb(true); return; }
+  var s = document.createElement('script'); s.src = src;
+  s.onload = function () { cb(!!test()); }; s.onerror = function () { cb(false); };
+  document.head.appendChild(s);
+}
+function _pcEnsurePdfLibs(cb) {
+  _pcLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', function () { return !!window.html2canvas; }, function (ok1) {
+    if (!ok1) { cb(false); return; }
+    _pcLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function () { return !!(window.jspdf && window.jspdf.jsPDF); }, cb);
+  });
+}
+function _pcPdf() {
+  var it = _pc.items[_pc.sel];
+  if (!it || !it.html) { _pcNotify('⚠️ حدّد بطاقة جاهزة أولاً', 'warn', 3000); return; }
+  var btn = _pcEl('pcPdf'), orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التجهيز...'; }
+  var reset = function () { if (btn) { btn.disabled = false; btn.textContent = orig; } };
+  _pcNotify('⏳ جاري إنشاء PDF للبطاقة...', 'info', 2500);
+  _pcEnsureQr(function () { _pcEnsurePdfLibs(function (ok) {
+    if (!ok) { reset(); _pcNotify('❌ تعذّر تحميل مكتبات PDF (تحقق من الإنترنت)', 'err', 5000); return; }
+    var land = (_pc.o.orient === 'landscape'), W = land ? 1123 : 794;
+    var fr = document.createElement('iframe');
+    fr.style.cssText = 'position:fixed;left:0;top:0;width:' + W + 'px;height:1200px;border:0;opacity:0.01;z-index:-1;pointer-events:none;background:#fff;';
+    document.body.appendChild(fr);
+    var cleanup = function () { try { fr.remove(); } catch (e) {} };
+    var started = false;
+    var go = function () {
+      if (started) return; started = true;
+      try {
+        var doc = fr.contentDocument, body = doc.body;
+        var H = Math.max(body.scrollHeight, doc.documentElement.scrollHeight, 300);
+        var Wd = Math.max(W, doc.documentElement.scrollWidth || 0);
+        if (_pc.o.orient === 'auto' && Wd > W * 1.1) land = true;
+        fr.style.height = H + 'px';
+        var sc = _pcMobile() ? 1.5 : 2;
+        while (sc > 1 && (Wd * sc) * (H * sc) > 16000000) sc -= 0.25;
+        html2canvas(body, { scale: sc, useCORS: true, backgroundColor: '#ffffff', width: Wd, height: H, windowWidth: Wd, windowHeight: H, scrollX: 0, scrollY: 0 })
+          .then(function (canvas) {
+            var JS = window.jspdf.jsPDF, pdf = new JS({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+            var pw = land ? 297 : 210, ph = land ? 210 : 297, ratio = pw / canvas.width, pageH = Math.floor(ph / ratio), y = 0, first = true;
+            while (y < canvas.height) {
+              var sh = Math.min(pageH, canvas.height - y);
+              var c = document.createElement('canvas'); c.width = canvas.width; c.height = sh;
+              var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(canvas, 0, y, canvas.width, sh, 0, 0, canvas.width, sh);
+              if (!first) pdf.addPage(); first = false;
+              pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, sh * ratio);
+              y += sh;
+            }
+            var blob = pdf.output('blob');
+            cleanup(); reset();
+            var safe = String(it.params.type || 'card').replace(/[^A-Za-z0-9_\-]/g, '') || 'card';
+            var name = 'Card_' + safe + '_' + String(it.params.date || '').replace(/[^0-9\-]/g, '') + '.pdf';
+            var file = new File([blob], name, { type: 'application/pdf' });
+            var download = function () {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob); a.download = name;
+              document.body.appendChild(a); a.click();
+              setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
+              _pcNotify('✅ تم إنشاء ملف PDF', 'ok', 3000);
+            };
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: name }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
+            } else { download(); }
+          })
+          .catch(function (e) { cleanup(); reset(); _pcNotify('❌ فشل إنشاء PDF: ' + (e && e.message ? e.message : e), 'err', 6000); });
+      } catch (e) { cleanup(); reset(); _pcNotify('❌ فشل إنشاء PDF: ' + e.message, 'err', 6000); }
+    };
+    fr.addEventListener('load', function () {
+      var d = fr.contentDocument, p = (d && d.fonts && d.fonts.ready) ? d.fonts.ready : Promise.resolve();
+      p.then(function () { setTimeout(go, 1200); });
+    });
+    setTimeout(go, 7000);
+    fr.srcdoc = _pcBuild(it, 'pdf');
+  }); });
+}
+
+// ---------- الواجهة ----------
+var _PC_LABELS = { waiting: 'بالانتظار', loading: 'جاري التجهيز', ready: 'جاهزة', printing: 'تُطبع الآن', done: 'طُبعت ✓', error: 'خطأ' };
+
+
+
+function _pcBind() {
+  if (_pc.bound) return; _pc.bound = true;
+  var $ = _pcEl, o = _pc.o;
+  $('pcMode').value = o.mode; $('pcLang').value = o.lang; $('pcOrient').value = o.orient;
+  $('pcMin').onclick = _pcMinimize;
+  $('pcAll').onclick = function () { _pcRun(_pc.items.slice()); };
+  $('pcOne').onclick = function () { var it = _pc.items[_pc.sel]; if (it) _pcRun([it]); };
+  $('pcPdf').onclick = _pcPdf;
+  $('pcStop').onclick = function () { var r = _pc.run; if (r) { r.cancel = true; if (r.advance) r.advance('stop'); } };
+  $('pcClr').onclick = function () { if (_pc.run) return; _pc.items = []; _pc.sel = 0; _pc.pvKey = ''; _pc.final = null; _pcNotify('🗑 تم تفريغ الطابور', 'info', 2000); _pcRender(); };
+  $('pcList').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (b) {
+      var i = parseInt(b.getAttribute('data-i'), 10), it = _pc.items[i];
+      if (!it) return;
+      if (b.getAttribute('data-act') === 'del' && !_pc.run) { _pc.items.splice(i, 1); _pc.pvKey = ''; }
+      if (b.getAttribute('data-act') === 'retry') { it.status = 'waiting'; it.err = ''; _pcPump(); }
+      _pcRender(); return;
+    }
+    var row = e.target.closest ? e.target.closest('.pc-it') : null;
+    if (row) { _pc.sel = parseInt(row.getAttribute('data-i'), 10) || 0; _pcRender(); }
+  };
+  $('pcLang').onchange = function () {
+    o.lang = this.value;
+    if (!o.lang) { _pcNotify('اللغة: كما هي في كل بطاقة', 'info', 2000); return; }
+    var n = 0;
+    _pc.items.forEach(function (it) {
+      if (it.status === 'printing') return;
+      it.params.lang = o.lang;
+      it.oldHtml = it.html || it.oldHtml || ''; it.html = ''; it.status = 'waiting'; it.langChange = !!it.oldHtml; n++;
+    });
+    _pc.pvKey = '';
+    _pcNotify('🌐 جاري تطبيق اللغة ' + o.lang + ' على ' + n + ' بطاقة...', 'info', 3000);
+    _pcRender(); _pcPump();
+  };
+  $('pcOrient').onchange = function () { o.orient = this.value; _pcRender(); };
+  $('pcMode').onchange = function () { o.mode = this.value; _pcRender(); };
+  $('pcQr').onchange = function () { o.qr = this.checked; $('pcQrMore').style.display = this.checked ? 'flex' : 'none'; _pcRender(); };
+  $('pcQrPos').onchange = function () { o.qrPos = this.value; _pcRender(); };
+  $('pcQrSize').onchange = function () { o.qrSize = parseInt(this.value, 10) || 90; _pcRender(); };
+  var qt = null;
+  $('pcQrText').oninput = function () { var v = this.value; clearTimeout(qt); qt = setTimeout(function () { o.qrText = v; _pcRender(); }, 350); };
+  window.addEventListener('resize', _pcLayout);
+}
+
+function _pcMinimize() {
+  var ov = _pcEl('pcPanelOv'); if (ov) ov.style.display = 'none';
+  _pc.panelOpen = false; _pcRender();
+}
+
+function _pcStatusInfo() {
+  var run = _pc.run, items = _pc.items;
+  if (run) {
+    return { t: 'run', focus: true,
+      h: '🖨️ <b>الطباعة جارية الآن</b> — البطاقة ' + run.idx + ' من ' + run.total + (run.title ? (' (' + _pcEsc(run.title) + ')') : '') +
+         '.<br>فُتحت نافذة طباعة منفصلة. أكمل الطباعة فيها' + (_pc.o.mode === 'manual' ? ' ثم اضغط «⏭ التالي».' : '، وسينتقل الطابور تلقائياً بعد كل طباعة.') };
+  }
+  if (_pc.blocked) return { t: 'err', h: '🚫 <b>منع المتصفح نافذة الطباعة.</b> اسمح بالنوافذ المنبثقة لهذا الموقع (أيقونة في شريط العنوان) ثم اضغط «طباعة» مرة أخرى.' };
+  if (_pc.final) return { t: 'ok', h: _pcEsc(_pc.final) };
+  if (!items.length) return { t: 'info', h: 'الطابور فارغ — اضغط «طباعة» على أي بطاقة لإضافتها.' };
+  var loading = 0, ready = 0, err = 0, same = 0;
+  items.forEach(function (it) {
+    if (it.status === 'waiting' || it.status === 'loading') loading++;
+    else if (it.status === 'error') err++;
+    else ready++;
+    if (it.langSame) same++;
+  });
+  if (loading) return { t: 'info', h: '⏳ جاري تجهيز ' + loading + ' بطاقة من الخادم... (' + ready + ' جاهزة)' };
+  if (err) return { t: 'warn', h: '⚠️ تعذّر تجهيز ' + err + ' بطاقة — اضغط ↻ بجانبها لإعادة المحاولة.' + (ready ? ' يمكنك طباعة الجاهزة (' + ready + ').' : '') };
+  if (same) return { t: 'warn', h: '⚠️ اللغة المختارة لم تغيّر محتوى ' + same + ' بطاقة — الخادم لا يطبّقها على هذا القالب. البطاقات جاهزة للطباعة كما هي.' };
+  return { t: 'ok', h: '✅ <b>' + ready + ' بطاقة جاهزة.</b> راجع المعاينة ثم اضغط «🖨️ طباعة الكل بالتتابع». ستفتح نافذة طباعة منفصلة.' };
+}
+
+function _pcLayout() {
+  var fr = _pcEl('pcFrame'), stage = _pcEl('pcStage'), view = _pcEl('pcView');
+  if (!fr || !stage || !view) return;
+  var doc; try { doc = fr.contentDocument; } catch (e) { return; }
+  if (!doc || !doc.documentElement) return;
+  var base = (_pc.o.orient === 'landscape') ? 1123 : 794;
+  fr.style.width = base + 'px';
+  var w = Math.max(base, doc.documentElement.scrollWidth || 0);
+  fr.style.width = w + 'px'; fr.style.height = '200px';
+  var h = Math.max(doc.documentElement.scrollHeight || 0, doc.body ? doc.body.scrollHeight : 0, 300);
+  fr.style.height = h + 'px';
+  var k = Math.min(1, Math.max(240, view.clientWidth - 16) / w);
+  fr.style.transform = 'scale(' + k + ')';
+  stage.style.width = (w * k) + 'px'; stage.style.height = (h * k) + 'px';
+}
+
+function _pcPreview() {
+  var it = _pc.items[_pc.sel], fr = _pcEl('pcFrame'), busy = _pcEl('pcBusy');
+  if (!fr || !busy) return;
+  var say = function (m) { busy.style.display = 'flex'; busy.textContent = m; };
+  if (!it) { say('لا توجد بطاقات في الطابور'); return; }
+  if (it.status === 'waiting' || it.status === 'loading') { say('⏳ جاري تجهيز البطاقة من الخادم...'); return; }
+  if (it.status === 'error') { say('❌ ' + it.err); return; }
+  _pcEnsureQr(function () {
+    say('⏳ جاري العرض...');
+    fr.onload = function () { _pcLayout(); busy.style.display = 'none'; setTimeout(_pcLayout, 700); };
+    fr.srcdoc = _pcBuild(it, 'preview');
+  });
+}
+
+function _pcRender() {
+  var items = _pc.items, run = _pc.run, o = _pc.o;
+  if (_pc.sel >= items.length) _pc.sel = Math.max(0, items.length - 1);
+  var ready = 0, loading = 0, doneN = 0;
+  items.forEach(function (it) {
+    if (it.status === 'ready' || it.status === 'done') ready++;
+    if (it.status === 'waiting' || it.status === 'loading') loading++;
+    if (it.status === 'done') doneN++;
+  });
+  var si = _pcStatusInfo();
+
+  // الشريط العائم
+  var dock = _pcEl('pcDock');
+  if (dock) {
+    dock.style.display = (items.length && !_pc.panelOpen) ? 'flex' : 'none';
+    _pcEl('pcDockT').textContent = '🖨️ مركز الطباعة — ' + items.length + ' بطاقة';
+    _pcEl('pcDockS').textContent = si.h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&');
+    var pct = run ? Math.round((run.doneCount / Math.max(1, run.total)) * 100) : (items.length ? Math.round((ready / items.length) * 100) : 0);
+    _pcEl('pcDockF').style.width = pct + '%';
+    _pcEl('pcDockPrint').disabled = !!run || !ready;
+  }
+
+  var list = _pcEl('pcList');
+  if (!list) return;     // اللوحة لم تُبْنَ بعد
+  _pcEl('pcCount').textContent = items.length + ' بطاقة' + (loading ? ' — جاري تجهيز ' + loading : '');
+
+  // الخطوات
+  _pcEl('pcS1').className = items.length ? 'dn' : 'act';
+  _pcEl('pcS2').className = run ? 'dn' : (ready ? 'act' : '');
+  _pcEl('pcS3').className = run ? 'act' : (_pc.final && /🎉/.test(_pc.final) ? 'dn' : '');
+
+  // شريط الحالة
+  var st = _pcEl('pcStatus');
+  st.className = 'pc-status pc-st-' + si.t;
+  st.innerHTML = '<span>' + si.h + '</span>' + (si.focus ? '<button type="button" id="pcFocus" class="pc-btn one">إظهار نافذة الطباعة</button>' : '');
+  var f = _pcEl('pcFocus'); if (f) f.onclick = function () { try { _pc.win.focus(); } catch (e) {} };
+
+  if (!items.length) { list.innerHTML = '<div class="pc-empty">الطابور فارغ.<br>اضغط «طباعة» على أي بطاقة لإضافتها.</div>'; }
+  else {
+    var h = '';
+    items.forEach(function (it, i) {
+      var t = it.title || [it.params.type, it.params.transport, it.params.umrah].filter(Boolean).join(' - ');
+      h += '<div class="pc-it' + (i === _pc.sel ? ' on' : '') + '" data-i="' + i + '">' +
+        '<span class="pc-n">' + (i + 1) + '</span>' +
+        '<span class="pc-t" title="' + _pcEsc(t) + '">' + _pcEsc(t) + (it.langSame ? '<small>اللغة لم تتغير</small>' : '') + '</span>' +
+        '<span class="pc-s s-' + it.status + '">' + _PC_LABELS[it.status] + '</span>' +
+        (it.status === 'error' ? '<button class="pc-ib" data-act="retry" data-i="' + i + '" title="إعادة المحاولة">↻</button>' : '') +
+        (run ? '' : '<button class="pc-ib" data-act="del" data-i="' + i + '" title="حذف">✕</button>') + '</div>';
+    });
+    list.innerHTML = h;
+  }
+  _pcEl('pcAll').disabled = !!run || !ready;
+  _pcEl('pcAll').textContent = '🖨️ طباعة الكل بالتتابع (' + ready + ')';
+  _pcEl('pcOne').disabled = !!run || !(items[_pc.sel] && items[_pc.sel].html);
+  _pcEl('pcPdf').disabled = !(items[_pc.sel] && items[_pc.sel].html);
+  _pcEl('pcStop').style.display = run ? '' : 'none';
+  _pcEl('pcClr').disabled = !!run || !items.length;
+
+  var cur = items[_pc.sel];
+  var s2 = cur ? ((cur.status === 'printing' || cur.status === 'done') ? 'ready' : cur.status) : 'none';
+  var key = (cur ? cur.id : 0) + '|' + s2 + '|' + o.orient + '|' + o.qr + '|' + o.qrPos + '|' + o.qrSize + '|' + o.qrText + '|' + (cur && cur.html ? cur.html.length : 0);
+  if (key !== _pc.pvKey) { _pc.pvKey = key; _pcPreview(); }
+}
+
+// ---------- نقطة الدخول (نفس الاسم والتوقيع) ----------
 function _executeCardPrint(templateId, transport, umrah, dateOverride, selectorValue) {
+  try {
+    var dateValue = dateOverride || ((typeof STATE !== 'undefined' && STATE && STATE.selectedDate) ? STATE.selectedDate : '');
+    if (!dateValue) { _pcNotify('⚠️ اختر التاريخ أولاً', 'warn', 2500); return; }
+    if (!PC_ENABLED) { return _executeCardPrintV6_(templateId, transport, umrah, dateOverride, selectorValue); }
+    var lang = 'AR';
+    try { lang = localStorage.getItem('card_lang') || 'AR'; } catch (e) {}
+    var title = '';
+    try { title = _computeClientTitle(templateId, dateValue, transport, umrah, selectorValue); } catch (e) {}
+    _pcAdd({ type: templateId, date: dateValue, transport: transport || '', umrah: umrah || '', lang: lang, selector: selectorValue || '' }, title);
+  } catch (err) {
+    alert('❌ خطأ في مركز الطباعة (' + PC_VER + '): ' + (err && err.message ? err.message : err));
+  }
+}
+
+// ===================== مركز الطباعة v8: يعيد تعريف دوال v7 (الأخيرة تغلب) =====================
+PC_VER = 'v8';
+var PC_FETCH_TIMEOUT = 45000;   // مهلة تجهيز كل بطاقة من الخادم (مللي ثانية)
+var PC_AUTO_OPEN_MS = 8000;        // مثال: 8000 = تُفتح اللوحة تلقائياً بعد 8 ثوانٍ من آخر بطاقة تُضاف (0 = لا تُفتح)
+
+_PC_CSS +=
+  '#pcDock{left:14px;right:auto;bottom:14px;transform:none;width:min(94vw,440px);padding:10px 12px;gap:8px;}' +
+  '@keyframes pcPulse{50%{transform:scale(1.06);}}' +
+  '#pcDock .pc-d-btn{padding:8px 11px;font-size:12px;white-space:nowrap;}' +
+  '#pcPanelOv .pc-panel{max-width:1000px;height:86vh;max-height:92vh;}' +
+  '#pcPanelOv.max{padding:0;}#pcPanelOv.max .pc-panel{max-width:none;width:100%;height:100%;max-height:100vh;border-radius:0;}' +
+  '.pc-head .pc-x{flex-shrink:0;}' +
+  '@media(max-width:760px){#pcDock{left:8px;right:8px;bottom:8px;width:auto;}#pcPanelOv .pc-panel{max-width:none;height:100%;max-height:100vh;border-radius:0;}}';
+
+// ---------- نافذة تأكيد داخلية ----------
+function _pcConfirm(msg, yes) {
+  var old = _pcEl('pcConfirm'); if (old) old.remove();
+  var ov = document.createElement('div'); ov.id = 'pcConfirm';
+  ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(2,6,23,.7);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tahoma,Arial,sans-serif;';
+  ov.innerHTML = '<div style="background:#071522;color:#f1f5f9;border:2px solid #c9a227;border-radius:14px;padding:18px 20px;max-width:420px;width:100%;text-align:center;line-height:1.9;font-weight:700;">' +
+    '<div style="margin-bottom:14px;">' + _pcEsc(msg) + '</div>' +
+    '<button type="button" id="pcCfYes" style="background:#b91c1c;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:900 14px Tahoma,Arial;cursor:pointer;margin-inline:4px;">نعم، أغلق</button>' +
+    '<button type="button" id="pcCfNo" style="background:#334155;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:900 14px Tahoma,Arial;cursor:pointer;margin-inline:4px;">إلغاء</button></div>';
+  document.body.appendChild(ov);
+  _pcEl('pcCfNo').onclick = function () { ov.remove(); };
+  _pcEl('pcCfYes').onclick = function () { ov.remove(); yes(); };
+}
+
+function _pcDoClose() {
+  _pc.items = []; _pc.sel = 0; _pc.pvKey = ''; _pc.final = null; _pc.blocked = false; _pc.panelOpen = false;
+  clearTimeout(_pc.autoT);
+  var ov = _pcEl('pcPanelOv'); if (ov) ov.style.display = 'none';
+  _pcRender();
+  _pcNotify('تم إغلاق مركز الطباعة', 'info', 2000);
+}
+function _pcCloseCenter() {
+  if (_pc.run) { _pcNotify('⏹ أوقف الطباعة أولاً ثم أغلق المركز', 'warn', 3500); return; }
+  if (!_pc.items.length) { _pcDoClose(); return; }
+  _pcConfirm('سيتم تفريغ الطابور (' + _pc.items.length + ' بطاقة) وإغلاق مركز الطباعة. متابعة؟', _pcDoClose);
+}
+function _pcToggleMax() {
+  _pc.max = !_pc.max;
+  var ov = _pcEl('pcPanelOv'); if (!ov) return;
+  ov.classList.toggle('max', _pc.max);
+  var b = _pcEl('pcMax');
+  if (b) { b.textContent = _pc.max ? '🗗' : '⛶'; b.title = _pc.max ? 'استعادة الحجم' : 'تكبير'; }
+  _pc.pvKey = ''; _pcRender();
+}
+
+// ---------- الشريط المصغّر في الزاوية (هو الحالة الافتراضية) ----------
+function _pcEnsureDock() {
+  _pcCss();
+  if (_pcEl('pcDock')) return;
+  var d = document.createElement('div'); d.id = 'pcDock';
+  d.innerHTML = '<span class="pc-d-ic">🖨️</span><div class="pc-d-txt"><b id="pcDockT"></b><small id="pcDockS"></small><div class="pc-d-bar"><i id="pcDockF"></i></div></div>' +
+    '<button type="button" class="pc-d-btn" id="pcDockOpen" style="background:#c9a227;color:#071522;" title="فتح مركز الطباعة">⤢ تكبير</button>' +
+    '<button type="button" class="pc-d-btn" id="pcDockPrint" style="background:#0a7e8c;" title="طباعة كل البطاقات بالتتابع">🖨️ طباعة</button>' +
+    '<button type="button" class="pc-d-btn" id="pcDockClose" style="background:#334155;" title="إغلاق مركز الطباعة">✕</button>';
+  document.body.appendChild(d);
+  _pcEl('pcDockOpen').onclick = _pcOpenPanel;
+  _pcEl('pcDockPrint').onclick = function () { _pcRun(_pc.items.slice()); };
+  _pcEl('pcDockClose').onclick = _pcCloseCenter;
+}
+
+
+
+
+function _pcAnnounceReady() {
+  var loading = 0, ready = 0;
+  _pc.items.forEach(function (x) {
+    if (x.status === 'waiting' || x.status === 'loading') loading++;
+    else if (x.status === 'ready' || x.status === 'done') ready++;
+  });
+  if (loading || !ready || _pc.run || _pc.panelOpen || !_pc.announce) return;
+  _pc.announce = false;
+  _pcNotify('✅ ' + ready + ' بطاقة جاهزة — اضغط «تكبير» للمراجعة أو «طباعة» مباشرة', 'ok', 4000);
+  _pcPulse();
+}
+
+
+
+
+// ===================== مركز الطباعة v9: اللغة تُطبَّق من الخادم =====================
+PC_VER = 'v9';
+var PC_SERVER_LANG = true;   // الخادم يترجم البطاقة، والمتصفح لا يترجم شيئاً
+
+// قائمة اللغات الحقيقية (بدل المعطّلة)
+var _pcPanelHtmlV8 = _pcPanelHtml;
+_pcPanelHtml = function () {
+  return _pcPanelHtmlV8().replace(/<label>لغة البطاقات[\s\S]*?<\/select><\/label>/,
+    '<label>لغة البطاقات<select id="pcLang"><option value="AR">🇸🇦 العربية</option><option value="UR">🇵🇰 اردو</option><option value="EN">🇬🇧 English</option><option value="BN">🇧🇩 বাংলা</option></select></label>');
+};
+
+// ربط تغيير اللغة بعد فتح اللوحة
+var _pcOpenPanelV8 = _pcOpenPanel;
+_pcOpenPanel = function () {
+  _pcOpenPanelV8();
+  var s = _pcEl('pcLang');
+  if (s && !s._v9) {
+    s._v9 = true;
+    s.value = String(_pc.o.lang || 'AR').toUpperCase();
+    s.onchange = function () { _pcLangChange(this.value, this); };
+  }
+};
+
+
+// كل بطاقة جديدة تأخذ اللغة المختارة حالياً
+var _pcAddV8 = _pcAdd;
+_pcAdd = function (params, title) {
+  params = params || {};
+  params.lang = String(_pc.o.lang || 'AR').toUpperCase();
+  return _pcAddV8(params, title);
+};
+
+// جلب البطاقة بلغتها (مع المهلة، وإعادة الطلب إن تغيّرت اللغة أثناء الجلب)
+_pcPump = function () {
+  if (_pc.fetching) return;
+  var it = null;
+  for (var i = 0; i < _pc.items.length; i++) { if (_pc.items[i].status === 'waiting') { it = _pc.items[i]; break; } }
+  if (!it) { _pcAnnounceReady(); return; }
+  _pc.fetching = true; it.status = 'loading';
+  var myId = it.fetchId = (it.fetchId || 0) + 1, timedOut = false;
+  var p = it.params;
+  var sentLang = String(p.lang || _pc.o.lang || 'AR').toUpperCase();
+  _pcRender();
+  var wd = setTimeout(function () {
+    timedOut = true; _pc.fetching = false;
+    if (it.fetchId === myId) { it.status = 'error'; it.err = 'انتهت مهلة الخادم — اضغط ↻ للمحاولة مرة أخرى'; }
+    _pcNotify('⏱️ تأخر الخادم في تجهيز «' + (it.title || 'بطاقة') + '» — أعد المحاولة بزر ↻', 'warn', 6000);
+    _pcRender(); _pcPump();
+  }, PC_FETCH_TIMEOUT);
+  google.script.run
+    .withSuccessHandler(function (r) {
+      clearTimeout(wd);
+      if (!timedOut) _pc.fetching = false;
+      if (it.fetchId === myId && _pc.items.indexOf(it) >= 0) {
+        if (String(p.lang || 'AR').toUpperCase() !== sentLang) {
+          it.status = 'waiting';   // تغيّرت اللغة أثناء الجلب: أعد الطلب
+        } else {
+          var html = (r && r.html) ? r.html : (typeof r === 'string' ? r : '');
+          html = String(html || '');
+          if (!html) { it.status = 'error'; it.err = 'لم يتم توليد البطاقة'; }
+          else if (html.length < 3000 && /لا توجد رحلات مطابقة|لم تختر|نوع البطاقة أو التاريخ مفقود|نوع غير معروف|خطأ في توليد البطاقة/.test(html)) {
+            it.status = 'error';
+            it.err = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+          } else {
+            it.html = html; it.trN = (r && r.tr) ? r.tr : 0;
+            if (r && r.title) it.title = r.title;
+            it.status = 'ready'; it.err = '';
+          }
+        }
+      }
+      _pcRender(); _pcPump();
+    })
+    .withFailureHandler(function (e) {
+      clearTimeout(wd);
+      if (!timedOut) _pc.fetching = false;
+      if (it.fetchId === myId && _pc.items.indexOf(it) >= 0) { it.status = 'error'; it.err = String(e && e.message ? e.message : e); }
+      _pcRender(); _pcPump();
+    })
+    .printStandaloneGenerateCard(p.type, p.date, p.transport, p.umrah, sentLang, p.selector);
+};
+
+// ===================== مركز الطباعة v9: اختيار اللغة (الخادم يترجم) =====================
+PC_VER = 'v9';
+PC_SERVER_LANG = true;
+
+
+
+
+
+
+// ===================== مركز الطباعة v9: اختيار اللغة (الخادم يترجم) =====================
+PC_VER = 'v9';
+PC_SERVER_LANG = true;
+
+function _pcPanelHtml() {
+  return '<div class="pc-panel">' +
+    '<div class="pc-head"><b>🖨️ مركز الطباعة</b><span id="pcCount"></span><em>' + PC_VER + '</em>' +
+      '<button type="button" class="pc-x" id="pcMin" title="تصغير إلى الزاوية">▾</button>' +
+      '<button type="button" class="pc-x" id="pcMax" title="تكبير">⛶</button>' +
+      '<button type="button" class="pc-x" id="pcClose" title="إغلاق وتفريغ الطابور">✕</button></div>' +
+    '<div class="pc-steps"><span id="pcS1">① إضافة البطاقات</span><span id="pcS2">② مراجعة المعاينة</span><span id="pcS3">③ الطباعة</span></div>' +
+    '<div class="pc-status" id="pcStatus"></div>' +
+    '<div class="pc-ctrls">' +
+      '<label>لغة البطاقات<select id="pcLang"><option value="AR">🇸🇦 العربية</option><option value="UR">🇵🇰 اردو</option><option value="EN">🇬🇧 English</option><option value="BN">🇧🇩 বাংলা</option></select></label>' +
+      '<label>اتجاه الورقة<select id="pcOrient"><option value="auto">حسب القالب</option><option value="portrait">عمودي</option><option value="landscape">أفقي</option></select></label>' +
+      '<label>الانتقال بين البطاقات<select id="pcMode"><option value="auto">تلقائي بعد كل طباعة</option><option value="manual">يدوي (زر التالي)</option></select></label>' +
+      '<label class="chk"><input type="checkbox" id="pcQr"> إضافة رمز QR</label>' +
+      '<span id="pcQrMore" style="display:none;flex-wrap:wrap;gap:10px;">' +
+        '<label>موضع QR<select id="pcQrPos"><option value="bl">أسفل اليسار</option><option value="br">أسفل اليمين</option><option value="tl">أعلى اليسار</option><option value="tr">أعلى اليمين</option></select></label>' +
+        '<label>حجم QR<select id="pcQrSize"><option value="70">صغير</option><option value="90" selected>متوسط</option><option value="120">كبير</option></select></label>' +
+        '<label>محتوى QR (اختياري)<input type="text" id="pcQrText" placeholder="فارغ = تفاصيل مختصرة تلقائية (العنوان والتاريخ والشركتان وعدد الأسطر)"></label>' +
+      '</span>' +
+    '</div>' +
+    '<div class="pc-body"><div class="pc-list" id="pcList"></div>' +
+      '<div class="pc-view" id="pcView"><div id="pcStage"><iframe id="pcFrame" sandbox="allow-same-origin" title="preview"></iframe></div><div id="pcBusy"></div></div></div>' +
+    '<div class="pc-foot">' +
+      '<button type="button" class="pc-btn all" id="pcAll">🖨️ طباعة الكل بالتتابع</button>' +
+      '<button type="button" class="pc-btn one" id="pcOne">🖨️ طباعة المحدد</button>' +
+      '<button type="button" class="pc-btn pdf" id="pcPdf">📤 PDF للمحدد</button>' +
+      '<button type="button" class="pc-btn stop" id="pcStop" style="display:none;">⏹ إيقاف</button>' +
+      '<button type="button" class="pc-btn clr" id="pcClr">🗑 تفريغ الطابور</button>' +
+      '<small>عند الطباعة تُفتح نافذة منفصلة. «طباعة الكل» تعيد استخدامها لكل البطاقات.</small>' +
+    '</div></div>';
+}
+
+function _pcLangChange(v, sel) {
+  var lang = String(v || 'AR').toUpperCase();
+  if (_pc.run) {
+    if (sel) sel.value = String(_pc.o.lang || 'AR').toUpperCase();
+    _pcNotify('⏹ أوقف الطباعة أولاً ثم غيّر اللغة', 'warn', 3000);
+    return;
+  }
+  _pc.o.lang = lang;
+  var n = 0;
+  _pc.items.forEach(function (it) {
+    it.params.lang = lang;
+    if (it.status !== 'loading') { it.status = 'waiting'; it.html = ''; it.err = ''; it.trN = 0; n++; }
+  });
+  _pc.final = null; _pc.pvKey = '';
+  _pcNotify('🌐 اللغة ' + lang + (n ? (' — جاري تجهيز ' + n + ' بطاقة من الخادم') : ''), 'info', 2500);
+  _pcRender(); _pcPump();
+}
+
+function _pcOpenPanel() {
+  _pcCss(); _pcEnsureDock();
+  var ov = _pcEl('pcPanelOv');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'pcPanelOv'; ov.innerHTML = _pcPanelHtml(); document.body.appendChild(ov);
+    _pcBind();
+    _pcEl('pcClose').onclick = _pcCloseCenter;
+    _pcEl('pcMax').onclick = _pcToggleMax;
+    var q = _pcEl('pcQr'), prev = q.onchange;
+    q.onchange = function () {
+      if (prev) prev.call(this);
+      _pcNotify(this.checked ? '🔳 جاري إضافة رمز QR...' : 'تم إلغاء رمز QR', 'info', 1800);
+    };
+    var ls = _pcEl('pcLang');
+    if (ls) {
+      ls.value = String(_pc.o.lang || 'AR').toUpperCase();
+      ls.onchange = function () { _pcLangChange(this.value, this); };
+    }
+  }
+  ov.style.display = 'flex';
+  _pc.panelOpen = true; _pc.pvKey = '';
+  _pcFront(); _pcRender();
+}
+
+function _pcAdd(params, title) {
+  _pcCss(); _pcEnsureDock();
+  params.lang = String(_pc.o.lang || 'AR').toUpperCase();
+  var key = [params.type, params.date, params.transport, params.umrah, params.selector].join('|');
+  for (var i = 0; i < _pc.items.length; i++) {
+    if (_pc.items[i].key === key) {
+      _pc.sel = i; _pc.final = null;
+      _pcNotify('ℹ️ هذه البطاقة موجودة مسبقاً في الطابور', 'warn', 2500);
+      _pcRender(); return;
+    }
+  }
+  _pc.items.push({ id: ++_pc.seq, key: key, params: params, title: title || '', html: '', status: 'waiting', err: '' });
+  if (_pc.items.length === 1) _pc.sel = 0;
+  _pc.final = null; _pc.blocked = false; _pc.announce = true;
+  _pcNotify('➕ أُضيفت إلى الطابور (' + _pc.items.length + ') — اضغط «تكبير» في الزاوية لفتح المركز', 'ok', 2800);
+  if (!_pc.panelOpen) _pcPulse();
+  clearTimeout(_pc.autoT);
+  if (PC_AUTO_OPEN_MS > 0) {
+    _pc.autoT = setTimeout(function () { if (!_pc.panelOpen && !_pc.run && _pc.items.length) _pcOpenPanel(); }, PC_AUTO_OPEN_MS);
+  }
+  _pcRender(); _pcPump();
+}
+
+function _pcPump() {
+  if (_pc.fetching) return;
+  var it = null;
+  for (var i = 0; i < _pc.items.length; i++) { if (_pc.items[i].status === 'waiting') { it = _pc.items[i]; break; } }
+  if (!it) { _pcAnnounceReady(); return; }
+  _pc.fetching = true; it.status = 'loading';
+  var myId = it.fetchId = (it.fetchId || 0) + 1, timedOut = false;
+  var p = it.params;
+  var sentLang = String(p.lang || _pc.o.lang || 'AR').toUpperCase();
+  _pcRender();
+  var wd = setTimeout(function () {
+    timedOut = true; _pc.fetching = false;
+    if (it.fetchId === myId) { it.status = 'error'; it.err = 'انتهت مهلة الخادم — اضغط ↻ للمحاولة مرة أخرى'; }
+    _pcNotify('⏱️ تأخر الخادم في تجهيز «' + (it.title || 'بطاقة') + '» — أعد المحاولة بزر ↻', 'warn', 6000);
+    _pcRender(); _pcPump();
+  }, PC_FETCH_TIMEOUT);
+  google.script.run
+    .withSuccessHandler(function (r) {
+      clearTimeout(wd);
+      if (!timedOut) _pc.fetching = false;
+      if (it.fetchId === myId && _pc.items.indexOf(it) >= 0) {
+        if (String(p.lang || 'AR').toUpperCase() !== sentLang) {
+          it.status = 'waiting';
+        } else {
+          var html = (r && r.html) ? r.html : (typeof r === 'string' ? r : '');
+          html = String(html || '');
+          if (!html) { it.status = 'error'; it.err = 'لم يتم توليد البطاقة'; }
+          else if (html.length < 3000 && /لا توجد رحلات مطابقة|لم تختر|نوع البطاقة أو التاريخ مفقود|نوع غير معروف|خطأ في توليد البطاقة/.test(html)) {
+            it.status = 'error';
+            it.err = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+          } else {
+            it.html = html; it.trN = (r && r.tr) ? r.tr : 0;
+            if (r && r.title) it.title = r.title;
+            it.status = 'ready'; it.err = '';
+          }
+        }
+      }
+      _pcRender(); _pcPump();
+    })
+    .withFailureHandler(function (e) {
+      clearTimeout(wd);
+      if (!timedOut) _pc.fetching = false;
+      if (it.fetchId === myId && _pc.items.indexOf(it) >= 0) { it.status = 'error'; it.err = String(e && e.message ? e.message : e); }
+      _pcRender(); _pcPump();
+    })
+    .printStandaloneGenerateCard(p.type, p.date, p.transport, p.umrah, sentLang, p.selector);
+}
+
+// ===================== مركز الطباعة v10: QR تلقائي من بيانات الرحلة =====================
+PC_VER = 'v10';
+
+
+
+
+
+// ===================== مركز الطباعة v11: QR داخل الصفحة + منع انكسار الصفوف =====================
+PC_VER = 'v11';
+
+function _pcBuild(it, mode, pos, total) {
+  var o = _pc.o, html = String(it.html || ''), tail = '';
+  var head = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+  if (mode === 'print' || mode === 'pdf') head = '<scr' + 'ipt>' + _pcGuardJs(mode === 'pdf') + '</scr' + 'ipt>' + head;
+  if (o.orient === 'portrait') tail += '<style>@page{size:A4 portrait;}</style>';
+  if (o.orient === 'landscape') tail += '<style>@page{size:A4 landscape;}</style>';
+
+  // الصف لا ينكسر بين صفحتين، ورأس الجدول يتكرر، وعنوان القسم لا يبقى وحيداً
+  tail += '<style>tr,td,th{break-inside:avoid!important;page-break-inside:avoid!important;}' +
+    'thead{display:table-header-group!important;}' +
+    '.region-header{break-after:avoid!important;page-break-after:avoid!important;}' +
+    '.pc-qrband{break-inside:avoid!important;page-break-inside:avoid!important;}</style>';
+
+  // QR كسطر داخل الصفحة (لا يغطي أي شيء): أعلى الورقة أو بعد التوقيع
+  var qrBlock = '', qrTop = false;
+  if (o.qr && window.QRCode) {
+    var url = '';
+    try { url = _pcQrUrl(_pcQrText(it)); } catch (eq) { _pcNotify('⚠️ خطأ في QR: ' + (eq && eq.message ? eq.message : eq), 'warn', 9000); }
+    if (url) {
+      var left = (o.qrPos === 'tl' || o.qrPos === 'bl');
+      qrTop = (o.qrPos === 'tl' || o.qrPos === 'tr');
+      qrBlock = '<div class="pc-qrband" style="direction:ltr;text-align:' + (left ? 'left' : 'right') + ';margin:2mm 6mm;">' +
+        '<img src="' + url + '" style="width:' + o.qrSize + 'px;height:' + o.qrSize + 'px;display:inline-block;background:#fff;padding:3px;border:1px solid #cbd5e1;border-radius:6px;" alt=""></div>';
+    }
+  }
+  if (mode === 'print') tail += '<scr' + 'ipt>' + _pcBarJs(it.id, pos || 1, total || 1) + '</scr' + 'ipt>';
+
+  var placed = false;
+  if (qrBlock) {
+    if (qrTop) {
+      var pm = html.match(/<div[^>]*class="paper"[^>]*>/i);
+      if (pm) { html = html.replace(pm[0], function () { return pm[0] + qrBlock; }); placed = true; }
+    } else {
+      var fi = html.toLowerCase().lastIndexOf('</footer>');
+      if (fi >= 0) { fi += 9; html = html.slice(0, fi) + qrBlock + html.slice(fi); placed = true; }
+    }
+    if (!placed) tail = qrBlock + tail;   // احتياطي: في آخر الصفحة
+  }
+
+  var m = html.match(/<head[^>]*>/i);
+  html = m ? html.replace(m[0], function () { return m[0] + head; }) : (head + html);
+  var ix = html.toLowerCase().lastIndexOf('</body>');
+  return ix >= 0 ? (html.slice(0, ix) + tail + html.slice(ix)) : (html + tail);
+}
+
+// ===================== مركز الطباعة v12: QR مضمون + كشف النص المستخدم =====================
+PC_VER = 'v12';
+
+
+// ===================== مركز الطباعة v13: QR بعنوان مناسب لكل نوع بطاقة =====================
+PC_VER = 'v13';
+
+// البطاقات التي تُدرج بيانات الرحلة في QR (الباقي: عنوان + شركة + تاريخ فقط)
+var PC_QR_DETAIL_TYPES = ['single_operation', 'single_group', 'custom_dispatch'];
+
+function _pcQrTrips(html, withRows) {
+  var out = { n: 0, rows: [], title: '', co: '' };
+  try {
+    var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    var clean = function (s) {
+      return String(s || '').replace(/[^\u0600-\u06FFA-Za-z0-9\s:\/\-\.]/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    var te = doc.querySelector('.hdr-meta .title'); if (te) out.title = clean(te.textContent);
+    var se = doc.querySelector('.msg-box strong'); if (se) out.co = clean(se.textContent);
+    var trs = doc.querySelectorAll('tbody tr');
+    out.n = trs.length;
+    if (!withRows) return out;
+    for (var i = 0; i < trs.length && out.rows.length < 2; i++) {
+      var c = trs[i].children;
+      if (!c || c.length < 5) continue;
+      var op = clean(c[1].textContent);
+      var parts = [], divs = c[2].querySelectorAll('div');
+      for (var k = 0; k < divs.length; k++) { var d = clean(divs[k].textContent); if (d) parts.push(d); }
+      if (!parts.length) { var r0 = clean(c[2].textContent); if (r0) parts.push(r0); }
+      var tm = String(c[4].textContent || '').match(/\d{1,2}:\d{2}/);
+      out.rows.push({ op: op, route: parts.join(' > '), time: tm ? tm[0] : '' });
+    }
+  } catch (e) {}
+  return out;
+}
+
+function _pcQrText(it) {
+  var manual = String(_pc.o.qrText || '').trim();
+  if (manual) return manual;
+  var p = it.params || {};
+  var detail = PC_QR_DETAIL_TYPES.indexOf(p.type) >= 0;
+  var info = _pcQrTrips(it.html, detail);
+  var segs = [info.title || it.title || ''];
+  if (info.co) segs.push(info.co);
+  if (p.date) segs.push(p.date);
+  if (detail) {
+    info.rows.forEach(function (r) {
+      var line = [r.op, r.route, r.time].filter(function (x) { return !!x; }).join(' ');
+      if (line) segs.push(line);
+    });
+  }
+  return segs.filter(function (x) { return !!x; }).join(' | ');
+}
+
+// يجرّب النص كاملاً، ثم يحذف آخر جزء تدريجياً، وأخيراً نصاً بسيطاً
+function _pcQrUrl(text) {
+  if (_pc.qrCache[text]) return _pc.qrCache[text];
+  var segs = String(text).split(' | '), bases = [], k;
+  for (k = segs.length; k >= 1; k--) bases.push(segs.slice(0, k).join(' | '));
+  var dm = String(text).match(/\d{4}[-\/]\d{2}[-\/]\d{2}/);
+  bases.push('SkyTouch ' + (dm ? dm[0] : ''));
+  var url = '', used = -1, firstErr = '';
+  for (var b = 0; b < bases.length && !url; b++) {
+    for (var pad = 0; pad < 6 && !url; pad++) {
+      _pc.qrErr = '';
+      url = _pcQrTry(bases[b] + new Array(pad + 1).join(' '));
+      if (!url && !firstErr) firstErr = _pc.qrErr || 'سبب غير معروف';
+      if (url) used = b;
+    }
+  }
+  _pc.qrInfo = url ? '✅ QR جاهز' : ('❌ تعذّر إنشاء QR — ' + firstErr);
+  if (url) {
+    _pc.qrCache[text] = url;
+    if (used === 0) _pcNotify('🔳 QR يحتوي: ' + text.slice(0, 120), 'info', 5000);
+    else _pcNotify('⚠️ استُخدم نص أقصر في QR (' + firstErr + '): ' + bases[used].slice(0, 80), 'warn', 8000);
+  } else {
+    _pc.qrFail = _pc.qrFail || {};
+    if (!_pc.qrFail[text]) { _pc.qrFail[text] = true; _pcNotify('⚠️ تعذّر إنشاء QR: ' + firstErr, 'warn', 9000); }
+  }
+  var el = _pcEl('pcQrInfo'); if (el) el.textContent = _pc.qrInfo;
+  return url;
+}
+
+// ===================== مركز الطباعة v14: مولّد QR داخلي (UTF-8 صحيح، بلا مكتبة خارجية) =====================
+PC_VER = 'v14';
+
+// ---------- مولّد QR داخلي (بايتات UTF-8 + إعلان ترميز ECI، مستوى تصحيح M، إصدارات 1-10) ----------
+var _PCQ_ECC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26];          // بايتات التصحيح لكل كتلة (M)
+var _PCQ_BLK = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5];                    // عدد الكتل (M)
+var _PCQ_ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+
+function _pcqUtf8(s) {
+  var b = [], i, c;
+  s = String(s);
+  for (i = 0; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) { c = 0x10000 + ((c - 0xD800) << 10) + (s.charCodeAt(++i) - 0xDC00); }
+    if (c < 0x80) b.push(c);
+    else if (c < 0x800) b.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+    else if (c < 0x10000) b.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else b.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return b;
+}
+function _pcqRawModules(v) {
+  var r = (16 * v + 128) * v + 64;
+  if (v >= 2) { var n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+  return r;
+}
+function _pcqMul(x, y) { var z = 0, i; for (i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; }
+function _pcqRsDiv(data, deg) {
+  var gen = [], i, j;
+  for (i = 0; i < deg - 1; i++) gen.push(0); gen.push(1);
+  var root = 1;
+  for (i = 0; i < deg; i++) {
+    for (j = 0; j < deg; j++) { gen[j] = _pcqMul(gen[j], root); if (j + 1 < deg) gen[j] ^= gen[j + 1]; }
+    root = _pcqMul(root, 2);
+  }
+  var res = []; for (i = 0; i < deg; i++) res.push(0);
+  data.forEach(function (b) {
+    var f = b ^ res.shift(); res.push(0);
+    gen.forEach(function (g, k) { res[k] ^= _pcqMul(g, f); });
+  });
+  return res;
+}
+
+// يعيد { size, get(x,y) } أو يرمي خطأ إن كان النص أطول من إصدار 10
+function _pcqEncode(text) {
+  var bytes = _pcqUtf8(text), v, cap, bits = [];
+  var put = function (val, n) { for (var i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  for (v = 1; v <= 10; v++) {
+    cap = Math.floor(_pcqRawModules(v) / 8) - _PCQ_ECC[v - 1] * _PCQ_BLK[v - 1];
+    var need = 4 + 8 + 4 + (v <= 9 ? 8 : 16) + bytes.length * 8;
+    if (need <= cap * 8) break;
+  }
+  if (v > 10) throw new Error('النص أطول من سعة QR (' + bytes.length + ' بايت)');
+  put(7, 4); put(26, 8);                                  // ECI: UTF-8
+  put(4, 4); put(bytes.length, v <= 9 ? 8 : 16);          // وضع البايتات
+  bytes.forEach(function (b) { put(b, 8); });
+  put(0, Math.min(4, cap * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  for (var pb = 0xEC; bits.length < cap * 8; pb ^= 0xEC ^ 0x11) put(pb, 8);
+  var data = [], i, j, k;
+  for (i = 0; i < bits.length; i += 8) { var by = 0; for (j = 0; j < 8; j++) by = (by << 1) | bits[i + j]; data.push(by); }
+
+  var nb = _PCQ_BLK[v - 1], ecl = _PCQ_ECC[v - 1], raw = Math.floor(_pcqRawModules(v) / 8);
+  var nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), blocks = [], off = 0;
+  for (i = 0; i < nb; i++) {
+    var dl = shortLen - ecl + (i < nShort ? 0 : 1), d = data.slice(off, off + dl); off += dl;
+    var ec = _pcqRsDiv(d, ecl);
+    if (i < nShort) d.push(0);
+    blocks.push(d.concat(ec));
+  }
+  var all = [];
+  for (i = 0; i < blocks[0].length; i++) for (j = 0; j < nb; j++) {
+    if (i !== shortLen - ecl || j >= nShort) all.push(blocks[j][i]);
+  }
+
+  var size = v * 4 + 17, mod = [], fn = [];
+  for (i = 0; i < size; i++) { mod.push([]); fn.push([]); for (j = 0; j < size; j++) { mod[i].push(false); fn[i].push(false); } }
+  var setF = function (x, y, d) { if (x >= 0 && x < size && y >= 0 && y < size) { mod[y][x] = d; fn[y][x] = true; } };
+  for (i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+  var finder = function (cx, cy) {
+    for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+      var dist = Math.max(Math.abs(dx), Math.abs(dy)); setF(cx + dx, cy + dy, dist !== 2 && dist !== 4);
+    }
+  };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  var ap = _PCQ_ALIGN[v - 1], na = ap.length;
+  for (i = 0; i < na; i++) for (j = 0; j < na; j++) {
+    if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) setF(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }
+  var drawFormat = function (mask) {
+    var dd = (0 << 3) | mask, rem = dd;                    // مستوى M = 0
+    for (var q = 0; q < 10; q++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    var fb = ((dd << 10) | rem) ^ 0x5412, g = function (n) { return ((fb >>> n) & 1) !== 0; };
+    for (var a = 0; a <= 5; a++) setF(8, a, g(a));
+    setF(8, 7, g(6)); setF(8, 8, g(7)); setF(7, 8, g(8));
+    for (a = 9; a < 15; a++) setF(14 - a, 8, g(a));
+    for (a = 0; a < 8; a++) setF(size - 1 - a, 8, g(a));
+    for (a = 8; a < 15; a++) setF(8, size - 15 + a, g(a));
+    setF(8, size - 8, true);
+  };
+  drawFormat(0);
+  if (v >= 7) {
+    var vr = v; for (i = 0; i < 12; i++) vr = (vr << 1) ^ ((vr >>> 11) * 0x1F25);
+    var vb = (v << 12) | vr;
+    for (i = 0; i < 18; i++) {
+      var bit = ((vb >>> i) & 1) !== 0, a2 = size - 11 + i % 3, b2 = Math.floor(i / 3);
+      setF(a2, b2, bit); setF(b2, a2, bit);
+    }
+  }
+  // وضع البيانات بشكل متعرّج
+  var idx = 0;
+  for (var right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (var vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
+      var x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if (!fn[y][x] && idx < all.length * 8) { mod[y][x] = ((all[idx >>> 3] >>> (7 - (idx & 7))) & 1) !== 0; idx++; }
+    }
+  }
+  var maskFn = [
+    function (x, y) { return (x + y) % 2 === 0; }, function (x, y) { return y % 2 === 0; },
+    function (x, y) { return x % 3 === 0; }, function (x, y) { return (x + y) % 3 === 0; },
+    function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; },
+    function (x, y) { return x * y % 2 + x * y % 3 === 0; },
+    function (x, y) { return (x * y % 2 + x * y % 3) % 2 === 0; },
+    function (x, y) { return ((x + y) % 2 + x * y % 3) % 2 === 0; }
+  ];
+  var applyMask = function (m) { for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) if (!fn[y][x] && maskFn[m](x, y)) mod[y][x] = !mod[y][x]; };
+  var penalty = function () {
+    var p = 0, y, x, c, dark = 0;
+    var line = function (get) {
+      var cur = false, rl = 0, pp = 0, t;
+      for (t = 0; t < size; t++) {
+        var col = get(t);
+        if (col === cur) { rl++; if (rl === 5) pp += 3; else if (rl > 5) pp++; }
+        else { cur = col; rl = 1; }
+      }
+      return pp;
+    };
+    for (y = 0; y < size; y++) p += line(function (t) { return mod[y][t]; });
+    for (x = 0; x < size; x++) p += line(function (t) { return mod[t][x]; });
+    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) { c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3; }
+    for (y = 0; y < size; y++) for (x = 0; x < size; x++) if (mod[y][x]) dark++;
+    p += (Math.ceil(Math.abs(dark * 20 - size * size * 10) / (size * size)) - 1) * 10;
+    return p;
+  };
+  var best = 0, bestP = 1e9;
+  for (var m = 0; m < 8; m++) { applyMask(m); drawFormat(m); var pn = penalty(); if (pn < bestP) { bestP = pn; best = m; } applyMask(m); }
+  applyMask(best); drawFormat(best);
+  return { size: size, get: function (x, y) { return mod[y][x]; } };
+}
+
+// يرسم QR على canvas ويعيد data URL (يرمي خطأ إن فشل)
+function _pcqPng(text) {
+  var q = _pcqEncode(text), quiet = 4, n = q.size + quiet * 2, sc = Math.max(3, Math.ceil(260 / n));
+  var cv = document.createElement('canvas'); cv.width = cv.height = n * sc;
+  var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#000';
+  for (var y = 0; y < q.size; y++) for (var x = 0; x < q.size; x++) if (q.get(x, y)) ctx.fillRect((x + quiet) * sc, (y + quiet) * sc, sc, sc);
+  return cv.toDataURL('image/png');
+}
+
+// استبدال طريقة التوليد: لا تحميل مكتبة، ولا فشل بسبب الشبكة
+if (!window.QRCode) window.QRCode = function () {};   // يُبقي شرط «المكتبة جاهزة» في _pcBuild صحيحاً
+function _pcEnsureQr(cb) { cb(); }
+function _pcQrTry(text) {
+  try { return _pcqPng(text); } catch (e) { _pc.qrErr = (e && e.message) ? e.message : String(e); return ''; }
+}
+
+function _executeCardPrintV6_(templateId, transport, umrah, dateOverride, selectorValue) {
+  try {
+    var dateValue = dateOverride || ((typeof STATE !== 'undefined' && STATE.selectedDate) ? STATE.selectedDate : '');
+    if (!dateValue) { _skQToast_('⚠️ اختر التاريخ أولاً', 'warning', 2500); return; }
+    if (!SK_PRINT_PANEL) { return _executeCardPrintPrev3_(templateId, transport, umrah, dateOverride, selectorValue); }
+    var lang = 'AR';
+    try { lang = localStorage.getItem('card_lang') || 'AR'; } catch (e) {}
+    var fallbackTitle = '';
+    try { fallbackTitle = _computeClientTitle(templateId, dateValue, transport, umrah, selectorValue); } catch (e) {}
+    _skQAdd_({ type: templateId, date: dateValue, transport: transport || '', umrah: umrah || '', lang: lang, selector: selectorValue || '' }, fallbackTitle);
+  } catch (err) {
+    alert('❌ خطأ في مركز الطباعة (' + SK_QUEUE_VER + '): ' + (err && err.message ? err.message : err));
+  }
+}
+
+function _executeCardPrintPrev3_(templateId, transport, umrah, dateOverride, selectorValue) {
   var dateValue = dateOverride || STATE.selectedDate || '';
   if (!dateValue) { toast('⚠️ اختر التاريخ أولاً', 'warning', 2500); return; }
   var lang = 'AR';
@@ -8277,19 +9790,6 @@ function populateSideTransportList() {
   Object.keys(transports).sort().forEach(function(t) {
     var opt = document.createElement('option');
     opt.value = t; dl.appendChild(opt);
-  });
-}
-function populateSideUmrahList() {
-  var dl = $id('skUmrahListSide');
-  if (!dl) return;
-  var umrahs = {};
-  STATE.operations.forEach(function(o) {
-    if (o.Umrah_Company) umrahs[o.Umrah_Company] = true;
-  });
-  dl.innerHTML = '';
-  Object.keys(umrahs).sort().forEach(function(u) {
-    var opt = document.createElement('option');
-    opt.value = u; dl.appendChild(opt);
   });
 }
 
@@ -9073,37 +10573,7 @@ function showSaveProgressBar() {
   return el;
 }
 
-function updateSaveProgressBar(el, prog) {
-  if (!el) return;
-  var pct = Math.min(100, prog.pct || 0);
-  var fill = el.querySelector('#skSaveProgressFill');
-  var pctEl = el.querySelector('#skSaveProgressPct');
-  var msgEl = el.querySelector('#skSaveProgressMsg');
-  var titleEl = el.querySelector('#skSaveProgressTitle');
-  var doneEl = el.querySelector('#skSaveProgressDone');
-  
-  if (fill) fill.style.width = pct + '%';
-  if (pctEl) pctEl.textContent = Math.round(pct) + '%';
-  if (msgEl) msgEl.textContent = prog.message || 'جاري المعالجة...';
-  
-  if (titleEl) {
-    if (pct >= 100) titleEl.innerHTML = '✅ اكتمل الحفظ';
-    else if (pct >= 85) titleEl.innerHTML = '📅 جدولة التقويم';
-    else titleEl.innerHTML = '⏳ جاري الحفظ';
-  }
-  
-  if (doneEl && prog.saved !== undefined) {
-    doneEl.textContent = (prog.saved || 0) + ' / ' + (prog.total || 0);
-  }
-}
 
-function closeSaveProgressBar(el) {
-  if (!el) return;
-  el.style.transition = 'all .5s cubic-bezier(0.34,1.56,0.64,1)';
-  el.style.opacity = '0';
-  el.style.transform = 'translateX(30px) scale(0.95)';
-  setTimeout(function() { el.remove(); }, 500);
-}
 
 function updateSaveProgressBar(el, prog) {
   if (!el) return;

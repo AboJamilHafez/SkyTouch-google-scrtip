@@ -329,7 +329,13 @@ function tgNotifyEvent(eventType, data) {
 // ============================================================
 // 🔗 Webhook — استقبال الأزرار والرسائل (محصّن ضد التكرار)
 // ============================================================
+// doPost موحّد: رفع الصوت من مركز القيادة (form params) أو Webhook تيليجرام (JSON)
 function doPost(e) {
+  if (e && e.parameter && e.parameter.audio) return _ccHandleAudioPost_(e);
+  return _tgHandleWebhookPost_(e);
+}
+
+function _tgHandleWebhookPost_(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
       return ContentService.createTextOutput('OK');

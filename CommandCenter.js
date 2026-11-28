@@ -3515,7 +3515,7 @@ function cc_addVoiceNote(p) { return cc_addVoiceNote_(p); }
 // ═══════════════════════════════════════════════════════════════════
 // 📥 doPost — يستقبل تسجيل صوتي من Netlify
 // ═══════════════════════════════════════════════════════════════════
-function doPost(e) {
+function _ccHandleAudioPost_(e) {
   try {
     // CORS headers
     var output = ContentService.createTextOutput();

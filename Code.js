@@ -49,6 +49,7 @@ function doGet(e) {
   var auth = params.auth || "";
   var page = params.page || "";
   var webAppUrl = ScriptApp.getService().getUrl();
+  var _permBlock = _permGateForPage_(page, auth); if (_permBlock) return _permBlock;
 
   // ✅ استثناء خاص: صفحة driver_merge تعمل بدون أي تحقق
   if (page === "driver_merge") {
@@ -3908,11 +3909,12 @@ function loadMainOperationsData(startDateString, endDateString) {
  * تُستخدم بدلًا من <?!= ... ?> لتجنب أخطاء التحميل
  */
 function getSecurityContext() {
-  if (!Session.getActiveUser().getEmail().includes('@skytouch.com')) {
+  var allowedDomain = PropertiesService.getScriptProperties().getProperty('ALLOWED_EMAIL_DOMAIN') || '@skytouch.com';
+  if (!String(Session.getActiveUser().getEmail() || '').toLowerCase().endsWith(allowedDomain.toLowerCase())) {
   return { authToken: 'blocked', webAppUrl: '' };
   }
   return {
-    authToken: getCurrentAuthToken(), // دالة موجودة لديك
+    authToken: 'menu_session',
     webAppUrl: ScriptApp.getService().getUrl()
   };
 }

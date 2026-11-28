@@ -239,6 +239,13 @@ function printStandaloneGenerateCard(type, date, transport, umrah, lang, selecto
       });
     }
     
+    // 🌐 ترجمة البطاقة حسب اللغة
+    var trCount = 0;
+    try {
+      var loc = _skLocalizeHtml_(fullHtml, lang);
+      fullHtml = loc.html; trCount = loc.n;
+    } catch (eL) { Logger.log('⚠️ [lang] ' + eL.message); }
+
     // ✅ استخراج التسمية من HTML + تطبيع UTF-8
     var titleMatch = fullHtml.match(/<title>([^<]+)<\/title>/i);
     var extractedTitle = titleMatch ? titleMatch[1] : fileName;
@@ -250,7 +257,8 @@ function printStandaloneGenerateCard(type, date, transport, umrah, lang, selecto
     
     return {
       html: fullHtml,
-      title: extractedTitle
+      title: extractedTitle,
+      tr: trCount
     };
 
   } catch (e) {
@@ -260,6 +268,157 @@ function printStandaloneGenerateCard(type, date, transport, umrah, lang, selecto
   }
 }
 
+// ============================================================
+// 🌐 ترجمة البطاقات المطبوعة (AR/UR = العمود العربي | EN/BN = العمود الإنجليزي)
+// ============================================================
+function _skNorm_(s) {
+  return String(s == null ? '' : s).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// [العربي, English, বাংলা, اردو]
+var SK_LABELS_ = [
+  ['نظام إدارة العمليات', 'Operations Management System', 'অপারেশন ম্যানেজমেন্ট সিস্টেম', 'آپریشنز مینجمنٹ سسٹم'],
+  ['طلب بيانات السائقين', 'Driver Details Request', 'ড্রাইভারের তথ্য অনুরোধ', 'ڈرائیور کی تفصیلات کی درخواست'],
+  ['طلب تفويج', 'Dispatch Request', 'ডিসপ্যাচ অনুরোধ', 'ڈسپیچ کی درخواست'],
+  ['تفويج مخصص', 'Custom Dispatch', 'কাস্টম ডিসপ্যাচ', 'مخصوص ڈسپیچ'],
+  ['تقرير المناديب الشامل', 'Comprehensive Representatives Report', 'সমন্বিত প্রতিনিধি প্রতিবেদন', 'جامع نمائندگان رپورٹ'],
+  ['تقرير العمليات', 'Operations Report', 'অপারেশন প্রতিবেদন', 'آپریشنز رپورٹ'],
+  ['بطاقة مجموعة', 'Group Card', 'গ্রুপ কার্ড', 'گروپ کارڈ'],
+  ['السادة عمليات', 'Dear Operations Team at', 'প্রিয় অপারেশন টিম,', 'محترم آپریشنز ٹیم'],
+  ['السادة عمليات شركة', 'Dear Operations Team of', 'প্রিয় অপারেশন টিম, কোম্পানি', 'محترم آپریشنز ٹیم، کمپنی'],
+  ['المحترمين،', ',', ',', '،'],
+  ['،', ',', ',', '،'],
+  ['يرجى تزويدنا ببيانات السائقين والمركبات مع ضمان ابلاغهم ووصولهم في المواعيد المحددة للتحركات التالية ليوم',
+    'Please provide us with the drivers and vehicles details, ensuring they are informed and arrive at the scheduled times for the following movements on',
+    'অনুগ্রহ করে ড্রাইভার ও যানবাহনের তথ্য দিন এবং নিশ্চিত করুন তারা অবহিত হয়েছেন ও নির্ধারিত সময়ে পৌঁছাবেন, নিম্নলিখিত মুভমেন্টের জন্য, তারিখ:',
+    'براہ کرم ڈرائیوروں اور گاڑیوں کی تفصیلات فراہم کریں اور یقینی بنائیں کہ انہیں اطلاع دی گئی ہو اور وہ درج ذیل نقل و حرکت کے لیے مقررہ وقت پر پہنچیں، بتاریخ'],
+  ['. وفي حال وجود اي اختلاف او تغيير يرجى ابلاغنا فوراً.',
+    '. If there is any difference or change, please notify us immediately.',
+    '। কোনো পার্থক্য বা পরিবর্তন হলে অনুগ্রহ করে অবিলম্বে আমাদের জানান।',
+    '۔ کسی بھی فرق یا تبدیلی کی صورت میں براہ کرم فوراً ہمیں آگاہ کریں۔'],
+  ['يرجى اعتماد التحركات التالية وتزويدنا بالتفويجات اللازمة ليوم',
+    'Please approve the following movements and provide us with the required dispatches for',
+    'অনুগ্রহ করে নিম্নলিখিত মুভমেন্ট অনুমোদন করুন এবং প্রয়োজনীয় ডিসপ্যাচ দিন, তারিখ:',
+    'براہ کرم درج ذیل نقل و حرکت کی منظوری دیں اور ضروری ڈسپیچ فراہم کریں، بتاریخ'],
+  ['شاكرين ومقدرين تعاونكم.', 'Thank you for your kind cooperation.', 'আপনাদের সহযোগিতার জন্য ধন্যবাদ।', 'آپ کے تعاون کا شکریہ۔'],
+  ['التشغيل', 'Operation', 'অপারেশন', 'آپریشن'],
+  ['المسار', 'Route', 'রুট', 'روٹ'],
+  ['النوع', 'Type', 'ধরন', 'قسم'],
+  ['نوع الحركة', 'Movement Type', 'মুভমেন্টের ধরন', 'حرکت کی قسم'],
+  ['الحضور / الرحلة', 'Arrival / Flight', 'আগমন / ফ্লাইট', 'آمد / پرواز'],
+  ['الركاب', 'Passengers', 'যাত্রী', 'مسافر'],
+  ['الوكيل', 'Agent', 'এজেন্ট', 'ایجنٹ'],
+  ['المجموعة', 'Group', 'গ্রুপ', 'گروپ'],
+  ['بيانات السائق', 'Driver Details', 'ড্রাইভারের তথ্য', 'ڈرائیور کی تفصیلات'],
+  ['(للاستكمال)', '(to be completed)', '(পূরণ করতে হবে)', '(تکمیل کے لیے)'],
+  ['السائق / شركة النقل', 'Driver / Transport Company', 'ড্রাইভার / পরিবহন কোম্পানি', 'ڈرائیور / ٹرانسپورٹ کمپنی'],
+  ['ملاحظات', 'Notes', 'মন্তব্য', 'نوٹس'],
+  ['ملخص التقرير', 'Report Summary', 'প্রতিবেদনের সারসংক্ষেপ', 'رپورٹ کا خلاصہ'],
+  ['الرحلات', 'Trips', 'ট্রিপ', 'سفر'],
+  ['المناطق', 'Regions', 'অঞ্চল', 'علاقے'],
+  ['المجموعات', 'Groups', 'গ্রুপসমূহ', 'گروپس'],
+  ['مُعيَّن', 'Assigned', 'নিযুক্ত', 'مقرر'],
+  ['بدون سائق', 'No Driver', 'ড্রাইভার নেই', 'بغیر ڈرائیور'],
+  ['غير محدد', 'Not assigned', 'নির্ধারিত নয়', 'مقرر نہیں'],
+  ['إدارة التشغيل', 'Operations Management', 'অপারেশন ম্যানেজমেন্ট', 'آپریشنز مینجمنٹ'],
+  ['للاستفسار: تواصل مع إدارة العمليات', 'For inquiries, contact Operations Management', 'জিজ্ঞাসার জন্য অপারেশন ম্যানেজমেন্টের সাথে যোগাযোগ করুন', 'استفسار کے لیے آپریشنز مینجمنٹ سے رابطہ کریں'],
+  ['معتمد', 'Approved', 'অনুমোদিত', 'منظور شدہ'],
+  ['مناطق أخرى', 'Other Areas', 'অন্যান্য এলাকা', 'دیگر علاقے']
+];
+// نصوص متبوعة باسم أو رقم
+var SK_PREFIXES_ = [
+  ['وثيقة رسمية من ', 'Official document from ', 'সরকারি নথি, প্রেরক: ', 'سرکاری دستاویز از ', false],
+  ['بطاقة ', 'Card ', 'কার্ড ', 'کارڈ ', false],
+  ['رحلات الوكيل ', 'Agent trips ', 'এজেন্টের ট্রিপ ', 'ایجنٹ کے سفر ', false],
+  ['مناديب ', 'Representatives ', 'প্রতিনিধি ', 'نمائندگان ', true]
+];
+// احتياطي إن لم تكن الأسماء في ورقة Lists
+var SK_DATA_FALLBACK_ = {
+  'مكة المكرمة': 'Makkah', 'المدينة المنورة': 'Madinah', 'مطار جدة': 'Jeddah Airport',
+  'مطار المدينة': 'Madinah Airport', 'مطار الطائف': 'Taif Airport'
+};
+
+function _skLoadListMaps_() {
+  var key = 'sk_lists_en_v1';
+  try {
+    var c = CacheService.getScriptCache().get(key);
+    if (c) return JSON.parse(c);
+  } catch (e0) {}
+  var map = {};
+  try {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Lists');
+    if (sh) {
+      var data = sh.getDataRange().getValues();
+      var h = (data[0] || []).map(function (x) { return String(x).trim(); });
+      [['Locations', 'Location_Name_EN'], ['Umrah_Companies', 'Umrah_Company_EN'],
+       ['Transport_Companies', 'Transport_Companies_EN'], ['Movement_Types', 'Movement_Types_EN']].forEach(function (p) {
+        var a = h.indexOf(p[0]), b = h.indexOf(p[1]);
+        if (a < 0 || b < 0) return;
+        for (var i = 1; i < data.length; i++) {
+          var ar = String(data[i][a] || '').trim(), en = String(data[i][b] || '').trim();
+          if (ar && en) map[_skNorm_(ar)] = en;
+        }
+      });
+    }
+  } catch (e1) { Logger.log('⚠️ [lang] Lists: ' + e1.message); }
+  Object.keys(SK_DATA_FALLBACK_).forEach(function (k) { if (!map[_skNorm_(k)]) map[_skNorm_(k)] = SK_DATA_FALLBACK_[k]; });
+  try { CacheService.getScriptCache().put(key, JSON.stringify(map), 300); } catch (e2) {}
+  return map;
+}
+
+function _skLocalizeHtml_(html, lang) {
+  html = String(html || '');
+  lang = String(lang || 'AR').toUpperCase();
+  var li = { EN: 1, BN: 2, UR: 3 }[lang];
+  if (!li) return { html: html, n: 0 };
+  var useEn = (lang === 'EN' || lang === 'BN');
+  var dataMap = useEn ? _skLoadListMaps_() : {};
+  var dict = {};
+  SK_LABELS_.forEach(function (r) { dict[_skNorm_(r[0])] = r[li]; });
+  var n = 0;
+
+  var keep = [];
+  html = html.replace(/<(script|style|title)\b[\s\S]*?<\/\1>/gi, function (m) {
+    keep.push(m); return '\u0001' + (keep.length - 1) + '\u0002';
+  });
+
+  var PRE = /^(\s*(?:[^\u0600-\u06FFA-Za-z0-9\s()\[\]\.,،:;!?\-\/\u0001\u0002]+\s*)*)([\s\S]*?)(\s*)$/;
+  html = html.replace(/>([^<>]+)</g, function (full, txt) {
+    var m = txt.match(PRE);
+    if (!m || !m[2]) return full;
+    var core = _skNorm_(m[2]), out = null, i;
+    if (dict.hasOwnProperty(core)) out = dict[core];
+    if (out === null) {
+      for (i = 0; i < SK_PREFIXES_.length; i++) {
+        var p = SK_PREFIXES_[i], pk = _skNorm_(p[0]);
+        if (core.indexOf(pk + ' ') === 0 || core === pk) {
+          var rest = core.slice(pk.length).trim();
+          if (p[4] && useEn && dataMap.hasOwnProperty(rest)) rest = dataMap[rest];
+          out = p[li] + rest; break;
+        }
+      }
+    }
+    if (out === null && useEn && dataMap.hasOwnProperty(core)) out = dataMap[core];
+    if (out === null) return full;
+    n++;
+    return '>' + m[1] + out + m[3] + '<';
+  });
+
+  html = html.replace(/\u0001(\d+)\u0002/g, function (a, i) { return keep[+i]; });
+
+  if (useEn) {
+    html = html.replace(/<html([^>]*)>/i, function (a, attrs) {
+      return '<html' + attrs.replace(/dir="rtl"/i, 'dir="ltr"').replace(/lang="ar"/i, 'lang="' + (lang === 'BN' ? 'bn' : 'en') + '"') + '>';
+    });
+    html = html.replace('</head>', '<style>.hdr-meta{text-align:right!important;direction:ltr!important;}.td-route,.td-drv{text-align:left!important;direction:ltr!important;}' +
+      (lang === 'BN' ? 'body,td,th{font-family:"Noto Sans Bengali",Tajawal,sans-serif!important;}' : '') + '</style>' +
+      (lang === 'BN' ? '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700;900&display=swap" rel="stylesheet">' : '') + '</head>');
+  } else {
+    html = html.replace(/<html([^>]*)>/i, function (a, attrs) { return '<html' + attrs.replace(/lang="ar"/i, 'lang="ur"') + '>'; });
+  }
+  html = html.replace(/<\/strong>\s+([,،])/g, '</strong>$1');
+  return { html: html, n: n };
+}
 // ✅ بطاقة فارغة (رسالة)
 function _emptyCard_(msg) {
   return '<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8">' +

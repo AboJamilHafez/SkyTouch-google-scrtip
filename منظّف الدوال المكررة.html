@@ -1,0 +1,435 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>منظّف الدوال المكررة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js"></script>
+<style>
+/* التخطيط: عمود واحد بخطوات مرقّمة لأنها فعلاً متتابعة: لصق، تحليل، مراجعة، نسخ */
+:root{
+  --bg:#f3f6f8; --panel:#ffffff; --ink:#10252f; --muted:#587080; --line:#d6e0e6;
+  --accent:#0a7e8c; --accent-ink:#ffffff; --ok:#0b7a4b; --ok-bg:#e3f4ec;
+  --warn:#8a5a00; --warn-bg:#fdf1d6; --bad:#a32424; --bad-bg:#fbe6e6; --code:#0d2530; --code-ink:#d8eef2;
+  --font:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b171d; --panel:#122229; --ink:#e4f0f4; --muted:#8fa8b4; --line:#243a44;
+  --accent:#35b6c6; --accent-ink:#06232a; --ok:#5fd29b; --ok-bg:#0f2e22;
+  --warn:#f0c15a; --warn-bg:#33270b; --bad:#ff8c8c; --bad-bg:#3a1515; --code:#08121a; --code-ink:#cfe6ec; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0b171d; --panel:#122229; --ink:#e4f0f4; --muted:#8fa8b4; --line:#243a44;
+  --accent:#35b6c6; --accent-ink:#06232a; --ok:#5fd29b; --ok-bg:#0f2e22;
+  --warn:#f0c15a; --warn-bg:#33270b; --bad:#ff8c8c; --bad-bg:#3a1515; --code:#08121a; --code-ink:#cfe6ec; color-scheme:dark;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.7;
+  padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+.wrap{max-width:860px;margin-inline:auto;display:flex;flex-direction:column;gap:16px;min-width:0}
+h1{font-size:26px;font-weight:800;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:4px 0 0}
+.lock{display:inline-block;margin-top:8px;font-size:13px;color:var(--ok);background:var(--ok-bg);padding:2px 12px;border-radius:999px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.step h2{font-size:17px;margin:0;display:flex;gap:10px;align-items:center}
+.num{background:var(--accent);color:var(--accent-ink);width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+textarea{width:100%;min-height:120px;resize:vertical;background:var(--code);color:var(--code-ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.5 var(--mono);direction:ltr;text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.chk{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+label.chk small{display:block;color:var(--muted)}
+button,.filebtn{font:700 15px var(--font);border:0;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.alt,.filebtn{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.filebtn:focus-within,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.status{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.card span{color:var(--muted);font-size:13px}
+.box{border-radius:10px;padding:10px 14px}
+.box.ok{background:var(--ok-bg);color:var(--ok)} .box.bad{background:var(--bad-bg);color:var(--bad)} .box.warn{background:var(--warn-bg);color:var(--warn)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:color-mix(in srgb,var(--accent) 10%,var(--panel));font-weight:700;white-space:nowrap}
+td.l{font-family:var(--mono);direction:ltr;text-align:left;font-size:12.5px;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:0}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+details summary{cursor:pointer;font-weight:700}
+details ul{margin:8px 0 0;padding-inline-start:20px}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.keep{color:var(--ok);font-weight:700}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <h1>منظّف الدوال المكررة</h1>
+    <p class="lead">يزيل النسخ القديمة من الدوال المعرَّفة أكثر من مرة في ملف واحد (v7 وv8 وv9 ...) ويُبقي الأخيرة، وهي التي يشغّلها المتصفح فعلاً. يعمل على ملفات HTML وعلى ملفات Code.gs.</p>
+    <span class="lock">🔒 الملف يُعالَج داخل متصفحك فقط ولا يُرسل إلى أي مكان</span>
+  </header>
+
+  <section class="step">
+    <h2><span class="num">1</span> الصق الملف أو اخترْه</h2>
+    <div class="row">
+      <label class="filebtn">اختيار ملف من جهازك<input type="file" id="file" accept=".html,.htm,.gs,.js,.txt"></label>
+      <span class="status" id="fileInfo">أو الصق النص كاملاً في المربع (Ctrl+A ثم Ctrl+C من محرر Apps Script).</span>
+    </div>
+    <textarea id="src" placeholder="الصق هنا ملف مركز الطباعة كاملاً" spellcheck="false"></textarea>
+    <label class="row" style="gap:8px">نوع الملف
+      <select id="mode" style="font:14px var(--font);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)">
+        <option value="auto">تلقائي</option><option value="html">ملف HTML (فيه وسوم &lt;script&gt;)</option><option value="js">ملف Code.gs أو JS صرف</option></select></label>
+    <label class="chk"><input type="checkbox" id="optC" checked><span>حذف التعليقات الملاصقة للدالة المحذوفة<small>مثل «// ===== v8 =====» الموجودة مباشرة فوقها</small></span></label>
+    <label class="chk"><input type="checkbox" id="optA" checked><span>حذف تعيينات الإصدار المكررة<small>مثل <bdi dir="ltr">PC_VER = 'v8';</bdi> إن جاء بعدها تعيين لاحق ولم يُستخدم المتغير بينهما</small></span></label>
+    <div class="row"><button id="run">حلّل الملف</button><span class="status" id="runInfo"></span></div>
+    <div class="row">
+      <input id="nameQ" type="text" dir="ltr" placeholder="ابحث عن اسم دالة، مثل _pcPump" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px;font:14px var(--mono);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)">
+      <button class="alt" id="nameGo">أين تظهر؟</button>
+    </div>
+    <div id="nameRes" class="status"></div>
+  </section>
+
+  <section class="step" id="resBox" hidden>
+    <h2><span class="num">2</span> نتيجة التحليل</h2>
+    <div class="cards" id="cards"></div>
+    <div id="verify"></div>
+    <div id="dupTbl"></div>
+    <div id="secTbl"></div>
+    <div id="extra" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <section class="step" id="outBox" hidden>
+    <h2><span class="num">3</span> انسخ الملف النظيف</h2>
+    <p class="hint">في محرر Apps Script افتح الملف، ثم Ctrl+A لتحديد كل شيء، ثم Ctrl+V للصق. احتفظ بنسخة احتياطية من الملف القديم أولاً.</p>
+    <div class="row"><button id="copy">نسخ الملف النظيف</button><span class="status" id="copyInfo"></span></div>
+    <textarea id="out" readonly spellcheck="false" placeholder=""></textarea>
+  </section>
+</div>
+
+<script>
+/* ===== نواة التحليل (تعمل في المتصفح وفي node للاختبار) ===== */
+var _MODE = 'auto';
+function findScripts(text) {
+  var mode = _MODE;
+  if (mode === 'auto') mode = /^\s*</.test(String(text).replace(/^\uFEFF/, '')) ? 'html' : 'js';
+  if (mode === 'js') return [{ start: 0, code: text }];       // ملف .gs أو .js صرف
+  var out = [], re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi, m;
+  while ((m = re.exec(text))) {
+    var attrs = m[1] || '';
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    var tm = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i);
+    if (tm && !/javascript|ecmascript|module/i.test(tm[1])) continue;
+    var start = m.index + (m[0].length - 9 - m[2].length);
+    out.push({ start: start, code: m[2] });
+  }
+  return out;
+}
+function maskScriptlets(code) {
+  return code.replace(/<\?[\s\S]*?\?>/g, function (s) {
+    var fill = s.replace(/[^\n]/g, ' ');                       // نحافظ على الأسطر والمواضع
+    return /^<\?\s*!?=/.test(s) ? ('0' + fill.slice(1)) : fill;   // <?= ?> تعبير، وغيره عبارات
+  });
+}
+function lineAt(text, pos) { var n = 1, i = -1; while ((i = text.indexOf('\n', i + 1)) !== -1 && i < pos) n++; return n; }
+
+function walkScopes(node, cb) {
+  if (!node || typeof node.type !== 'string') return;
+  if (node.type === 'Program') cb(node.body, node);
+  else if ((node.type === 'FunctionDeclaration' || node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression') &&
+           node.body && node.body.type === 'BlockStatement') cb(node.body.body, node);
+  for (var k in node) {
+    if (k === 'type' || k === 'start' || k === 'end' || k === 'loc') continue;
+    var v = node[k];
+    if (Array.isArray(v)) v.forEach(function (c) { if (c && typeof c.type === 'string') walkScopes(c, cb); });
+    else if (v && typeof v.type === 'string') walkScopes(v, cb);
+  }
+}
+
+function analyzeText(text, opts) {
+  opts = opts || {};
+  _MODE = opts.mode || 'auto';
+  var scripts = findScripts(text), report = { sections: [], scripts: [], dupFns: [], dupAssigns: [], plusAssigns: [], crossDup: [], unused: [], errors: [] };
+  var removals = [];   // {s,e,name,kind,line}
+  var allTopNames = {};
+  scripts.forEach(function (sc, si) {
+    var masked = maskScriptlets(sc.code), comments = [], ast;
+    try {
+      ast = acorn.parse(masked, { ecmaVersion: 'latest', sourceType: 'script', allowReturnOutsideFunction: true, locations: false, onComment: comments });
+    } catch (e) {
+      var epos = (e && typeof e.pos === 'number') ? e.pos : 0;
+      report.errors.push({ idx: si + 1, line: lineAt(text, sc.start + epos), msg: String(e.message).replace(/\s*\(\d+:\d+\)$/, '') });
+      report.sections.push({ idx: si + 1, line: lineAt(text, sc.start), lines: sc.code.split('\n').length, fns: 0, ok: false });
+      return;
+    }
+    var info = { idx: si + 1, line: lineAt(text, sc.start), lines: sc.code.split('\n').length, fns: 0, ok: true };
+    report.scripts.push(info);
+    report.sections.push(info);
+    var extendBack = function (s) {
+      if (!opts.removeComments) return s;
+      var changed = true;
+      while (changed) {
+        changed = false;
+        for (var i = 0; i < comments.length; i++) {
+          var c = comments[i], gap = masked.slice(c.end, s);
+          if (c.end <= s && /^[ \t]*\r?\n?[ \t]*$/.test(gap) && (gap.match(/\n/g) || []).length <= 1) {
+            // لا نحذف تعليقاً يقع في نفس سطر كود سابق
+            var ls = masked.lastIndexOf('\n', c.start - 1) + 1;
+            if (/^\s*$/.test(masked.slice(ls, c.start))) { s = ls; changed = true; break; }
+          }
+        }
+      }
+      return s;
+    };
+    var extendFwd = function (e) {
+      var m = masked.slice(e).match(/^[ \t]*\r?\n/);
+      return m ? e + m[0].length : e;
+    };
+    walkScopes(ast, function (body, scopeNode) {
+      var byName = {};
+      body.forEach(function (st) {
+        if (st.type === 'FunctionDeclaration' && st.id) { (byName[st.id.name] = byName[st.id.name] || []).push(st); }
+      });
+      if (scopeNode.type === 'Program') {
+        Object.keys(byName).forEach(function (n) { allTopNames[n] = (allTopNames[n] || []).concat(byName[n].map(function (s) { return { si: si, st: s }; })); });
+        info.fns = Object.keys(byName).length;
+      }
+      Object.keys(byName).forEach(function (n) {
+        var list = byName[n];
+        if (list.length < 2) return;
+        var last = list[list.length - 1];
+        report.dupFns.push({ name: n, scriptIdx: si + 1, scope: scopeNode.type === 'Program' ? 'top' : 'inner',
+          lines: list.map(function (s) { return lineAt(text, sc.start + s.start); }), keepLine: lineAt(text, sc.start + last.start) });
+        list.slice(0, -1).forEach(function (s) {
+          var rs = extendBack(s.start), re = extendFwd(s.end);
+          removals.push({ s: sc.start + rs, e: sc.start + re, name: n, kind: 'fn', line: lineAt(text, sc.start + s.start), srcLen: s.end - s.start });
+        });
+      });
+      if (scopeNode.type === 'Program') {
+        var plus = {};
+        body.forEach(function (st) {
+          if (st.type === 'ExpressionStatement' && st.expression.type === 'AssignmentExpression' && st.expression.operator === '+=' && st.expression.left.type === 'Identifier')
+            (plus[st.expression.left.name] = plus[st.expression.left.name] || []).push(lineAt(text, sc.start + st.start));
+        });
+        Object.keys(plus).forEach(function (n) { if (plus[n].length > 1) report.plusAssigns.push({ name: n, lines: plus[n] }); });
+      }
+      // تعيينات بسيطة مكررة:  X = <literal>;
+      if (scopeNode.type === 'Program' && opts.removeAssigns) {
+        var asg = {};
+        body.forEach(function (st, bi) {
+          if (st.type === 'ExpressionStatement' && st.expression.type === 'AssignmentExpression' && st.expression.operator === '=' &&
+              st.expression.left.type === 'Identifier' && st.expression.right.type === 'Literal') {
+            (asg[st.expression.left.name] = asg[st.expression.left.name] || []).push({ st: st, bi: bi });
+          }
+        });
+        Object.keys(asg).forEach(function (n) {
+          var list = asg[n]; if (list.length < 2) return;
+          report.dupAssigns.push({ name: n, lines: list.map(function (x) { return lineAt(text, sc.start + x.st.start); }) });
+          var re = new RegExp('\\b' + n.replace(/\$/g, '\\$') + '\\b');
+          for (var i = 0; i < list.length - 1; i++) {
+            var a = list[i], b = list[i + 1], safe = true;
+            for (var j = a.bi + 1; j < b.bi; j++) {
+              var mid = body[j];
+              if (mid.type === 'FunctionDeclaration') continue;
+              if (re.test(masked.slice(mid.start, mid.end))) { safe = false; break; }
+            }
+            if (safe) removals.push({ s: sc.start + extendBack(a.st.start), e: sc.start + extendFwd(a.st.end), name: n, kind: 'assign', line: lineAt(text, sc.start + a.st.start), srcLen: a.st.end - a.st.start });
+          }
+        });
+      }
+    });
+  });
+  // دوال معرّفة في أكثر من <script> (لا تُحذف تلقائياً)
+  Object.keys(allTopNames).forEach(function (n) {
+    var sis = {}; allTopNames[n].forEach(function (x) { sis[x.si] = true; });
+    if (Object.keys(sis).length > 1) report.crossDup.push({ name: n, scripts: Object.keys(sis).map(function (x) { return +x + 1; }) });
+  });
+  // دوال لا يُشار إليها في أي مكان (للعلم فقط)
+  Object.keys(allTopNames).forEach(function (n) {
+    var cnt = (text.match(new RegExp('(^|[^\\w$.])' + n.replace(/\$/g, '\\$') + '(?![\\w$])', 'g')) || []).length;
+    if (cnt <= allTopNames[n].length) report.unused.push({ name: n, line: lineAt(text, scripts[allTopNames[n][0].si].start + allTopNames[n][0].st.start) });
+  });
+  removals.sort(function (a, b) { return a.s - b.s; });
+  // دمج التداخل
+  var clean = [];
+  removals.forEach(function (r) { if (clean.length && r.s < clean[clean.length - 1].e) { clean[clean.length - 1].e = Math.max(clean[clean.length - 1].e, r.e); } else clean.push(r); });
+  report.removals = removals;
+  var out = text, i;
+  for (i = clean.length - 1; i >= 0; i--) out = out.slice(0, clean[i].s) + out.slice(clean[i].e);
+  report.output = out;
+  report.removedChars = text.length - out.length;
+  report.removedLines = text.split('\n').length - out.split('\n').length;
+  report.verify = verify(text, out, clean);
+  return report;
+}
+
+// تحقق: الدوال النهائية (آخر تعريف في كل نطاق) متطابقة حرفياً قبل وبعد، بعد استبعاد ما حُذف داخلها
+function finalsOf(text, ranges) {
+  var list = [], ok = true;
+  findScripts(text).forEach(function (sc) {
+    var ast;
+    try { ast = acorn.parse(maskScriptlets(sc.code), { ecmaVersion: 'latest', sourceType: 'script', allowReturnOutsideFunction: true }); }
+    catch (e) { ok = false; return; }
+    walkScopes(ast, function (body) {
+      var last = {};
+      body.forEach(function (st) { if (st.type === 'FunctionDeclaration' && st.id) last[st.id.name] = st; });
+      Object.keys(last).forEach(function (n) {
+        var st = last[n], a = sc.start + st.start, b = sc.start + st.end, src = '', pos = a, gone = false;
+        (ranges || []).forEach(function (r) { if (r.s <= a && b <= r.e) gone = true; });
+        if (gone) return;   // دالة كانت داخل نسخة قديمة محذوفة: حذفها مقصود
+        (ranges || []).forEach(function (r) {
+          if (r.s >= a && r.e <= b && r.s >= pos) { src += text.slice(pos, r.s); pos = r.e; }
+        });
+        src += text.slice(pos, b);
+        list.push(n + '\u0001' + src);
+      });
+    });
+  });
+  return { list: list.sort(), ok: ok };
+}
+function verify(before, after, ranges) {
+  var res = { ok: true, notes: [] };
+  var a = finalsOf(before, ranges), b = finalsOf(after, null);
+  if (!b.ok && a.ok) { res.ok = false; res.notes.push('الملف الناتج لم يعد سليماً نحوياً'); }
+  var cnt = {}, i;
+  a.list.forEach(function (x) { cnt[x] = (cnt[x] || 0) + 1; });
+  b.list.forEach(function (x) { cnt[x] = (cnt[x] || 0) - 1; });
+  Object.keys(cnt).forEach(function (k) {
+    if (cnt[k] > 0) { res.ok = false; res.notes.push('اختفت أو تغيّرت دالة: ' + k.split('\u0001')[0]); }
+    else if (cnt[k] < 0) { res.ok = false; res.notes.push('ظهرت أو تغيّرت دالة: ' + k.split('\u0001')[0]); }
+  });
+  res.fnCount = a.list.length;
+  return res;
+}
+if (typeof module !== 'undefined') module.exports = { analyzeText: analyzeText, verify: verify, findScripts: findScripts };
+
+// بحث عن اسم دالة: كل مواضع «function NAME(» مع القسم
+function lookupName(text, name) {
+  var out = [], re = new RegExp('(^|[^\\w$.])function\\s+' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\(', 'g'), m, scripts = findScripts(text);
+  while ((m = re.exec(text))) {
+    var pos = m.index + m[1].length, sec = 0;
+    scripts.forEach(function (sc, i) { if (pos >= sc.start && pos < sc.start + sc.code.length) sec = i + 1; });
+    out.push({ line: lineAt(text, pos), section: sec });
+  }
+  return out;
+}
+
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var lastReport = null;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function nf(n) { return Number(n).toLocaleString('en-US'); }
+
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { $('src').value = String(r.result); $('fileInfo').textContent = f.name + ' — ' + nf(String(r.result).split('\n').length) + ' سطر'; };
+    r.readAsText(f, 'utf-8');
+  });
+  $('src').addEventListener('input', function () {
+    var n = this.value ? this.value.split('\n').length : 0;
+    $('fileInfo').textContent = n ? (nf(n) + ' سطر') : 'أو الصق النص كاملاً في المربع.';
+  });
+
+  $('run').addEventListener('click', function () {
+    var text = $('src').value;
+    if (!text.trim()) { $('runInfo').textContent = 'الصق الملف أولاً.'; return; }
+    if (typeof acorn === 'undefined') { $('runInfo').textContent = 'تعذّر تحميل أداة التحليل (acorn). تحقق من الإنترنت وأعد تحميل الصفحة.'; return; }
+    $('runInfo').textContent = 'جارٍ التحليل...'; $('run').disabled = true;
+    setTimeout(function () {
+      try {
+        lastReport = analyzeText(text.replace(/\r\n/g, '\n'), { removeComments: $('optC').checked, removeAssigns: $('optA').checked, mode: $('mode').value });
+        render(lastReport, text);
+        $('runInfo').textContent = '';
+      } catch (e) { $('runInfo').textContent = 'خطأ غير متوقع: ' + (e && e.message ? e.message : e); }
+      $('run').disabled = false;
+    }, 30);
+  });
+
+  function render(r, text) {
+    $('resBox').hidden = false;
+    var topDup = r.dupFns;
+    var cards = $('cards'); cards.textContent = '';
+    [['أقسام <script> محلَّلة', r.scripts.length], ['دوال معرَّفة (نهائية)', r.verify.fnCount || 0], ['دوال مكررة', topDup.length],
+     ['كتل ستُحذف', r.removals.length], ['أسطر ستُحذف', r.removedLines]].forEach(function (c) {
+      var d = el('div', 'card'); d.appendChild(el('b', '', nf(c[1]))); d.appendChild(el('span', '', c[0])); cards.appendChild(d);
+    });
+
+    var v = $('verify'); v.textContent = '';
+    if (!r.scripts.length) {
+      var b0 = el('div', 'box bad', 'لم أجد كوداً قابلاً للتحليل. تأكد أنك لصقت الملف كاملاً (بما فيه وسوم <script>).'); v.appendChild(b0);
+    } else if (r.verify.ok) {
+      v.appendChild(el('div', 'box ok', '✅ تحقق السلامة: كل الدوال النهائية بقيت كما هي حرفياً، ولا دالة اختفت أو ظهرت، والكود الناتج سليم نحوياً. لذلك لا يتغير سلوك الصفحة.'));
+    } else {
+      var bb = el('div', 'box bad', '❌ فشل تحقق السلامة. لا تستخدم الملف الناتج.');
+      var ul = el('ul'); r.verify.notes.slice(0, 8).forEach(function (n) { ul.appendChild(el('li', '', n)); }); bb.appendChild(ul); v.appendChild(bb);
+    }
+
+    var t = $('dupTbl'); t.textContent = '';
+    if (topDup.length) {
+      t.appendChild(el('p', 'hint', 'الدوال المعرَّفة أكثر من مرة في نفس النطاق. تُحذف كل النسخ ما عدا الأخيرة:'));
+      var w = el('div', 'tblwrap'), tb = el('table'), hd = el('tr');
+      ['الدالة', 'المكان', 'أسطر النسخ', 'تبقى (آخر نسخة)'].forEach(function (h) { hd.appendChild(el('th', '', h)); });
+      tb.appendChild(hd);
+      topDup.forEach(function (d) {
+        var tr = el('tr'); tr.appendChild(el('td', 'l', d.name)); tr.appendChild(el('td', '', d.scope === 'top' ? 'مستوى القسم' : 'داخل دالة'));
+        tr.appendChild(el('td', 'l', d.lines.join(' ، ')));
+        tr.appendChild(el('td', 'l keep', String(d.keepLine))); tb.appendChild(tr);
+      });
+      w.appendChild(tb); t.appendChild(w);
+    } else if (r.scripts.length) { t.appendChild(el('div', 'box ok', 'لا توجد دوال مكررة داخل نفس القسم، فالملف نظيف من هذه الناحية.')); }
+
+    var st = $('secTbl'); st.textContent = '';
+    if (r.sections.length) {
+      var sd = el('details'); sd.open = !!r.errors.length || !topDup.length;
+      sd.appendChild(el('summary', '', 'أقسام الكود في الملف (' + r.sections.length + ')'));
+      var sw = el('div', 'tblwrap'), stb = el('table'), sh = el('tr');
+      ['القسم', 'يبدأ عند السطر', 'عدد الأسطر', 'الحالة'].forEach(function (x) { sh.appendChild(el('th', '', x)); });
+      stb.appendChild(sh);
+      r.sections.forEach(function (s) {
+        var tr = el('tr'); tr.appendChild(el('td', 'l', String(s.idx))); tr.appendChild(el('td', 'l', String(s.line))); tr.appendChild(el('td', 'l', nf(s.lines)));
+        tr.appendChild(el('td', '', s.ok ? ('✅ حُلِّل (' + s.fns + ' دالة على مستوى القسم)') : '❌ تعذّر تحليله'));
+        stb.appendChild(tr);
+      });
+      sw.appendChild(stb); sd.appendChild(sw); st.appendChild(sd);
+    }
+    var ex = $('extra'); ex.textContent = '';
+    function det(title, items, fmt, open) {
+      if (!items.length) return;
+      var d = el('details'); if (open) d.open = true;
+      d.appendChild(el('summary', '', title + ' (' + items.length + ')'));
+      var u = el('ul'); items.slice(0, 60).forEach(function (it) { var li = el('li'); li.appendChild(fmt(it)); u.appendChild(li); });
+      d.appendChild(u); ex.appendChild(d);
+    }
+    var ltr = function (s) { var b = el('bdi', '', s); b.setAttribute('dir', 'ltr'); return b; };
+    var mk = function (a, b) { var s = el('span'); s.appendChild(ltr(a)); s.appendChild(document.createTextNode(' ' + b)); return s; };
+    det('تعيينات إصدار مكررة', r.dupAssigns, function (x) { return mk(x.name, 'في الأسطر ' + x.lines.join('، ') + (document.getElementById('optA').checked ? ' (تُحذف الأقدم إن كان آمناً)' : '')); }, false);
+    det('تراكمات += مكررة (لا تُحذف تلقائياً، قد تكون مقصودة مثل إضافة CSS)', r.plusAssigns, function (x) { return mk(x.name, 'في الأسطر ' + x.lines.join('، ')); }, true);
+    det('دوال معرَّفة في أكثر من قسم <script> (لا تُحذف تلقائياً)', r.crossDup, function (x) { return mk(x.name, 'في الأقسام ' + x.scripts.join('، ')); }, true);
+        det('أقسام تعذّر تحليلها (لم تُعدَّل)', r.errors, function (x) { return document.createTextNode('القسم رقم ' + x.idx + ' عند السطر ' + x.line + ' — ' + x.msg); }, true);
+    det('دوال لا يُشار إليها في أي مكان بالملف (للعلم فقط، قد تُستدعى من ملفات أخرى)', r.unused, function (x) { return mk(x.name, 'السطر ' + x.line); }, false);
+    det('الكتل التي ستُحذف', r.removals, function (x) { return mk(x.name, (x.kind === 'fn' ? 'دالة' : 'تعيين') + ' عند السطر ' + x.line); }, false);
+
+    var ob = $('outBox'); ob.hidden = !r.scripts.length;
+    $('out').value = r.output; $('copy').disabled = !r.verify.ok || !r.removals.length;
+    $('copyInfo').textContent = !r.removals.length ? 'لا شيء لتنظيفه.' : (r.verify.ok ? (nf(r.removedLines) + ' سطر أقل من الأصل.') : 'النسخ معطّل لأن التحقق فشل.');
+  }
+
+  function doLookup() {
+    var q = $('nameQ').value.trim(), box = $('nameRes'); box.textContent = '';
+    if (!q) return;
+    var text = $('src').value.replace(/\r\n/g, '\n');
+    if (!text.trim()) { box.textContent = 'الصق الملف أولاً.'; return; }
+    _MODE = $('mode').value;
+    var hits = lookupName(text, q);
+    if (!hits.length) { box.textContent = 'لا يوجد «function ' + q + '(» في الملف.'; return; }
+    box.textContent = 'تظهر ' + hits.length + ' مرة: ' + hits.map(function (x) { return 'السطر ' + x.line + (x.section ? ' (قسم ' + x.section + ')' : ' (خارج أي <script>)'); }).join(' ، ');
+  }
+  $('nameGo').addEventListener('click', doLookup);
+  $('nameQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLookup(); });
+
+  $('copy').addEventListener('click', function () {
+    var txt = $('out').value, ok = function () { $('copyInfo').textContent = '✅ نُسخ الملف. الصقه الآن في المحرر.'; };
+    var fb = function () { $('out').focus(); $('out').select(); $('copyInfo').textContent = 'حُدِّد النص، اضغط Ctrl+C ثم الصقه في المحرر.'; };
+    try { navigator.clipboard.writeText(txt).then(ok, fb); } catch (e) { fb(); }
+  });
+})();
+</script>
+
+</body></html>

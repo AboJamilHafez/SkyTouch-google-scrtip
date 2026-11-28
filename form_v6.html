@@ -11744,7 +11744,6 @@ function sidePanelSetActive_(sectionId) {
 }
 function toast(msg,type,ms){var stack=$("toastStack");if(!stack)return;var e=document.createElement("div");e.className="toast "+(type||"");e.textContent=msg;stack.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},ms||4200)}
 function showToast(msg,type,ms){return toast(msg,type,ms);}
-function mergeFlight_(n,t){n=text(n);t=text(t);return n&&t?n+" "+t:n||t||""}
 // ✅ v5: يدعم 3 أنماط: "SV803" | "SV803 06:15" | "SV803 06:15 | دكا - جدة"
 function splitFlight_(v) {
     v = text(v);
@@ -14735,78 +14734,6 @@ function validateGeographicFlexible_(result) {
 }
 
 
-/**
- * 🎯 buildSuggestedTemplate_ — يبني اقتراح قالب من الرحلات الحالية
- * يقبل Template_Key اختياري (عند التوسع بـ Trip_Count جديد لقالب موجود)
- */
-function buildSuggestedTemplate_(rows, existingTemplateKey) {
-  if (!rows || rows.length < 2) return null;
-  
-  var first = rows[0];
-  var last = rows[rows.length - 1];
-  
-  function airportKeyFromLocation_(loc) {
-    var canon = cityCanonical_(loc);
-    var type = detectLocationType_(loc);
-    if (type === 'airport') {
-      if (canon === 'JEDDAH') return 'JEDDAH_AIRPORT';
-      if (canon === 'MADINAH') return 'MADINAH_AIRPORT';
-      if (canon === 'TAIF') return 'TAIF_AIRPORT';
-      if (canon === 'RIYADH') return 'RUH_AIRPORT';
-    }
-    return canon + '_CITY';
-  }
-  
-  function cityKeyFromLocation_(loc) {
-    var canon = cityCanonical_(loc);
-    var type = detectLocationType_(loc);
-    if (type === 'ziyarat') {
-      if (canon === 'MAKKAH') return 'MAKKAH_ZIYARAT';
-      if (canon === 'MADINAH') return 'MADINAH_ZIYARAT';
-    }
-    if (canon === 'MAKKAH') return 'MAKKAH';
-    if (canon === 'MADINAH') return 'MADINAH';
-    return canon;
-  }
-  
-  var arrivalPortKey = airportKeyFromLocation_(first.from);
-  var departurePortKey = airportKeyFromLocation_(last.to);
-  
-  // ✅ إذا مررنا قالباً موجوداً → استخدمه (إضافة Trip_Count جديد)
-  // وإلا → ابنِ مفتاحاً جديداً
-  var templateKey = existingTemplateKey || (arrivalPortKey + '_TO_' + departurePortKey);
-  var templateName = 'استقبال ' + (first.from || '?') + ' — مغادرة ' + (last.to || '?');
-  
-  var rules = rows.map(function(r, idx) {
-    var fromKey = cityKeyFromLocation_(r.from);
-    var toKey = cityKeyFromLocation_(r.to);
-    var mvTypeKey = 'بين المدن';
-    if (/وصول|استقبال/.test(r.type || '')) mvTypeKey = 'وصول / استقبال';
-    else if (/مغادرة/.test(r.type || '')) mvTypeKey = 'مغادرة';
-    else if (/مزارات/.test(r.type || '')) mvTypeKey = 'مزارات';
-    
-    return {
-      Template_Key: templateKey,
-      Trip_Count: rows.length, // ✅ حقل جديد مهم
-      Sequence_No: idx + 1,
-      Movement_Type_Key: mvTypeKey,
-      From_Key: fromKey,
-      To_Key: toKey,
-      Gap_Key: idx === 0 ? 'GAP_FIRST' : 'GAP_' + (idx + 1),
-      Vehicle_Time_Key: idx === 0 ? 'ARRIVAL_TIME' : (idx === rows.length - 1 ? 'DEPARTURE_TIME' : 'INNER_TIME')
-    };
-  });
-  
-  return {
-    templateKey: templateKey,
-    templateName: templateName,
-    arrivalPortKey: arrivalPortKey,
-    departurePortKey: departurePortKey,
-    tripCount: rows.length,
-    isExtension: !!existingTemplateKey,
-    rules: rules
-  };
-}
 
 
 
@@ -16356,7 +16283,6 @@ async function save(saveMode){
       if (typeof finishSaveProgress_ === 'function') finishSaveProgress_(progressOverlay, true);
     }
   }
-async function loadRecent(){let list=$('recentList');list.innerHTML='جاري تحميل السجلات من الخادم...';try{let a=await call('getFormV2Recent',20);list.innerHTML='';if(!a.length){list.textContent='لا توجد سجلات سابقة';return}a.forEach(x=>{let d=document.createElement('div');d.className='recent-item';d.innerHTML='<b>'+text(x.Operation_Number)+'</b> · المجموعة '+text(x.Group_Number)+' · '+text(x.Date)+'<br><span class="hint">'+text(x.Foreign_Agent)+' · '+text(x.Umrah_Company)+' · '+text(x.Transport_Company)+'</span>';d.onclick=()=>copyRecent(x);list.appendChild(d)})}catch(e){list.textContent='تعذر تحميل السجلات: '+(e.message||e)}}
 function copyRecent(x){editing=false;originalOp='';Object.keys({vehicleType:1,groupNumber:1,pax:1,agent:1,umrahCompany:1,transportCompany:1,amount:1,sellingPrice:1,leaderPhone:1,notes:1}).forEach(k=>{});set('groupNumber',x.Group_Number);set('pax',x.Pax_Count);set('agent',x.Foreign_Agent);set('umrahCompany',x.Umrah_Company);set('transportCompany',x.Transport_Company);set('amount',x.Amount_SAR);set('sellingPrice',x.Selling_Price);set('leaderPhone',x.Group_Leader_Mobile);set('notes',x.Notes);set('arrivalDate',x.Date);set('singleDate',x.Date);let v=Object.keys(vehicleMeta).find(k=>k===x.Buses_Needed);if(v)set('vehicleType',v);vehicleChanged();$('copyModal').classList.remove('show');notice('formNotice','تم نسخ البيانات المشتركة كاقتراح. رقم التشغيل جديد من الخادم.','good');if(mode==='cycle'){set('arrivalPort',x.From);var cf=splitFlight_(x.Flight_Number_Time);set('arrivalFlightNumber',cf.number);set('arrivalFlightTime',cf.time);if(cf.time)set('arrivalVehicleTime',cf.time);buildCycle()}updateReview()}
 async function requestAdvanced(){if(!userContext.advanced)return notice('formNotice','الوضع المتقدم متاح للمشرف والمدير فقط','warn');try{let u=await call('getFormV2AdvancedPermission');if(!u.advanced)throw Error('غير مصرح');advancedOpen=!advancedOpen;$('advancedBtn').textContent=advancedOpen?'🔒 إغلاق الوضع المتقدم':'⚙️ فتح الوضع المتقدم ('+u.role+')';if(advancedOpen)notice('formNotice','تم فتح الحقول الإدارية لكل رحلة. ستسجل التعديلات في Audit_Log.','good');renderRows();await call('logFormActionV2',val('operationNumber'),advancedOpen?'ADVANCED_MODE_OPENED':'ADVANCED_MODE_CLOSED')}catch(e){notice('formNotice',e.message||String(e),'bad')}}
 // ============================================================
@@ -19245,53 +19171,6 @@ async function syncSelectedToCalendar_() {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// 🚫 إلغاء العرض — لا يوقف الحفظ، يُخفي فقط الشاشة
-// ═══════════════════════════════════════════════════════════════════
-function cancelSaveV6() {
-  try {
-    if (typeof _saveCancelledV6 !== 'undefined') {
-      window._saveCancelledV6 = true;
-    }
-    
-    // ✅ إغلاق شريط التقدم
-    var overlay = document.getElementById('saveProgressOverlay');
-    if (overlay) {
-      overlay.style.transition = 'opacity .25s';
-      overlay.style.opacity = '0';
-      setTimeout(function() { try { overlay.remove(); } catch(e) {} }, 300);
-    }
-    
-    // ✅ إيقاف المؤقت
-    if (typeof _saveProgressInterval !== 'undefined' && _saveProgressInterval) {
-      clearInterval(_saveProgressInterval);
-      _saveProgressInterval = null;
-    }
-    
-    // ✅ إعادة تفعيل الأزرار
-    document.querySelectorAll('.btn').forEach(function(b) {
-      b.disabled = false;
-      b.classList.remove('saving-v6');
-    });
-    
-    // ✅ إعادة تعيين الحالة
-    if (typeof savingV6 !== 'undefined') {
-      window.savingV6 = false;
-    }
-    
-    // ✅ إشعار
-    try {
-      if (typeof toast === 'function') {
-        toast('🚫 تم إلغاء العرض — الحفظ يستمر في الشيت', 'warn', 5000);
-      } else if (typeof notice === 'function') {
-        notice('formNotice', '🚫 تم إلغاء العرض — الحفظ يستمر في الخلفية (البيانات آمنة)', 'warn');
-      }
-    } catch(e) {}
-    
-  } catch(e) {
-    console.error('cancelSaveV6:', e);
-  }
-}
 
 window.cancelSaveV6 = cancelSaveV6;
 // ============================================================
@@ -21252,9 +21131,6 @@ function wireHealthModal_() {
     });
   }
 }
-function msgTime_(v) {
-    return formatTimeUniversal_(v);
-}
 function buildCycleMessage(movements, opNumber, groupNumber) {
     if (!movements || movements.length === 0) {
         return 'لا توجد بيانات للدورة';
@@ -23116,134 +22992,14 @@ async function generateCodeForAdmin_(email, opNumber, ttlMinutes) {
   }
 }
 
-// ✅ نافذة عرض الرمز
-function showGeneratedCodeDialog_(data) {
-  // أنشئ modal ديناميكياً
-  var modal = document.createElement('div');
-  modal.className = 'modal show';
-  modal.style.zIndex = '99999';
-  modal.innerHTML = 
-    '<div class="modal-box" style="width:min(440px,100%);text-align:center;padding:32px 28px;">' +
-      '<div style="font-size:52px;margin-bottom:8px;">🎫</div>' +
-      '<h3 style="color:var(--premium-primary);margin:0 0 6px;font-size:22px;font-weight:900;">رمز تعديل جاهز</h3>' +
-      '<p style="color:var(--text-muted);font-size:13px;margin:0 0 20px;">شارك هذا الرمز مع المستخدم فوراً</p>' +
-      
-      '<div style="background:linear-gradient(135deg,rgba(10,110,138,0.08),rgba(201,168,76,0.05));border:2px dashed var(--premium-primary);border-radius:18px;padding:24px;margin-bottom:18px;">' +
-        '<div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;font-weight:700;">الرمز</div>' +
-        '<div id="generatedCodeDisplay" style="font-family:Courier New,monospace;font-size:38px;font-weight:900;letter-spacing:8px;color:var(--premium-primary);direction:ltr;user-select:all;">' + data.code + '</div>' +
-        '<button id="copyCodeBtn" type="button" style="margin-top:14px;background:var(--premium-primary);color:#fff;border:0;padding:10px 22px;border-radius:10px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;">' +
-          '📋 نسخ الرمز' +
-        '</button>' +
-      '</div>' +
-      
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:right;font-size:12px;background:rgba(10,110,138,0.04);padding:14px 16px;border-radius:12px;margin-bottom:18px;">' +
-        '<div><strong style="color:var(--text-muted);">المستخدم:</strong><br><span style="direction:ltr;display:inline-block;word-break:break-all;">' + data.targetEmail + '</span></div>' +
-        '<div><strong style="color:var(--text-muted);">التشغيل:</strong><br><span style="direction:ltr;">' + data.opNumber + '</span></div>' +
-        '<div style="grid-column:1/-1;"><strong style="color:var(--text-muted);">الصلاحية:</strong> ' + data.ttlMinutes + ' دقيقة</div>' +
-      '</div>' +
-      
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-        '<button id="shareCodeWa" type="button" class="btn" style="background:#25D366;color:#fff;border:0;padding:12px;border-radius:11px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;">' +
-          '📱 إرسال واتساب' +
-        '</button>' +
-        '<button id="closeCodeModal" type="button" class="btn soft" style="padding:12px;border-radius:11px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;">' +
-          '✖ إغلاق' +
-        '</button>' +
-      '</div>' +
-    '</div>';
-  
-  document.body.appendChild(modal);
-  
-  // ✅ ربط الأزرار
-  modal.querySelector('#copyCodeBtn').onclick = function() {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(data.code).then(function() {
-        toast('✅ تم نسخ الرمز', 'good', 2000);
-        this.textContent = '✓ تم النسخ';
-      }.bind(this));
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = data.code;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      toast('✅ تم نسخ الرمز', 'good', 2000);
-    }
-  };
-  
-  modal.querySelector('#shareCodeWa').onclick = function() {
-    var msg = '🎫 رمز تعديل التشغيل ' + data.opNumber + '\n\n' +
-              'الرمز: *' + data.code + '*\n' +
-              '⏱️ صالح لمدة: ' + data.ttlMinutes + ' دقيقة\n' +
-              '⚠️ استخدمه مرة واحدة فقط';
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-  };
-  
-  modal.querySelector('#closeCodeModal').onclick = function() {
-    document.body.removeChild(modal);
-  };
-  
-  modal.addEventListener('click', function(e) {
-    if (e.target === modal) document.body.removeChild(modal);
-  });
-}
 // ============================================================
 // 🎫 لوحة إدارة الرموز
 // ============================================================
 
 var _adminCurrentTab = 'requests';
 
-// ✅ فتح اللوحة
-function openAdminCodesPanel_() {
-  var modal = $('adminCodesModal');
-  if (!modal) return;
-  
-  modal.classList.add('show');
-  _adminCurrentTab = 'requests';
-  updateAdminTabsUI_();
-  
-  var content = $('adminCodesContent');
-  if (content) {
-    content.innerHTML =
-      '<div class="admin-codes-loading">' +
-        '<div class="admin-loading-spinner"></div>' +
-        '<p>جاري تحميل البيانات...</p>' +
-      '</div>';
-  }
-  
-  loadAdminPanelData_();
-}
 
-// ✅ إغلاق اللوحة
-function closeAdminCodesPanel_() {
-  var modal = $('adminCodesModal');
-  if (modal) modal.classList.remove('show');
-}
 
-// ✅ تحميل البيانات
-async function loadAdminPanelData_() {
-  try {
-    var res = await call('getAdminCodesPanelDataV6');
-    
-    if (!res || res.status !== 'ok') {
-      showAdminError_((res && res.message) || 'فشل التحميل');
-      return;
-    }
-    
-    // ✅ حدّث العدادات
-    var reqCount = $('adminRequestsCount');
-    var actCount = $('adminActiveCount');
-    if (reqCount) reqCount.textContent = (res.requests || []).length;
-    if (actCount) actCount.textContent = (res.active || []).length;
-    
-    // ✅ اعرض التبويب الحالي
-    renderAdminContent_(res);
-    
-  } catch (e) {
-    showAdminError_(e.message || String(e));
-  }
-}
 
 function showAdminError_(msg) {
   var content = $('adminCodesContent');
@@ -23268,114 +23024,7 @@ function renderAdminContent_(data) {
   }
 }
 
-// ✅ رسم الطلبات
-function renderAdminRequests_(requests) {
-  var content = $('adminCodesContent');
-  if (!content) return;
-  
-  if (!requests.length) {
-    content.innerHTML =
-      '<div class="admin-codes-empty">' +
-        '<div class="admin-codes-empty-icon">📭</div>' +
-        '<strong>لا توجد طلبات حالياً</strong>' +
-        '<p>عندما يطلب مستخدم رمز تعديل، سيظهر هنا تلقائياً</p>' +
-      '</div>';
-    return;
-  }
-  
-  var html = '';
-  requests.forEach(function(req) {
-    var initial = (req.name || '؟').charAt(0).toUpperCase();
-    html +=
-      '<div class="admin-request-item" data-row="' + req.rowIdx + '">' +
-        '<div class="admin-request-avatar">' + initial + '</div>' +
-        '<div class="admin-request-info">' +
-          '<div class="admin-request-user">' +
-            '<span class="admin-request-name">' + escapeHtml_(req.name) + '</span>' +
-          '</div>' +
-          '<div class="admin-request-email">' + escapeHtml_(req.email) + '</div>' +
-          '<div class="admin-request-meta" style="margin-top:6px;">' +
-            '<span class="admin-request-op">' + escapeHtml_(req.opNumber) + '</span>' +
-            '<span class="admin-request-time">🕐 ' + escapeHtml_(req.timestamp) + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<div class="admin-request-actions">' +
-          '<select class="admin-ttl-select" data-row="' + req.rowIdx + '">' +
-            '<option value="5">⏱ 5 د</option>' +
-            '<option value="15" selected>⏱ 15 د</option>' +
-            '<option value="30">⏱ 30 د</option>' +
-            '<option value="60">⏱ ساعة</option>' +
-            '<option value="240">⏱ 4 ساعات</option>' +
-          '</select>' +
-          '<button class="admin-generate-btn" data-row="' + req.rowIdx + '" type="button">' +
-            '🎫 توليد' +
-          '</button>' +
-          '<button class="admin-ignore-btn" data-row="' + req.rowIdx + '" type="button" title="تجاهل">' +
-            '✕' +
-          '</button>' +
-        '</div>' +
-      '</div>';
-  });
-  
-  content.innerHTML = html;
-  wireAdminRequestActions_();
-}
 
-// ✅ رسم الرموز النشطة
-function renderAdminActive_(active) {
-  var content = $('adminCodesContent');
-  if (!content) return;
-  
-  if (!active.length) {
-    content.innerHTML =
-      '<div class="admin-codes-empty">' +
-        '<div class="admin-codes-empty-icon">🎫</div>' +
-        '<strong>لا توجد رموز نشطة</strong>' +
-        '<p>الرموز المولّدة ستظهر هنا حتى استهلاكها</p>' +
-      '</div>';
-    return;
-  }
-  
-  var html = '';
-  active.forEach(function(item) {
-    html +=
-      '<div class="admin-active-item">' +
-        '<div class="admin-active-code" data-code="' + item.code + '" title="اضغط للنسخ">' +
-          item.code +
-        '</div>' +
-        '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">' +
-          '👤 ' + escapeHtml_(item.name) + ' — <span style="direction:ltr;display:inline-block;">' + escapeHtml_(item.email) + '</span>' +
-        '</div>' +
-        '<div style="font-size:12px;color:var(--text-muted);">' +
-          '🔢 تشغيل: <strong style="color:var(--premium-primary);">' + escapeHtml_(item.opNumber) + '</strong>' +
-          ' · ⏱️ صالح ' + item.ttl + ' دقيقة' +
-          ' · 🕐 ' + escapeHtml_(item.timestamp) +
-        '</div>' +
-      '</div>';
-  });
-  
-  content.innerHTML = html;
-  
-  // ✅ نسخ الرمز عند الضغط
-  content.querySelectorAll('.admin-active-code').forEach(function(el) {
-    el.addEventListener('click', function() {
-      var code = this.getAttribute('data-code');
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(code).then(function() {
-          toast('✅ تم نسخ الرمز: ' + code, 'good', 2000);
-        });
-      } else {
-        var ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        toast('✅ تم نسخ الرمز', 'good', 2000);
-      }
-    });
-  });
-}
 
 // ✅ ربط أزرار التوليد/التجاهل
 function wireAdminRequestActions_() {
@@ -23442,15 +23091,6 @@ function updateAdminTabsUI_() {
   });
 }
 
-// ✅ دالة مساعدة لتفادي XSS
-function escapeHtml_(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 // ✅ ربط اللوحة
 function wireAdminCodesPanel_() {
@@ -26250,92 +25890,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var aiPendingData = null;
 var aiPdfText = '';
 var aiPendingUserMode = '';
-// ============================================================
-// ✅ استخراج النص من PDF
-// ============================================================
-async function extractTextFromPDF(file) {
-    if (typeof pdfjsLib === 'undefined') {
-        throw new Error('مكتبة PDF.js غير محملة — تحقق من الاتصال بالإنترنت');
-    }
-    
-    var arrayBuffer = await file.arrayBuffer();
-    var pdf = await pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
-    var pages = [];
-    
-    for (var i = 1; i <= pdf.numPages; i++) {
-        var page = await pdf.getPage(i);
-        var content = await page.getTextContent();
-        var pageText = content.items.map(function(item) { return item.str; }).join(' ');
-        pages.push(pageText);
-    }
-    
-    return pages.join('\n\n');
-}
-
-// ============================================================
-// ✅ رفع PDF
-// ============================================================
-async function handleAIPdfUpload(file) {
-    var statusEl = $('aiStatus');
-    var fileInfo = $('aiFileInfo');
-    
-    if (!file || file.type !== 'application/pdf') {
-        statusEl.textContent = '⚠️ الرجاء اختيار ملف PDF';
-        statusEl.style.color = 'var(--premium-warning)';
-        return;
-    }
-    
-    statusEl.textContent = '⏳ جاري قراءة ملف PDF...';
-    statusEl.style.color = 'var(--premium-primary)';
-    if (fileInfo) fileInfo.textContent = '📄 ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
-    
-    try {
-        var text = await extractTextFromPDF(file);
-        aiPdfText = text;
-        
-        // ✅ وضع النص في textarea للمراجعة
-        var ta = $('aiInputText');
-        if (ta) ta.value = text;
-        
-        statusEl.textContent = '✅ تم قراءة PDF (' + text.length + ' حرف). اضغط "حلل واستخرج البيانات"';
-        statusEl.style.color = 'var(--premium-success)';
-    } catch (e) {
-        statusEl.textContent = '❌ فشل قراءة PDF: ' + (e.message || e);
-        statusEl.style.color = 'var(--premium-danger)';
-        console.error(e);
-    }
-}
 
 
 
-// ✅ إظهار/إخفاء الصندوق
-function toggleAIInput() {
-    var content = document.getElementById('aiInputContent');
-    var btn = document.getElementById('aiToggleBtn');
-    
-    // ✅ بحث احتياطي داخل نفس المستند
-    if (!content) content = document.querySelector('[id="aiInputContent"]');
-    if (!btn) btn = document.querySelector('[id="aiToggleBtn"]');
-    
-    if (!content || !btn) {
-        console.error('❌ [AI Toggle] العناصر مفقودة — قد يكون استعلاماً في المستند الخطأ');
-        return;
-    }
-    
-    var isHidden = content.getAttribute('data-hidden') === 'true';
-    
-    if (isHidden) {
-        // ✅ إظهار
-        content.setAttribute('data-hidden', 'false');
-        btn.textContent = '🔼 إخفاء';
-        console.log('✅ [AI Toggle] ظاهر');
-    } else {
-        // ✅ إخفاء
-        content.setAttribute('data-hidden', 'true');
-        btn.textContent = '🔽 إظهار';
-        console.log('✅ [AI Toggle] مخفي');
-    }
-}
+
 // ✅ استخراج المدينة الجذرية من أي موقع
 // "مزارات مكة" → MAKKAH | "مطار جدة" → JEDDAH | "مكة المكرمة" → MAKKAH
 function cityRoot_(loc) {
